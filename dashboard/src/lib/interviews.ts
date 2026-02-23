@@ -9,6 +9,7 @@ export interface Interview {
   content: string;
   painPoints: string[];
   quotes: string[];
+  jtbds: JTBD[];
   sections: Record<string, string>;
   sourceType: "interview" | "teams-chat";
 }
@@ -176,6 +177,7 @@ function loadMarkdownFiles(
   for (const entry of entries) {
     if (entry.isDirectory()) continue;
     if (entry.name.startsWith(".")) continue;
+    if (entry.name.toLowerCase() === "readme.md") continue;
 
     const fullPath = path.join(dir, entry.name);
     const stat = fs.statSync(fullPath);
@@ -186,13 +188,15 @@ function loadMarkdownFiles(
 
     const { content } = matter(raw);
 
+    const participant = extractParticipant(entry.name, content);
     results.push({
       filename: entry.name,
-      participant: extractParticipant(entry.name, content),
+      participant,
       date: extractDate(content),
       content,
       painPoints: extractPainPoints(content),
       quotes: extractQuotes(content),
+      jtbds: extractJTBDs(content, participant),
       sections: extractSections(content),
       sourceType,
     });

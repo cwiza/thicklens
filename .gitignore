@@ -3,8 +3,12 @@
 .env.*
 
 # Interview data (participant names, internal details, meeting links)
-interviews/
+interviews/*
 !interviews/README.md
+!interviews/demo-*.md
+
+# Don't ignore dashboard source directories named "interviews"
+!dashboard/src/app/interviews/
 
 # Python
 __pycache__/

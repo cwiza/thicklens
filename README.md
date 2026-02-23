@@ -1,6 +1,6 @@
 # UX Research Command Center 
 
-An AI-powered research platform that analyzes customer interview summaries and surfaces UX opportunities with evidence. Built with Brady Gastler's [Squad](https://github.com/bradygaster/squad) for multi-agent analysis and Next.js for a flexible research dashboard.
+An AI-powered research platform that analyzes customer interview summaries and surfaces UX opportunities with evidence. Built with Brady Gaster's [Squad](https://github.com/bradygaster/squad) for multi-agent analysis and Next.js for a flexible research dashboard.
 
 ## What's Inside
 

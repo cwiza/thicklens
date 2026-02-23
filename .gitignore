@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+
+# Interview data (participant names, internal details, meeting links)
+interviews/
+!interviews/README.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Node / Dashboard
+dashboard/node_modules/
+dashboard/.next/
+
+# IDE
+.vscode/
+.idea/

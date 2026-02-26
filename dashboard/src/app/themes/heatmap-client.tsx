@@ -4,6 +4,7 @@ import { useState } from "react";
 
 interface ThemeData {
   theme: string;
+  keywords: string[];
   participants: string[];
   quotes: { text: string; participant: string }[];
   severity: "blocker" | "friction" | "paper-cut";
@@ -46,6 +47,7 @@ export default function HeatmapClient({
   totalInterviews,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
+  const [selectedThemeDef, setSelectedThemeDef] = useState<ThemeData | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>("hottest");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
 
@@ -207,7 +209,13 @@ export default function HeatmapClient({
                 className="border-b border-gray-100 hover:bg-gray-50"
               >
                 <td className="px-4 py-3 font-medium text-gray-900">
-                  {theme.theme}
+                  <button
+                    onClick={() => setSelectedThemeDef(selectedThemeDef?.theme === theme.theme ? null : theme)}
+                    className="text-left hover:text-orange-600 hover:underline underline-offset-2 cursor-pointer transition-colors"
+                    title="Click to see theme definition"
+                  >
+                    {theme.theme}
+                  </button>
                 </td>
                 {participants.map((p) => {
                   const hasTheme = theme.participants.includes(p);
@@ -373,6 +381,147 @@ export default function HeatmapClient({
                   )}
                 </div>
               )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Theme Definition Panel */}
+      {selectedThemeDef && !slideout && (
+        <>
+          <div
+            className="fixed inset-0 bg-black/30 z-40"
+            onClick={() => setSelectedThemeDef(null)}
+          />
+          <div className="fixed right-0 top-0 h-full w-[480px] bg-white shadow-2xl z-50 overflow-y-auto border-l border-gray-200">
+            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+              <div>
+                <h2 className="font-bold text-gray-900">{selectedThemeDef.theme}</h2>
+                <p className="text-sm text-gray-500">Theme definition</p>
+              </div>
+              <button
+                onClick={() => setSelectedThemeDef(null)}
+                className="text-gray-400 hover:text-gray-700 text-2xl leading-none px-2"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="px-6 py-5 space-y-6">
+              {/* Summary */}
+              <div>
+                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+                  What this theme means
+                </h3>
+                <p className="text-gray-700 leading-relaxed">
+                  This theme was identified across <strong>{selectedThemeDef.count} of {totalInterviews}</strong> sources.
+                  It captures patterns where participants described issues related
+                  to <strong>{selectedThemeDef.keywords.slice(0, 5).join(", ")}</strong>.
+                </p>
+              </div>
+
+              {/* Severity */}
+              <div>
+                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+                  Severity
+                </h3>
+                <div className="flex items-center gap-2">
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                    selectedThemeDef.severity === "blocker"
+                      ? "bg-red-100 text-red-700"
+                      : selectedThemeDef.severity === "friction"
+                      ? "bg-orange-100 text-orange-700"
+                      : "bg-yellow-100 text-yellow-700"
+                  }`}>
+                    {selectedThemeDef.severity}
+                  </span>
+                  <span className="text-sm text-gray-600">
+                    {selectedThemeDef.severity === "blocker"
+                      ? "— Mentioned by 60%+ of participants"
+                      : selectedThemeDef.severity === "friction"
+                      ? "— Mentioned by 30–60% of participants"
+                      : "— Mentioned by fewer than 30% of participants"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Keywords */}
+              <div>
+                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+                  Keywords used to identify this theme
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {selectedThemeDef.keywords.map((kw) => (
+                    <span
+                      key={kw}
+                      className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs rounded-full font-mono"
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Participants */}
+              <div>
+                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+                  Sources ({selectedThemeDef.count})
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {selectedThemeDef.participants.map((p) => {
+                    const quoteCount = selectedThemeDef.quotes.filter((q) => q.participant === p).length;
+                    return (
+                      <span
+                        key={p}
+                        className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full flex items-center gap-1.5"
+                      >
+                        👤 {p.split(" ")[0]}
+                        {quoteCount > 0 ? (
+                          <span className="bg-orange-200 text-orange-800 text-[10px] px-1.5 rounded-full font-medium">
+                            {quoteCount} quote{quoteCount > 1 ? "s" : ""}
+                          </span>
+                        ) : (
+                          <span className="bg-amber-100 text-amber-600 text-[10px] px-1.5 rounded-full font-medium">
+                            inferred
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Sample quotes */}
+              {selectedThemeDef.quotes.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">
+                    Sample quotes ({Math.min(selectedThemeDef.quotes.length, 3)})
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedThemeDef.quotes.slice(0, 3).map((q, i) => (
+                      <div key={i} className="border-l-2 border-orange-400 pl-4 py-1">
+                        <p className="text-gray-700 italic text-sm">
+                          &ldquo;{q.text}&rdquo;
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">— {q.participant}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* How themes are discovered */}
+              <div className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3">
+                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1.5">
+                  How themes are discovered
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Themes are extracted from <code className="bg-gray-200 px-1 rounded text-[11px]">### Theme:</code> headings
+                  declared in interview summaries. Similar themes across interviews are merged automatically.
+                  Each participant is matched via declared themes or keyword presence in their interview content.
+                  Cells with direct quotes show a count; cells matched only by keywords are marked as &ldquo;inferred.&rdquo;
+                </p>
+              </div>
             </div>
           </div>
         </>

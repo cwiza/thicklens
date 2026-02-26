@@ -1,103 +1,242 @@
-# UX Research Command Center 
+# ThickLens — UX Research Command Center
 
-An AI-powered research platform that analyzes customer interview summaries and surfaces UX opportunities with evidence. Built with Brady Gaster's [Squad](https://github.com/bradygaster/squad) for multi-agent analysis and Next.js for a flexible research dashboard.
+An AI-powered research platform that turns customer interview summaries into actionable UX insights. Drop markdown files into a folder, get a live dashboard with themes, evidence, and ranked opportunities. No database required.
 
-## What's Inside
+Built with [Squad](https://github.com/bradygaster/squad) for multi-agent analysis and Next.js for the research dashboard.
 
-### 🤖 Squad Research Team (`.ai-team/`)
-A custom team of AI agents tailored to UX research:
+---
 
-| Agent | Role | What It Does |
-|-------|------|-------------|
-| **Pain Analyst** | Pain Point Analyst | Clusters pain points by frequency/severity, cites evidence |
-| **Journey Mapper** | User Journey Analyst | Synthesizes user workflows, flags friction and context switches |
-| **Opportunity Ranker** | UX Opportunity Strategist | Cross-references pains into a prioritized opportunity list |
-| **Dashboard Builder** | Frontend & Data Engineer | Builds and maintains the web dashboard |
-| **Scribe** | Session Logger | Logs sessions and merges decisions (silent) |
+## Who Is This For?
 
-### 📊 Research Dashboard (`dashboard/`)
-A Next.js app that reads your interview markdown files and displays:
+- **PMs and designers** running customer discovery or workflow research
+- **UX researchers** who want a lightweight way to synthesize interview data
+- **Anyone** who has interview notes in markdown and wants to find patterns fast
 
-- **Overview** — Stats, interview list, top themes at a glance
-- **Theme Heatmap** — Pain points × participants matrix with evidence density
-- **Evidence Explorer** — Expandable cards showing verbatim quotes and pain points per theme
-- **UX Opportunity Board** — Ranked opportunities (Quick Wins / High-Impact / Long-Term)
+---
 
-### 💬 Chat Agent (`agent.py`)
-An interactive chat agent for asking questions about your research data.
+## Prerequisites
 
-## Quick Start
+| Tool | Required For | Install |
+|------|-------------|---------|
+| **Node.js 18+** | Dashboard | [nodejs.org](https://nodejs.org) |
+| **npm** | Dashboard dependencies | Comes with Node.js |
+| **Python 3.10+** | Chat agent (optional) | [python.org](https://python.org) |
+| **GitHub Copilot CLI** | Squad agents (optional) | [docs](https://docs.github.com/en/copilot/github-copilot-in-the-cli) |
+| **GitHub PAT** | Chat agent & Squad | [Create token](https://github.com/settings/tokens) — needs no special scopes |
 
-### 1. Set up your token
+---
+
+## Quick Start (5 minutes)
+
+### 1. Clone and install
 
 ```bash
-# Add your GitHub token to .env
-echo "GITHUB_TOKEN=ghp_your_token_here" > .env
+git clone https://github.com/YOUR_USERNAME/ThickLens.git
+cd ThickLens/dashboard
+npm install
 ```
 
-### 2. Add interview summaries
+### 2. Try with demo data
 
-Place `.md` files in the `interviews/` folder — one per interview. Add more anytime.
-
-### 3. Run the dashboard
+The repo includes 3 sample interviews in `interviews/demo/` so you can see the dashboard immediately:
 
 ```bash
-cd dashboard
-npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your research dashboard.
+Open [http://localhost:3000](http://localhost:3000) — you should see the demo interviews, themes, and evidence.
 
-### 4. Use the Squad agents
+### 3. Add your own interviews
+
+Place `.md` files in the `interviews/` folder (one per participant) and refresh the page. The dashboard picks them up automatically.
+
+> **Privacy note:** Files in `interviews/` are git-ignored by default to protect participant data. Only `interviews/demo/` is committed.
+
+---
+
+## Interview Format
+
+The dashboard parses your markdown files automatically. For best results, use this structure:
+
+```markdown
+# Interview Summary: [Role] — [Topic] ([Participant Name])
+
+## Metadata
+- **Date:** 2025-03-15
+- **Interviewer:** Your Name
+- **Participant Name:** Jane Smith
+- **Participant Role:** Senior Engineer
+- **Duration:** ~45 minutes
+
+---
+
+## Questions & Responses
+
+### Q1: "Your question here"
+**Category:** Onboarding / Workflow / Pain Points
+
+**Response Summary:**
+Brief summary of what the participant said.
+
+**Key Points:**
+- First key point
+- Second key point
+
+**Participant Verbatims:**
+> "Exact quote from the participant." [timestamp if available]
+
+> "Another quote." [timestamp if available]
+
+**Stated Challenges:** What they said was hard
+**Workarounds:** What they do instead
+
+---
+
+## Jobs to Be Done (JTBD)
+
+| # | Job Statement | Evidence |
+|---|--------------|----------|
+| 1 | When [situation], I want [action], so I can [outcome]. | Q1: "supporting quote" |
+
+---
+
+## Recurring Themes
+
+### Theme: Theme Name Here
+**Participant Emphasis:** High / Medium / Low
+**Occurrences:** Q1, Q3, Q5
+
+---
+
+## Notable Quotes
+
+> "The most impactful quote from this interview."
+> — Participant Name, on topic
+```
+
+**What the dashboard extracts:**
+- **Participant name** from Metadata or filename
+- **Date** from the `**Date:**` field
+- **Quotes** from blockquotes (`>`) in Q&A sections
+- **Pain points** from bullet lists under pain/friction headings
+- **Themes** from `### Theme:` headings across all interviews
+- **Jobs to Be Done** from JTBD tables
+
+> **Tip:** You don't need every section. The parser is flexible — even a file with just quotes and themes will work.
+
+---
+
+## What's Inside
+
+### 📊 Research Dashboard (`dashboard/`)
+
+| Page | What It Shows |
+|------|--------------|
+| **Overview** | Source count, top themes, interview table |
+| **Exec Summary** | Big-picture findings for stakeholders |
+| **Theme Heatmap** | Pain points × participants matrix with severity |
+| **Evidence Explorer** | Verbatim quotes and pain points per theme |
+| **Opportunities** | Ranked UX opportunities (Quick Wins / High-Impact / Long-Term) |
+| **Hypotheses** | Testable hypotheses generated from themes |
+| **Interviews** | Individual interview deep-dives |
+| **Workflows** | User journey maps with friction points |
+| **UX Insights** | Cross-cutting design implications |
+
+### 🤖 Squad Research Team (`.ai-team/`)
+
+A custom team of AI agents (requires [GitHub Copilot CLI](https://docs.github.com/en/copilot/github-copilot-in-the-cli)):
+
+| Agent | What It Does |
+|-------|-------------|
+| **Pain Analyst** | Clusters pain points by frequency/severity, cites evidence |
+| **Journey Mapper** | Synthesizes user workflows, flags friction and context switches |
+| **Opportunity Ranker** | Cross-references pains into a prioritized opportunity list |
+| **Dashboard Builder** | Builds and maintains the web dashboard |
+| **Scribe** | Logs sessions and merges decisions (silent) |
 
 ```bash
 copilot
+# Select Squad from /agents, then try:
+# "Team, analyze all interviews and surface UX opportunities."
+# "What are the top pain points across all interviews?"
 ```
 
-Select **Squad** from the `/agents` list, then try:
+### 🎯 Skills (`skills/`)
 
-```
-Team, analyze all interviews and surface UX opportunities.
-What are the top pain points across all interviews?
-Map Wen's end-to-end workflow and flag friction points.
-```
+Reusable AI skills you can copy into any agent or Copilot Chat session:
 
-### 5. Use the chat agent (optional)
+- **Research Question Generator** — Guided intake → concise interview guide with neutral, unbiased questions. Great for preparing customer conversations.
+
+See `skills.md` for the full skills library (theme extraction, friction analysis, JTBD synthesis, and more).
+
+### 💬 Chat Agent (`agent.py`, optional)
+
+An interactive terminal agent for asking questions about your research data.
 
 ```bash
+# Set up
+echo "GITHUB_TOKEN=ghp_your_token_here" > .env
+pip install -r requirements.txt
+
+# Run
 python agent.py
 ```
 
+---
+
 ## Adding New Interviews
 
-Just drop `.md` files into `interviews/` and:
-- **Dashboard**: Refresh the page — data updates automatically
-- **Squad agents**: They'll read new files on next run
-- **Chat agent**: Restart to pick up new files
+Drop `.md` files into `interviews/` and:
+
+| Component | What to Do |
+|-----------|-----------|
+| **Dashboard** | Refresh the page — data updates automatically |
+| **Squad agents** | They read new files on next run |
+| **Chat agent** | Restart to pick up new files |
+
+You can also add **Teams chat summaries** to `interviews/teamschats/` — they'll appear with a "Teams" badge in the dashboard.
+
+---
 
 ## Project Structure
 
 ```
-├── agent.py                  # Interactive chat agent
-├── interviews/               # Your markdown interview summaries
+├── interviews/               # Your interview markdown files (git-ignored)
+│   ├── demo/                 # Sample interviews to get started
+│   └── teamschats/           # Teams chat summaries (optional)
 ├── dashboard/                # Next.js research dashboard
 │   └── src/
-│       ├── app/              # Pages: overview, themes, evidence, opportunities
+│       ├── app/              # Pages: overview, themes, evidence, etc.
 │       └── lib/interviews.ts # Interview parser & theme extractor
-├── .ai-team/                 # Squad agent team
-│   ├── team.md               # Roster
-│   ├── routing.md            # Work routing rules
-│   ├── decisions.md          # Shared team knowledge
-│   └── agents/               # Agent charters & history
-├── .github/agents/           # Squad coordinator
+├── skills/                   # Reusable AI skills
+│   └── research-question-generator/
+├── .ai-team/                 # Squad agent team config
+├── agent.py                  # Interactive chat agent (optional)
+├── skills.md                 # Full skills library
+├── project-spec-template.md  # Discovery project spec template
 ├── requirements.txt          # Python dependencies
 └── .env                      # Your GitHub token (git-ignored)
 ```
 
 ## Tech Stack
 
+- **Dashboard**: Next.js 16 + Tailwind CSS — reads markdown, no database
 - **Squad**: [bradygaster/squad](https://github.com/bradygaster/squad) — multi-agent AI team
-- **Dashboard**: Next.js 16 + Tailwind CSS
 - **Chat Agent**: Python + Microsoft Agent Framework + GPT-4o via GitHub Models
-- **Data**: Markdown files — no database needed
+- **Data**: Markdown files in a folder — that's it
+
+---
+
+## FAQ
+
+**Can I use this without Squad or the chat agent?**
+Yes. The dashboard works standalone — just add markdown files and run `npm run dev`.
+
+**How do I get interview summaries into this format?**
+You can write them by hand, or paste a transcript into Copilot Chat and ask it to format it using the template above. The `interviews/Prompts/` folder contains prompts that can help.
+
+**Does this work with other research besides interviews?**
+Yes — any markdown with quotes, themes, and structured sections will be parsed. Teams chat summaries, usability test notes, and support ticket analyses all work.
+
+**How do I deploy the dashboard?**
+Run `npm run build` in the `dashboard/` folder. The output is a static site you can host anywhere (Azure Static Web Apps, GitHub Pages, Vercel, etc.). A `staticwebapp.config.json` is included for Azure.

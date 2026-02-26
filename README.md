@@ -151,7 +151,7 @@ A custom team of AI agents (requires [GitHub Copilot CLI](https://docs.github.co
 | **Pain Analyst** | Clusters pain points by frequency/severity, cites evidence |
 | **Journey Mapper** | Synthesizes user workflows, flags friction and context switches |
 | **Opportunity Ranker** | Cross-references pains into a prioritized opportunity list |
-| **Dashboard Builder** | Builds and maintains the web dashboard |
+| **Counter-Analyst** | Devil's advocate — challenges assumptions, flags weak evidence, surfaces alternative interpretations |
 | **Scribe** | Logs sessions and merges decisions (silent) |
 
 ```bash

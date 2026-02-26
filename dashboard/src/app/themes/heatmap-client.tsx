@@ -110,7 +110,6 @@ export default function HeatmapClient({
           <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Sort</span>
           {([
             ["hottest", "🔥 Hottest first"],
-            ["severity", "⚠️ Severity"],
             ["alphabetical", "A–Z"],
           ] as [SortMode, string][]).map(([key, label]) => (
             <button

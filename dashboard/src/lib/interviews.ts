@@ -9,6 +9,7 @@ export interface Interview {
   content: string;
   painPoints: string[];
   quotes: string[];
+  topQuotes: { text: string; context: string }[];
   jtbds: JTBD[];
   sections: Record<string, string>;
   sourceType: "interview" | "teams-chat";
@@ -16,6 +17,7 @@ export interface Interview {
 
 export interface PainTheme {
   theme: string;
+  keywords: string[];
   participants: string[];
   quotes: { text: string; participant: string }[];
   severity: "blocker" | "friction" | "paper-cut";
@@ -49,7 +51,7 @@ function extractParticipant(filename: string, content: string): string {
 }
 
 function extractDate(content: string): string {
-  const dateMatch = content.match(/(?:Date)[:\s]*(\d{4}-\d{2}-\d{2}|\w+ \d+,? \d{4})/i);
+  const dateMatch = content.match(/Date\**[:\s*]*(\d{4}-\d{2}-\d{2}|\w+ \d+,? \d{4})/i);
   return dateMatch ? dateMatch[1].trim() : "Unknown";
 }
 
@@ -63,30 +65,138 @@ function cleanQuote(q: string): string {
 
 function isValidQuote(q: string): boolean {
   if (!q || q.length < 15) return false;
-  if (/^—\s/.test(q)) return false;                   // attribution lines like "— Participant, ..."
-  if (/^\*[^*]/.test(q) && q.endsWith("*")) return true; // italic blockquotes
+  if (/^—\s/.test(q)) return false;                   // attribution lines
   if (/^#{1,3}\s/.test(q)) return false;               // headings
+  if (/^\*\*\w+.*\*\*/.test(q)) return false;          // bold labels like **Category:**
+  if (/^\|/.test(q)) return false;                     // table rows
+  if (/^(Category|Timestamp|Emotional|Tone|Stated|Workaround|Follow-up|Response Summary|Signal)\b/i.test(q)) return false;
+  if (/^\[no timestamp/.test(q)) return false;         // timestamp placeholders
+  if (/^-\s+(Clear|Decisive|Frustrat|Relief|Emphasis|Genuine)/i.test(q)) return false; // tone bullets
+  if (/^#{1,3}\s|^---$|^\*{3,}$/.test(q)) return false; // separators
+  // Reject interviewer questions (start with question words + end with ?)
+  if (/^(Can you|What|Which|How|Why|Where|When|Could|Would|Should|Do you|Tell me|Walk me|Describe)\b.*\?$/i.test(q)) return false;
   return true;
+}
+
+function extractTopQuotes(content: string): { text: string; context: string }[] {
+  const topQuotes: { text: string; context: string }[] = [];
+  const section = content.match(
+    /## Notable Quotes[\s\S]*?\n([\s\S]*?)(?=\n---|\n## (?!Notable)|$)/i
+  );
+  if (!section) return topQuotes;
+
+  // Match blockquote pairs: > "quote" [timestamp] \n > — Speaker, on context
+  const lines = section[1].split("\n");
+  let i = 0;
+  while (i < lines.length) {
+    const quoteLine = lines[i].match(/^>\s*["""\u201C](.+?)["""\u201D]\s*(?:\[.*?\])?\s*$/);
+    if (quoteLine) {
+      const text = quoteLine[1].trim();
+      let context = "";
+      // Next line may be attribution: > — Name, on topic
+      if (i + 1 < lines.length) {
+        const attrLine = lines[i + 1].match(/^>\s*[—\u2014-]+\s*(.+)/);
+        if (attrLine) {
+          const onMatch = attrLine[1].match(/,\s*on\s+(.+)/i);
+          context = onMatch ? onMatch[1].trim() : attrLine[1].trim();
+          // Strip markdown links and URLs from context
+          context = context
+            .replace(/\s*\[\d+\]\(https?:\/\/[^)]*\)/g, "")
+            .replace(/\s*https?:\/\/\S+/g, "")
+            .replace(/\s*\[.*?\]\(.*?\)/g, "")
+            .replace(/\s*\(.*?Q\d+\).*$/i, "")
+            .trim();
+          i++;
+        }
+      }
+      topQuotes.push({ text, context });
+    }
+    i++;
+  }
+  return topQuotes;
 }
 
 function extractQuotes(content: string): string[] {
   const quotes: string[] = [];
-  // Match blockquotes
-  const blockquoteMatches = content.match(/^>\s*["""]?(.+?)["""]?\s*$/gm);
+
+  // Limit extraction to Q&A, Verbatims, and Notable Quotes sections
+  // Strip out structural sections that contain non-verbatim quoted text
+  const stripped = content
+    .replace(/## Jobs to Be Done[\s\S]*?(?=\n## (?!Jobs)|$)/gi, "")
+    .replace(/## All Verbatims Index[\s\S]*?(?=\n## (?!All)|$)/gi, "")
+    .replace(/## Top Themes[\s\S]*?(?=\n## |$)/gi, "")
+    .replace(/## Recurring Themes[\s\S]*?(?=\n## (?!Recurring)|$)/gi, "")
+    .replace(/## Behavioral Observations[\s\S]*?(?=\n## |$)/gi, "")
+    .replace(/## Validation Checklist[\s\S]*?(?=\n## |$)/gi, "");
+
+  // Match blockquotes — primary source, preserves timestamps and context
+  const blockquoteMatches = stripped.match(/^>\s*["""]?(.+?)["""]?\s*$/gm);
   if (blockquoteMatches) {
-    quotes.push(...blockquoteMatches.map((q) => q.replace(/^>\s*["""]?|["""]?\s*$/g, "")));
+    quotes.push(
+      ...blockquoteMatches.map((q) =>
+        q.replace(/^>\s*["""]?/, "").replace(/["""]?\s*$/, "").replace(/^["""]|["""]$/g, "")
+      )
+    );
   }
-  // Match straight-quoted text
-  const inlineMatches = content.match(/"([^"]{20,})"/g);
+  // Match bullet-dash verbatims: - "quote text" [timestamp] — Speaker
+  const bulletMatches = stripped.match(
+    /^-\s+["""\u201C]([^"""\u201D]{15,})["""\u201D]\s*(?:\[.*?\])?\s*(?:[—\u2014].*)?$/gm
+  );
+  if (bulletMatches) {
+    for (const line of bulletMatches) {
+      const m = line.match(
+        /^-\s+["""\u201C]([^"""\u201D]+)["""\u201D]\s*(\[.*?\])?\s*(?:[—\u2014].*)?$/
+      );
+      if (m) {
+        const text = m[2] ? `${m[1]} ${m[2]}` : m[1];
+        const alreadyCaptured = quotes.some(
+          (existing) => existing.includes(m[1]) || m[1].includes(existing)
+        );
+        if (!alreadyCaptured) quotes.push(text);
+      }
+    }
+  }
+  // Match inline-quoted text only as fallback (skip if already captured via blockquote)
+  const inlineMatches = stripped.match(/"([^"]{20,})"/g);
   if (inlineMatches) {
-    quotes.push(...inlineMatches.map((q) => q.replace(/^"|"$/g, "")));
+    const inlineQuotes = inlineMatches.map((q) => q.replace(/^"|"$/g, ""));
+    for (const iq of inlineQuotes) {
+      const alreadyCaptured = quotes.some(
+        (existing) => existing.includes(iq) || iq.includes(existing)
+      );
+      if (!alreadyCaptured) quotes.push(iq);
+    }
   }
-  // Match curly/smart-quoted text
-  const curlyMatches = content.match(/\u201C([^\u201D]{20,})\u201D/g);
+  // Match curly/smart-quoted text only as fallback
+  const curlyMatches = stripped.match(/\u201C([^\u201D]{20,})\u201D/g);
   if (curlyMatches) {
-    quotes.push(...curlyMatches.map((q) => q.replace(/^\u201C|\u201D$/g, "")));
+    const curlyQuotes = curlyMatches.map((q) => q.replace(/^\u201C|\u201D$/g, ""));
+    for (const cq of curlyQuotes) {
+      const alreadyCaptured = quotes.some(
+        (existing) => existing.includes(cq) || cq.includes(existing)
+      );
+      if (!alreadyCaptured) quotes.push(cq);
+    }
   }
-  return [...new Set(quotes.map(cleanQuote).filter(isValidQuote))];
+  const cleaned = quotes.map(cleanQuote).filter(isValidQuote);
+  // Deduplicate — remove quotes that are substrings of others
+  const unique: string[] = [];
+  for (const q of cleaned) {
+    const isDup = unique.some(
+      (existing) => existing.includes(q) || q.includes(existing)
+    );
+    if (!isDup) unique.push(q);
+  }
+  return unique;
+}
+
+function isDirectQuote(text: string): boolean {
+  const t = text.trim();
+  return (
+    (t.startsWith('"') && t.includes('"')) ||
+    (t.startsWith('\u201C') && t.includes('\u201D')) ||
+    (t.startsWith("'") && t.lastIndexOf("'") > 0)
+  );
 }
 
 function extractPainPoints(content: string): string[] {
@@ -116,29 +226,31 @@ function extractPainPoints(content: string): string[] {
     }
   }
 
-  // Extract bullet points containing pain-related keywords
+  // Extract bullet points containing pain-related keywords — only direct quotes
   const bulletPains = content.match(/^[-*]\s+(.+(?:issue|problem|pain|friction|blocker|fail|broken|down|stuck|delay|slow|manual).+)$/gim);
   if (bulletPains) {
     pains.push(...bulletPains.map((b) => b.replace(/^[-*]\s+/, "").trim()));
   }
 
-  // Extract plain-text lines (no bullet) under pain-themed sections that describe problems
-  // Match sections like "2.1 Usability", "2.3 GPU Reliability" etc.
-  const sectionPattern = /(?:^|\n)(?:\d+\.\d+\s+.+|#{1,3}\s+.+(?:pain|friction|gap|issue|problem|reliab|quality|fragment|support|onboarding|usability|cognitive).+)\n([\s\S]*?)(?=\n\d+\.\d+\s|\n#{1,3}\s|\n\d+\.\s[A-Z]|$)/gi;
-  let sectionMatch;
-  while ((sectionMatch = sectionPattern.exec(content)) !== null) {
-    const lines = sectionMatch[1].split("\n");
-    for (const line of lines) {
-      const trimmed = line.trim();
-      // Skip empty lines, short lines, headers, and lines that are just labels
-      if (!trimmed || trimmed.length < 30 || trimmed.startsWith("#") || trimmed.startsWith("This was")) continue;
-      if (/^(Examples?\s|Below\s)/i.test(trimmed)) continue;
-      // Keep substantive lines that describe problems
-      pains.push(trimmed);
-    }
-  }
-
-  return [...new Set(pains)];
+  // Filter to only keep direct quotes — remove noise like bold labels,
+  // emotional tone descriptions, category tags, timestamps, and short fragments
+  return [...new Set(pains)].filter((p) => {
+    // Reject markdown formatting noise
+    if (/^\*\*/.test(p)) return false;
+    // Reject emotional tone / behavioral observations
+    if (/^(Emphasis|Category|Timestamp|Emotional|Tone|Simple|Infra|Participant)\b/i.test(p)) return false;
+    // Reject follow-up questions
+    if (/^(What|Which|How|Why|Where|When|Can|Could|Would|Should|Do|Does|Is|Are)\b.*\?$/.test(p)) return false;
+    // Reject descriptions that don't contain quoted speech
+    if (!/["'\u201C\u201D]/.test(p) && p.length < 40) return false;
+    // Must contain a quoted word/phrase or have attribution (— Speaker)
+    if (isDirectQuote(p)) return true;
+    if (/["'\u201C\u201D]/.test(p)) return true;
+    if (/[\u2014—-]+\s*\w/.test(p)) return true;
+    // Keep longer substantive descriptions of concrete problems
+    if (p.length >= 40 && !/spoke|emphasized|tone|emotion|body language/i.test(p)) return true;
+    return false;
+  });
 }
 
 function extractSections(content: string): Record<string, string> {
@@ -196,6 +308,7 @@ function loadMarkdownFiles(
       content,
       painPoints: extractPainPoints(content),
       quotes: extractQuotes(content),
+      topQuotes: extractTopQuotes(content),
       jtbds: extractJTBDs(content, participant),
       sections: extractSections(content),
       sourceType,
@@ -247,41 +360,189 @@ export function loadInterviews(): Interview[] {
   return interviews;
 }
 
+// --- Dynamic theme discovery ---
+
+const STOP_WORDS = new Set([
+  "a", "an", "the", "and", "or", "of", "in", "to", "for", "is", "it",
+  "by", "on", "at", "as", "from", "with", "like", "but", "not", "no",
+  "be", "been", "being", "was", "were", "are", "has", "had", "have",
+  "do", "does", "did", "during", "between", "about", "than", "its",
+  "mentioned", "multiple", "times",
+]);
+
+function tokenize(name: string): string[] {
+  return name
+    .toLowerCase()
+    .replace(/[&/\\#+()$~%.'"!:*?,<>{}[\]—–-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+}
+
+// Two words are similar if they share a common prefix
+// covering at least 70% of the shorter word (min 4 chars).
+// This catches tool/tooling, document/documentation but not
+// instability/unpredictability or simple/complexity.
+function wordsSimilar(a: string, b: string): boolean {
+  if (a === b) return true;
+  const minLen = Math.min(a.length, b.length);
+  if (minLen < 3) return false;
+  const threshold = Math.max(4, Math.ceil(minLen * 0.7));
+  let prefixLen = 0;
+  while (prefixLen < minLen && a[prefixLen] === b[prefixLen]) prefixLen++;
+  return prefixLen >= threshold;
+}
+
+function themeSimilarity(tokensA: string[], tokensB: string[]): number {
+  if (tokensA.length === 0 || tokensB.length === 0) return 0;
+  let matches = 0;
+  for (const a of tokensA) {
+    for (const b of tokensB) {
+      if (wordsSimilar(a, b)) {
+        matches++;
+        break;
+      }
+    }
+  }
+  return matches / Math.min(tokensA.length, tokensB.length);
+}
+
+function extractDeclaredThemes(content: string): string[] {
+  const themes: string[] = [];
+  // Format: ### Theme: Name  or  ### Theme N: Name
+  const themeMatches = content.matchAll(
+    /###\s+Theme(?:\s+\d+)?[:\s]+(.+)/gi
+  );
+  for (const m of themeMatches) {
+    const name = m[1].trim().replace(/\*\*/g, "");
+    if (name) themes.push(name);
+  }
+  // Format: ## Key Themes / ## Top Themes with numbered bold items
+  const keySection = content.match(
+    /##\s+(?:Key|Top)\s+Themes.*?\n([\s\S]*?)(?=\n##\s|$)/i
+  );
+  if (keySection) {
+    const items = keySection[1].matchAll(/\d+\.\s+\*\*(.+?)\*\*/g);
+    for (const m of items) themes.push(m[1].trim());
+  }
+  // Format: **Blocker Type:** values from Teams chat summaries (superprompt output)
+  if (themes.length === 0) {
+    const blockerTypes = content.matchAll(
+      /\*\*Blocker Type:\*\*\s*(.+)/gi
+    );
+    const seen = new Set<string>();
+    for (const m of blockerTypes) {
+      const val = m[1].trim();
+      if (val && val !== "Other" && !seen.has(val)) {
+        seen.add(val);
+        themes.push(val);
+      }
+    }
+  }
+  return themes;
+}
+
+// Build a dynamic theme keyword map from declared themes across all interviews
+export function buildThemeKeywords(
+  interviews: Interview[]
+): Record<string, string[]> {
+  // Collect all declared themes with their frequency
+  const themeFreq = new Map<string, number>();
+  const themeTokens = new Map<string, string[]>();
+
+  for (const interview of interviews) {
+    for (const name of extractDeclaredThemes(interview.content)) {
+      themeFreq.set(name, (themeFreq.get(name) || 0) + 1);
+      if (!themeTokens.has(name)) themeTokens.set(name, tokenize(name));
+    }
+  }
+
+  if (themeFreq.size === 0) return {};
+
+  // Merge similar themes using union-find
+  const names = [...themeFreq.keys()];
+  const parent = new Map<string, string>();
+  names.forEach((n) => parent.set(n, n));
+
+  function find(x: string): string {
+    while (parent.get(x) !== x) x = parent.get(x)!;
+    return x;
+  }
+  function union(a: string, b: string) {
+    const ra = find(a),
+      rb = find(b);
+    if (ra === rb) return;
+    // Keep the more frequent name as the canonical root
+    if ((themeFreq.get(ra) || 0) >= (themeFreq.get(rb) || 0)) {
+      parent.set(rb, ra);
+    } else {
+      parent.set(ra, rb);
+    }
+  }
+
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      if (
+        themeSimilarity(themeTokens.get(names[i])!, themeTokens.get(names[j])!) >= 0.5
+      ) {
+        union(names[i], names[j]);
+      }
+    }
+  }
+
+  // Build groups and merge keywords
+  const groups = new Map<string, Set<string>>();
+  for (const name of names) {
+    const root = find(name);
+    if (!groups.has(root)) groups.set(root, new Set());
+    for (const tok of themeTokens.get(name)!) {
+      groups.get(root)!.add(tok);
+    }
+  }
+
+  const result: Record<string, string[]> = {};
+  for (const [canonical, kws] of groups) {
+    result[canonical] = [...kws];
+  }
+  return result;
+}
+
 export function extractThemes(interviews: Interview[]): PainTheme[] {
+  const dynamicKeywords = buildThemeKeywords(interviews);
   const themeMap = new Map<
     string,
-    { participants: Set<string>; quotes: { text: string; participant: string }[] }
+    {
+      keywords: string[];
+      participants: Set<string>;
+      quotes: { text: string; participant: string }[];
+    }
   >();
-
-  // Predefined theme keywords based on common UX research patterns
-  const themeKeywords: Record<string, string[]> = {
-    "GPU Reliability & Allocation": ["gpu", "allocation", "cluster", "compute", "evict"],
-    "Onboarding Friction": ["onboarding", "getting started", "setup", "access", "yubikey", "proficient"],
-    "Tool Fragmentation": ["fragmentation", "context switch", "multiple tools", "grafana", "lemon", "monitoring"],
-    "Documentation Gaps": ["documentation", "docs", "wiki", "scattered", "navigate"],
-    "Job Management": ["job", "queue", "scheduling", "failure", "rerun"],
-    "Monitoring & Observability": ["monitoring", "observability", "logs", "metrics", "dashboard", "down"],
-    "Manual Repetitive Steps": ["manual", "repetitive", "polling", "checking", "configure"],
-    "Cognitive Load": ["cognitive", "complex", "configuration", "parameters", "dozens"],
-    "Support & Communication": ["support", "communication", "standup", "community", "heard"],
-    "Testing & Quality": ["testing", "tester", "quality", "bug", "feature.*fail"],
-  };
 
   for (const interview of interviews) {
     const lowerContent = interview.content.toLowerCase();
+    const declared = extractDeclaredThemes(interview.content);
 
-    for (const [theme, keywords] of Object.entries(themeKeywords)) {
-      const matches = keywords.some((kw) => new RegExp(kw, "i").test(lowerContent));
-      if (matches) {
+    for (const [theme, keywords] of Object.entries(dynamicKeywords)) {
+      // Check if interview explicitly declared this theme (or a similar one)
+      const declaredMatch = declared.some((dt) => {
+        const dtTokens = tokenize(dt);
+        const themeTokens = tokenize(theme);
+        return themeSimilarity(dtTokens, themeTokens) >= 0.5;
+      });
+
+      // Or check keyword match in full content
+      const keywordMatch = keywords.some((kw) =>
+        new RegExp(`\\b${kw}`, "i").test(lowerContent)
+      );
+
+      if (declaredMatch || keywordMatch) {
         if (!themeMap.has(theme)) {
-          themeMap.set(theme, { participants: new Set(), quotes: [] });
+          themeMap.set(theme, { keywords, participants: new Set(), quotes: [] });
         }
         const entry = themeMap.get(theme)!;
         entry.participants.add(interview.participant);
 
-        // Find relevant quotes for this theme
         for (const quote of interview.quotes) {
-          if (keywords.some((kw) => new RegExp(kw, "i").test(quote))) {
+          if (keywords.some((kw) => new RegExp(`\\b${kw}`, "i").test(quote))) {
             entry.quotes.push({ text: quote, participant: interview.participant });
           }
         }
@@ -296,11 +557,13 @@ export function extractThemes(interviews: Interview[]): PainTheme[] {
     const ratio = data.participants.size / totalParticipants;
     themes.push({
       theme,
+      keywords: data.keywords,
       participants: [...data.participants],
       quotes: data.quotes.filter(
         (q, i, arr) => arr.findIndex((a) => a.text === q.text) === i
       ),
-      severity: ratio >= 0.6 ? "blocker" : ratio >= 0.3 ? "friction" : "paper-cut",
+      severity:
+        ratio >= 0.6 ? "blocker" : ratio >= 0.3 ? "friction" : "paper-cut",
       count: data.participants.size,
     });
   }

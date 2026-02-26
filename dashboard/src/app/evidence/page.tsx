@@ -1,7 +1,4 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
-
-export const dynamic = "force-dynamic";
-
 export default function EvidencePage() {
   const interviews = loadInterviews();
   const themes = extractThemes(interviews);
@@ -22,19 +19,7 @@ export default function EvidencePage() {
     for (const interview of interviews) {
       if (theme.participants.includes(interview.participant)) {
         for (const pain of interview.painPoints) {
-          const themeKeywords: Record<string, string[]> = {
-            "GPU Reliability & Allocation": ["gpu", "allocation", "cluster"],
-            "Onboarding Friction": ["onboarding", "setup", "access"],
-            "Tool Fragmentation": ["fragmentation", "tools", "switch"],
-            "Documentation Gaps": ["documentation", "docs", "wiki"],
-            "Job Management": ["job", "queue", "scheduling"],
-            "Monitoring & Observability": ["monitoring", "logs", "metrics"],
-            "Manual Repetitive Steps": ["manual", "repetitive", "polling"],
-            "Cognitive Load": ["cognitive", "complex", "config"],
-            "Support & Communication": ["support", "communication"],
-            "Testing & Quality": ["testing", "quality", "bug"],
-          };
-          const keywords = themeKeywords[theme.theme] || [];
+          const keywords = theme.keywords;
           if (keywords.some((kw) => pain.toLowerCase().includes(kw))) {
             painPoints.push({ text: pain, participant: interview.participant });
           }

@@ -3,7 +3,9 @@ import { loadWorkflows } from "@/lib/workflows";
 import { notFound } from "next/navigation";
 import WorkflowDetailClient from "./workflow-detail-client";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return loadWorkflows().map((w) => ({ slug: w.slug }));
+}
 
 export default async function WorkflowDetailPage({
   params,

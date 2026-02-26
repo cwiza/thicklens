@@ -20,6 +20,7 @@ interface HeatmapProps {
   participants: string[];
   participantSourceTypes: Record<string, string>;
   painsByThemeAndParticipant: Record<string, Record<string, PainPointData[]>>;
+  inferenceEvidence: Record<string, Record<string, { keyword: string; line: string }[]>>;
   totalInterviews: number;
 }
 
@@ -28,6 +29,7 @@ interface SlideoutData {
   participant: string;
   quotes: { text: string; participant: string }[];
   pains: PainPointData[];
+  evidence: { keyword: string; line: string }[];
 }
 
 export default function HeatmapClient({
@@ -35,6 +37,7 @@ export default function HeatmapClient({
   participants,
   participantSourceTypes,
   painsByThemeAndParticipant,
+  inferenceEvidence,
   totalInterviews,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
@@ -44,19 +47,38 @@ export default function HeatmapClient({
 
     const quotes = theme.quotes.filter((q) => q.participant === participant);
     const pains = painsByThemeAndParticipant[theme.theme]?.[participant] || [];
-
-    if (quotes.length === 0 && pains.length === 0) return;
+    const evidence = inferenceEvidence[theme.theme]?.[participant] || [];
 
     setSlideout({
       theme: theme.theme,
       participant,
       quotes,
       pains,
+      evidence,
     });
   }
 
   return (
     <>
+      <div className="mb-4 flex gap-4 text-xs text-gray-600">
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-orange-500" />
+          <span>2+ direct quotes</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-orange-300" />
+          <span>1 direct quote</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-amber-100 border border-dashed border-amber-300" />
+          <span>Inferred (no direct quote)</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-gray-100" />
+          <span>Not mentioned</span>
+        </div>
+      </div>
+
       <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -99,28 +121,39 @@ export default function HeatmapClient({
                   ).length;
                   const painCount =
                     painsByThemeAndParticipant[theme.theme]?.[p]?.length || 0;
-                  const isClickable = hasTheme && (quoteCount > 0 || painCount > 0);
 
                   return (
                     <td key={p} className="text-center px-3 py-3">
                       {hasTheme ? (
-                        <button
-                          onClick={() => isClickable && handleCellClick(theme, p)}
-                          className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform ${
-                            isClickable
-                              ? "cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400"
-                              : "cursor-default"
-                          } ${
-                            quoteCount > 1
-                              ? "bg-orange-500 text-white"
-                              : quoteCount === 1
-                              ? "bg-orange-300 text-orange-900"
-                              : "bg-orange-100 text-orange-700"
-                          }`}
-                          title={`${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
-                        >
-                          {quoteCount > 0 ? quoteCount : "•"}
-                        </button>
+                        quoteCount > 0 ? (
+                          <button
+                            onClick={() => handleCellClick(theme, p)}
+                            className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400 ${
+                              quoteCount > 1
+                                ? "bg-orange-500 text-white"
+                                : "bg-orange-300 text-orange-900"
+                            }`}
+                            title={`${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
+                          >
+                            {quoteCount}
+                          </button>
+                        ) : painCount > 0 ? (
+                          <button
+                            onClick={() => handleCellClick(theme, p)}
+                            className="w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-amber-400 bg-amber-100 text-amber-600 border border-dashed border-amber-300"
+                            title={`Inferred — ${painCount} pain point(s), no direct quote — click to view`}
+                          >
+                            ~
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleCellClick(theme, p)}
+                            className="w-8 h-8 rounded mx-auto flex items-center justify-center text-xs text-amber-400 bg-amber-50 border border-dashed border-amber-200 cursor-pointer hover:scale-125 hover:ring-2 hover:ring-amber-400 transition-transform"
+                            title="Inferred from keyword match — no direct quotes — click to view context"
+                          >
+                            ~
+                          </button>
+                        )
                       ) : (
                         <div className="w-8 h-8 rounded mx-auto bg-gray-100" />
                       )}
@@ -147,25 +180,6 @@ export default function HeatmapClient({
             ))}
           </tbody>
         </table>
-      </div>
-
-      <div className="mt-6 flex gap-4 text-xs text-gray-600">
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-500" />
-          <span>2+ quotes</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-300" />
-          <span>1 quote</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-100" />
-          <span>Theme present, no direct quote</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-gray-100" />
-          <span>Not mentioned</span>
-        </div>
       </div>
 
       {/* Slideout Panel */}
@@ -236,10 +250,33 @@ export default function HeatmapClient({
               )}
 
               {slideout.quotes.length === 0 && slideout.pains.length === 0 && (
-                <p className="text-gray-500 text-sm italic">
-                  Theme is present in this interview but no specific quotes or
-                  pain points were extracted.
-                </p>
+                <div>
+                  <div className="bg-amber-50 border border-dashed border-amber-300 rounded-lg px-4 py-3 mb-4">
+                    <p className="text-amber-700 text-sm font-medium mb-1">
+                      ⚠ Inferred — no direct quote
+                    </p>
+                    <p className="text-amber-600 text-xs">
+                      This theme was matched via keyword analysis of the interview content, not from a direct verbatim.
+                    </p>
+                  </div>
+                  {slideout.evidence.length > 0 && (
+                    <div>
+                      <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
+                        Matched Content ({slideout.evidence.length})
+                      </h3>
+                      <div className="space-y-2">
+                        {slideout.evidence.map((ev, i) => (
+                          <div key={i} className="border-l-2 border-amber-300 pl-3 py-1">
+                            <p className="text-gray-700 text-sm">{ev.line}</p>
+                            <p className="text-xs text-amber-500 mt-0.5">
+                              matched keyword: <span className="font-mono bg-amber-100 px-1 rounded">{ev.keyword}</span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>

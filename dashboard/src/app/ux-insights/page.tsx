@@ -1,7 +1,4 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
-
-export const dynamic = "force-dynamic";
-
 interface Insight {
   title: string;
   impact: string;
@@ -12,19 +9,6 @@ interface Insight {
   themes: string[];
 }
 
-const themeKeywords: Record<string, string[]> = {
-  "GPU Reliability & Allocation": ["gpu", "allocation", "cluster", "compute", "evict"],
-  "Onboarding Friction": ["onboarding", "getting started", "setup", "access", "yubikey", "proficient", "months"],
-  "Tool Fragmentation": ["fragmentation", "context switch", "multiple tools", "grafana", "lemon", "monitoring", "tools"],
-  "Documentation Gaps": ["documentation", "docs", "wiki", "scattered", "navigate"],
-  "Job Management": ["job", "queue", "scheduling", "failure", "rerun"],
-  "Monitoring & Observability": ["monitoring", "observability", "logs", "metrics", "dashboard", "down"],
-  "Manual Repetitive Steps": ["manual", "repetitive", "polling", "checking", "configure"],
-  "Cognitive Load": ["cognitive", "complex", "configuration", "parameters", "dozens"],
-  "Support & Communication": ["support", "communication", "standup", "community", "heard"],
-  "Testing & Quality": ["testing", "tester", "quality", "bug", "feature"],
-};
-
 function buildInsights(
   themes: ReturnType<typeof extractThemes>,
   interviews: ReturnType<typeof loadInterviews>
@@ -32,7 +16,7 @@ function buildInsights(
   const insights: Insight[] = [];
 
   for (const theme of themes) {
-    const keywords = themeKeywords[theme.theme] || [];
+    const keywords = theme.keywords;
 
     // Gather all citations for this theme
     const citations: { quote: string; participant: string; file: string }[] = [];
@@ -97,7 +81,8 @@ function generateImpact(
 ): string {
   const ratio = `${count} of ${total}`;
   const impactMap: Record<string, string> = {
-    "GPU Reliability & Allocation": `GPU allocation unpredictability affects ${ratio} participants and is the single largest productivity blocker. Researchers lose hours to missed allocation windows, unusable GPUs, and opaque queueing — extending timelines from days to weeks.`,
+    "GPU Reliability": `GPU hardware failures and cluster instability affect ${ratio} participants and are a major productivity blocker. Researchers lose hours to node failures, evictions, and unreliable compute — extending timelines from days to weeks.`,
+    "GPU Allocation": `GPU allocation unpredictability affects ${ratio} participants and disrupts experiment planning. Opaque queueing, missed allocation windows, and priority gaming mean researchers cannot reliably schedule work.`,
     "Onboarding Friction": `New researchers take up to 6 months to become proficient, affecting ${ratio} participants. The onboarding path involves multiple access requests, hardware dependencies, and scattered documentation with no clear end-to-end guide.`,
     "Tool Fragmentation": `All ${ratio} participants context-switch across 5–8 separate tools daily (Dev Box, Peashooter, Lemon, Grafana, Humil, Go, WandB, OneDB). This fragmentation creates cognitive overhead and makes simple tasks feel complex.`,
     "Documentation Gaps": `${ratio} participants report documentation is too large, scattered, and difficult to navigate. Users understand individual pieces but cannot form a holistic mental model of the system. Teams resort to ad-hoc knowledge sharing via chat.`,
@@ -116,7 +101,8 @@ function generateRecommendation(
   pains: { text: string }[]
 ): string {
   const recMap: Record<string, string> = {
-    "GPU Reliability & Allocation": "Implement proactive GPU availability notifications, a transparent queueing system with estimated wait times, and batch permission management for cluster transfers. Consider an agent that monitors and alerts when allocated GPUs become available.",
+    "GPU Reliability": "Implement automated failover and checkpoint recovery for hardware failures. Add proactive health monitoring with preemptive job migration when nodes show degradation signals.",
+    "GPU Allocation": "Implement proactive GPU availability notifications, a transparent queueing system with estimated wait times, and batch permission management for cluster transfers. Consider an agent that monitors and alerts when allocated GPUs become available.",
     "Onboarding Friction": "Create a guided \"first successful job\" onboarding path with progress tracking. Consolidate prerequisites into a single checklist with automated status checks. Reduce the time-to-first-value from months to days.",
     "Tool Fragmentation": "Build a unified dashboard that aggregates monitoring, logs, and metrics from the 5+ tools into a single view. Prioritize the most-used data streams (GPU status, job state, training metrics) in one place.",
     "Documentation Gaps": "Create end-to-end workflow documentation (not reference docs) that walks through complete scenarios. Add a glossary with shared definitions for job management, cluster behavior, and queue mechanics.",

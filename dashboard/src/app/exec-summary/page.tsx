@@ -1,11 +1,10 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
 import BigPictureCards from "./big-picture-cards";
-
-export const dynamic = "force-dynamic";
-
 const impactMap: Record<string, string> = {
-  "GPU Reliability & Allocation":
-    "GPU allocation unpredictability is the single largest productivity blocker. Researchers lose hours to missed allocation windows, unusable GPUs, and opaque queueing — extending timelines from days to weeks.",
+  "GPU Reliability":
+    "GPU hardware failures and cluster instability are a major productivity blocker. Researchers lose hours to node failures, evictions, and unreliable compute — extending timelines from days to weeks.",
+  "GPU Allocation":
+    "GPU allocation unpredictability disrupts experiment planning. Opaque queueing, missed allocation windows, and priority gaming mean researchers cannot reliably schedule work.",
   "Onboarding Friction":
     "New researchers take up to 6 months to become proficient. The onboarding path involves multiple access requests, hardware dependencies, and scattered documentation with no clear end-to-end guide.",
   "Tool Fragmentation":
@@ -27,8 +26,10 @@ const impactMap: Record<string, string> = {
 };
 
 const recMap: Record<string, string> = {
-  "GPU Reliability & Allocation":
-    "Proactive GPU availability notifications, transparent queueing with estimated wait times, and batch permission management.",
+  "GPU Reliability":
+    "Automated failover and checkpoint recovery for hardware failures. Proactive health monitoring with preemptive job migration when nodes show degradation signals.",
+  "GPU Allocation":
+    "Transparent queueing with estimated wait times, proactive availability notifications, and batch permission management.",
   "Onboarding Friction":
     'Guided "first successful job" onboarding path with progress tracking. Consolidate prerequisites into a single checklist.',
   "Tool Fragmentation":

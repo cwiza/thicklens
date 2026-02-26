@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import JTBDToggle from "./jtbd-toggle";
 
 export function generateStaticParams() {
-  return loadInterviews().map((i) => ({ slug: encodeURIComponent(i.filename) }));
+  return loadInterviews().map((i) => ({ slug: i.filename }));
 }
 
 export default async function InterviewDetailPage({
@@ -62,11 +62,37 @@ export default async function InterviewDetailPage({
 
       <JTBDToggle jtbds={interview.jtbds} />
 
-      {/* Quotes */}
+      {/* Top Quotes — highlighted */}
+      {interview.topQuotes.length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            ⭐ Top Quotes
+          </h2>
+          <div className="space-y-4">
+            {interview.topQuotes.map((tq, i) => (
+              <div
+                key={i}
+                className="bg-orange-50 border border-orange-200 rounded-lg p-4"
+              >
+                <p className="text-gray-900 italic text-base leading-relaxed">
+                  &ldquo;{tq.text}&rdquo;
+                </p>
+                {tq.context && (
+                  <p className="text-xs text-orange-600 mt-2 font-medium">
+                    on {tq.context}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* All Quotes */}
       {interview.quotes.length > 0 && (
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Key Quotes
+            All Quotes
           </h2>
           <div className="space-y-3">
             {interview.quotes.map((quote, i) => (

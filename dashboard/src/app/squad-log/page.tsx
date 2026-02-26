@@ -1,7 +1,4 @@
 import { loadSquadLog } from "@/lib/squad";
-
-export const dynamic = "force-dynamic";
-
 function Section({
   title,
   children,

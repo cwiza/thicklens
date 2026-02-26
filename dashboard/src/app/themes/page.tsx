@@ -1,8 +1,5 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
 import HeatmapClient from "./heatmap-client";
-
-export const dynamic = "force-dynamic";
-
 export default function ThemesPage() {
   const interviews = loadInterviews();
   const themes = extractThemes(interviews);
@@ -12,18 +9,6 @@ export default function ThemesPage() {
   );
 
   // Build pain points lookup: theme -> participant -> pains[]
-  const themeKeywords: Record<string, string[]> = {
-    "GPU Reliability & Allocation": ["gpu", "allocation", "cluster"],
-    "Onboarding Friction": ["onboarding", "setup", "access"],
-    "Tool Fragmentation": ["fragmentation", "tools", "switch"],
-    "Documentation Gaps": ["documentation", "docs", "wiki"],
-    "Job Management": ["job", "queue", "scheduling"],
-    "Monitoring & Observability": ["monitoring", "logs", "metrics"],
-    "Manual Repetitive Steps": ["manual", "repetitive", "polling"],
-    "Cognitive Load": ["cognitive", "complex", "config"],
-    "Support & Communication": ["support", "communication"],
-    "Testing & Quality": ["testing", "quality", "bug"],
-  };
 
   const painsByThemeAndParticipant: Record<
     string,
@@ -32,7 +17,7 @@ export default function ThemesPage() {
 
   for (const theme of themes) {
     painsByThemeAndParticipant[theme.theme] = {};
-    const keywords = themeKeywords[theme.theme] || [];
+    const keywords = theme.keywords;
     for (const interview of interviews) {
       if (!theme.participants.includes(interview.participant)) continue;
       const matched = interview.painPoints.filter((pain) =>
@@ -41,6 +26,45 @@ export default function ThemesPage() {
       if (matched.length > 0) {
         painsByThemeAndParticipant[theme.theme][interview.participant] =
           matched.map((text) => ({ text, participant: interview.participant }));
+      }
+    }
+  }
+
+  // Build keyword match evidence: theme -> participant -> matched keywords + context lines
+  const inferenceEvidence: Record<string, Record<string, { keyword: string; line: string }[]>> = {};
+
+  for (const theme of themes) {
+    inferenceEvidence[theme.theme] = {};
+    const keywords = theme.keywords;
+    for (const interview of interviews) {
+      if (!theme.participants.includes(interview.participant)) continue;
+      // Only build evidence for inferred cells (no direct quotes)
+      const hasQuotes = theme.quotes.some((q) => q.participant === interview.participant);
+      if (hasQuotes) continue;
+
+      const matches: { keyword: string; line: string }[] = [];
+      const lines = interview.content.split("\n");
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#") || trimmed.length < 20) continue;
+        for (const kw of keywords) {
+          if (new RegExp(`\\b${kw}`, "i").test(trimmed)) {
+            // Keep only substantive lines, skip metadata/labels
+            if (/^\*\*\w+[:\s]/.test(trimmed)) continue;
+            if (/^\|/.test(trimmed)) continue;
+            matches.push({ keyword: kw, line: trimmed.replace(/^[-*]\s+/, "").slice(0, 200) });
+            break;
+          }
+        }
+      }
+      if (matches.length > 0) {
+        // Deduplicate and limit to 5
+        const seen = new Set<string>();
+        inferenceEvidence[theme.theme][interview.participant] = matches.filter((m) => {
+          if (seen.has(m.line)) return false;
+          seen.add(m.line);
+          return true;
+        }).slice(0, 5);
       }
     }
   }
@@ -58,6 +82,7 @@ export default function ThemesPage() {
         participants={participants}
         participantSourceTypes={participantSourceTypes}
         painsByThemeAndParticipant={painsByThemeAndParticipant}
+        inferenceEvidence={inferenceEvidence}
         totalInterviews={interviews.length}
       />
     </div>

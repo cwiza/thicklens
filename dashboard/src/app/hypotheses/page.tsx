@@ -1,8 +1,5 @@
 import { loadInterviews, extractThemes, extractAllJTBDs } from "@/lib/interviews";
 import HypothesesClient, { Hypothesis } from "./hypotheses-client";
-
-export const dynamic = "force-dynamic";
-
 export default function HypothesesPage() {
   const interviews = loadInterviews();
   const themes = extractThemes(interviews);
@@ -16,7 +13,7 @@ export default function HypothesesPage() {
       statement:
         "We believe that providing automated job start when GPUs become available will eliminate missed allocation windows and reduce the emotional burden on engineers. We'll know this is true when GPU idle-before-first-use time drops significantly.",
       status: "supported",
-      themes: ["GPU Reliability & Allocation", "Manual Repetitive Steps"],
+      themes: ["GPU Reliability", "GPU Allocation", "Manual Repetitive Steps"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("auto") ||

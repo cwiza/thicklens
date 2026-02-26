@@ -1,21 +1,6 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
 import OpportunitiesClient from "./opportunities-client";
 
-export const dynamic = "force-dynamic";
-
-const themeKeywords: Record<string, string[]> = {
-  "GPU Reliability & Allocation": ["gpu", "allocation", "cluster", "compute", "evict"],
-  "Onboarding Friction": ["onboarding", "getting started", "setup", "access", "yubikey", "proficient", "months"],
-  "Tool Fragmentation": ["fragmentation", "context switch", "multiple tools", "grafana", "lemon", "monitoring", "tools"],
-  "Documentation Gaps": ["documentation", "docs", "wiki", "scattered", "navigate"],
-  "Job Management": ["job", "queue", "scheduling", "failure", "rerun"],
-  "Monitoring & Observability": ["monitoring", "observability", "logs", "metrics", "dashboard", "down"],
-  "Manual Repetitive Steps": ["manual", "repetitive", "polling", "checking", "configure"],
-  "Cognitive Load": ["cognitive", "complex", "configuration", "parameters", "dozens"],
-  "Support & Communication": ["support", "communication", "standup", "community", "heard"],
-  "Testing & Quality": ["testing", "tester", "quality", "bug", "feature"],
-};
-
 function categorize(
   theme: { count: number; severity: string; quotes: { text: string; participant: string }[] },
   total: number
@@ -31,7 +16,7 @@ export default function OpportunitiesPage() {
   const themes = extractThemes(interviews);
 
   const opportunities = themes.map((theme) => {
-    const keywords = themeKeywords[theme.theme] || [];
+    const keywords = theme.keywords;
     const painPoints: { text: string; participant: string }[] = [];
     for (const interview of interviews) {
       if (!theme.participants.includes(interview.participant)) continue;

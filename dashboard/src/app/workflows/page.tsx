@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { loadWorkflows } from "@/lib/workflows";
-
-export const dynamic = "force-dynamic";
-
 export default function WorkflowsPage() {
   const workflows = loadWorkflows();
 

@@ -13,6 +13,7 @@ This is a Python-based AI agent that reads markdown interview summaries from a l
 ### Project Structure
 - `agent.py` — Main agent script
 - `interviews/` — Folder for markdown interview summaries
+- `skills/` — Reusable AI skills (e.g., research question generator)
 - `requirements.txt` — Python dependencies
 - `.env` — Environment variables (GitHub token)
 

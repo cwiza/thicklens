@@ -197,6 +197,19 @@ When asked to generate interview questions or discussion guides:
   - Provocative: "If Z were solved tomorrow, what would you do differently?"
 - Avoid leading questions — frame neutrally
 
+### 16. Research Question Generator
+
+When asked to generate interview questions, create a conversation guide, or prep for a customer call:
+- Run a **5-question intake** to understand who, goal, scope, sections, and timebox
+- Generate a **concise conversation guide** grouped by section (not a long script)
+- Perform a **silent quality pass** to remove leading, hypothetical, jargon-heavy, and double-barreled questions
+- Support **Exec/Time-constrained Mode** for senior participants or calls < 30 min
+- Include "why this section works" notes so it doubles as a learning tool
+- Target question counts: 8–10 (15–20 min), 10–14 (30 min), 14–18 (45–60 min)
+- Reference patterns in `skills/research-question-generator/resources/`
+
+> Full skill instructions: `skills/research-question-generator/SKILL.md`
+
 ---
 
 ## Output & Communication Skills

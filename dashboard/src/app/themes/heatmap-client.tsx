@@ -32,6 +32,11 @@ interface SlideoutData {
   evidence: { keyword: string; line: string }[];
 }
 
+type SortMode = "hottest" | "severity" | "alphabetical";
+type FilterMode = "all" | "blockers" | "friction" | "paper-cuts" | "inferred-only" | "direct-only";
+
+const SEVERITY_ORDER: Record<string, number> = { blocker: 0, friction: 1, "paper-cut": 2 };
+
 export default function HeatmapClient({
   themes,
   participants,
@@ -41,6 +46,8 @@ export default function HeatmapClient({
   totalInterviews,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
+  const [sortMode, setSortMode] = useState<SortMode>("hottest");
+  const [filterMode, setFilterMode] = useState<FilterMode>("all");
 
   function handleCellClick(theme: ThemeData, participant: string) {
     if (!theme.participants.includes(participant)) return;
@@ -58,8 +65,97 @@ export default function HeatmapClient({
     });
   }
 
+  // Helper: does a theme have any inferred-only cells?
+  function hasInferredCells(theme: ThemeData) {
+    return theme.participants.some(
+      (p) => theme.quotes.filter((q) => q.participant === p).length === 0
+    );
+  }
+
+  // Helper: does a theme have any direct-quote cells?
+  function hasDirectCells(theme: ThemeData) {
+    return theme.participants.some(
+      (p) => theme.quotes.filter((q) => q.participant === p).length > 0
+    );
+  }
+
+  // Filter
+  const filtered = themes.filter((t) => {
+    switch (filterMode) {
+      case "blockers": return t.severity === "blocker";
+      case "friction": return t.severity === "friction";
+      case "paper-cuts": return t.severity === "paper-cut";
+      case "inferred-only": return hasInferredCells(t);
+      case "direct-only": return hasDirectCells(t);
+      default: return true;
+    }
+  });
+
+  // Sort
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortMode) {
+      case "hottest": return b.count - a.count;
+      case "severity":
+        return (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9) || b.count - a.count;
+      case "alphabetical": return a.theme.localeCompare(b.theme);
+      default: return 0;
+    }
+  });
+
   return (
     <>
+      {/* Filter bar */}
+      <div className="mb-4 flex flex-wrap items-center gap-6">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Sort</span>
+          {([
+            ["hottest", "🔥 Hottest first"],
+            ["severity", "⚠️ Severity"],
+            ["alphabetical", "A–Z"],
+          ] as [SortMode, string][]).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setSortMode(key)}
+              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                sortMode === key
+                  ? "bg-orange-100 text-orange-700"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Filter</span>
+          {([
+            ["all", "All"],
+            ["blockers", "Blockers"],
+            ["friction", "Friction"],
+            ["paper-cuts", "Paper-cuts"],
+            ["inferred-only", "Has inferred"],
+            ["direct-only", "Direct evidence"],
+          ] as [FilterMode, string][]).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setFilterMode(key)}
+              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                filterMode === key
+                  ? "bg-orange-100 text-orange-700"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {filtered.length !== themes.length && (
+          <span className="text-xs text-gray-400">
+            Showing {sorted.length} of {themes.length} themes
+          </span>
+        )}
+      </div>
+
       <div className="mb-4 flex gap-4 text-xs text-gray-600">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-orange-500" />
@@ -106,7 +202,7 @@ export default function HeatmapClient({
             </tr>
           </thead>
           <tbody>
-            {themes.map((theme) => (
+            {sorted.map((theme) => (
               <tr
                 key={theme.theme}
                 className="border-b border-gray-100 hover:bg-gray-50"

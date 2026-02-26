@@ -367,7 +367,7 @@ const STOP_WORDS = new Set([
   "by", "on", "at", "as", "from", "with", "like", "but", "not", "no",
   "be", "been", "being", "was", "were", "are", "has", "had", "have",
   "do", "does", "did", "during", "between", "about", "than", "its",
-  "mentioned", "multiple", "times",
+  "mentioned", "multiple", "times", "need", "lack", "high", "low",
 ]);
 
 function tokenize(name: string): string[] {

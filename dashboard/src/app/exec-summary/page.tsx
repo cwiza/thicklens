@@ -77,7 +77,7 @@ export default function ExecSummaryPage() {
           Executive Summary
         </p>
         <h1 className="text-4xl font-bold text-gray-900 mb-3">
-          Project Orange UX Research
+          ThickLens UX Research
         </h1>
         <p className="text-lg text-gray-600">
           Findings from {interviews.length} researcher interviews · {totalPains}{" "}
@@ -242,7 +242,7 @@ export default function ExecSummaryPage() {
         <h3 className="font-semibold text-gray-800 mb-2">Methodology</h3>
         <p>
           {interviews.length} semi-structured interviews with ML researchers
-          using Project Orange. Interviews were transcribed, analyzed for pain
+          using ThickLens. Interviews were transcribed, analyzed for pain
           points and workflow friction, then synthesized into {themes.length}{" "}
           themes using keyword-based thematic analysis. Severity is based on
           participant frequency: <strong>Blocker</strong> (60%+),{" "}

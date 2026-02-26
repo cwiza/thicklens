@@ -58,7 +58,7 @@ export default function SquadLogPage() {
           <div className="grid grid-cols-2 gap-3 mt-3">
             <div className="bg-white rounded p-3 border border-blue-100">
               <span className="font-medium">To run Squad:</span>
-              <code className="block mt-1 text-xs bg-gray-100 px-2 py-1 rounded">cd ~/Documents/Orange && copilot</code>
+              <code className="block mt-1 text-xs bg-gray-100 px-2 py-1 rounded">cd ~/Documents/ThickLens && copilot</code>
               <span className="text-xs text-gray-500 mt-1 block">Select Squad from /agents, then give a task</span>
             </div>
             <div className="bg-white rounded p-3 border border-blue-100">

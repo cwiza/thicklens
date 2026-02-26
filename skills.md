@@ -272,7 +272,7 @@ Add as Custom Instructions or paste into a GPT's system prompt.
 
 ## Contributing
 
-These skills were developed for Project Orange UX research. Feel free to:
+These skills were developed for ThickLens UX research. Feel free to:
 - Fork and adapt for your own research domain
 - Add new skills via PR
 - Share what worked and what didn't

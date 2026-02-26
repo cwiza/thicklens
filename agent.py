@@ -66,7 +66,7 @@ def build_instructions(interview_context: str, skills: str) -> str:
     """Build the system instructions including skills and all interview context."""
     skills_block = f"\n## Your Skills\n\n{skills}\n" if skills else ""
 
-    return f"""You are a customer research insights agent for Project Orange.
+    return f"""You are a customer research insights agent for ThickLens.
 Your job is to help a UX researcher understand findings, themes, friction points,
 and patterns from customer interviews and Teams chat summaries.
 
@@ -106,7 +106,7 @@ async def main() -> None:
     messages = [{"role": "system", "content": system_prompt}]
 
     print("=" * 60)
-    print("  🍊 Project Orange — Research Insights Agent (Local)")
+    print("  🔍 ThickLens — Research Insights Agent (Local)")
     print(f"  Model: {OLLAMA_MODEL} via Ollama")
     print(f"  Sources: {count} files loaded")
     print(f"  Skills: {'skills.md' if skills else 'none (add skills.md)'}")

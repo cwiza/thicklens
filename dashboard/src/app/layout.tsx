@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "UX Research Command Center",
-  description: "Customer research insights dashboard for Project Orange",
+  description: "Customer research insights dashboard for ThickLens",
 };
 
 const navItems = [
@@ -47,7 +47,7 @@ export default function RootLayout({
               <h1 className="text-sm font-bold text-orange-600 tracking-wide uppercase">
                 Research HQ
               </h1>
-              <p className="text-xs text-gray-500 mt-1">Project Orange</p>
+              <p className="text-xs text-gray-500 mt-1">ThickLens</p>
             </div>
             {navItems.map((item) => (
               <Link

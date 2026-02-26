@@ -2,7 +2,7 @@
 
 An AI-powered research platform that turns customer interview summaries into actionable UX insights. Drop markdown files into a folder, get a live dashboard with themes, evidence, and ranked opportunities. No database required.
 
-Built with [Squad](https://github.com/bradygaster/squad) for multi-agent analysis and Next.js for the research dashboard.
+Built with Brady Gaster's  [Squad](https://github.com/bradygaster/squad) for multi-agent analysis and Next.js for the research dashboard.
 
 ---
 

@@ -84,15 +84,13 @@ export default function ExecSummaryPage() {
           pain points · {totalQuotes} direct quotes · {themes.length} themes
           identified
         </p>
-        <div className="flex gap-2 mt-4">
-          {interviews.map((i) => (
-            <span
-              key={i.filename}
-              className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
-            >
-              {i.participant}
-            </span>
-          ))}
+        <div className="mt-4">
+          <a
+            href="/interviews"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 text-orange-700 text-sm font-medium rounded-lg hover:bg-orange-100 transition-colors"
+          >
+            📝 View all {interviews.length} sources →
+          </a>
         </div>
       </div>
 

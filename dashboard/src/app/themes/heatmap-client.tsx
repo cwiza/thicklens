@@ -94,7 +94,7 @@ export default function HeatmapClient({
   // Sort
   const sorted = [...filtered].sort((a, b) => {
     switch (sortMode) {
-      case "hottest": return b.count - a.count;
+      case "hottest": return b.quotes.length - a.quotes.length || b.count - a.count;
       case "severity":
         return (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9) || b.count - a.count;
       case "alphabetical": return a.theme.localeCompare(b.theme);

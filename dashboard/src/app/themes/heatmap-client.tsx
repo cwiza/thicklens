@@ -45,6 +45,7 @@ interface HeatmapProps {
   totalInterviews: number;
   themeDefinitions: Record<string, string>;
   communityThemes: CommunityTheme[];
+  themeSeverityOverrides: Record<string, string>;
 }
 
 interface SlideoutData {
@@ -55,10 +56,25 @@ interface SlideoutData {
   evidence: { keyword: string; line: string }[];
 }
 
-type SortMode = "hottest" | "severity" | "alphabetical";
-type FilterMode = "all" | "blockers" | "friction" | "paper-cuts" | "inferred-only" | "direct-only";
+type SortMode = "severity" | "evidence" | "alphabetical";
+type FilterMode = "all" | "critical" | "high" | "moderate" | "low" | "inferred-only" | "direct-only";
 
-const SEVERITY_ORDER: Record<string, number> = { blocker: 0, friction: 1, "paper-cut": 2 };
+type EffectiveSeverity = "critical" | "high" | "moderate" | "low";
+const SEVERITY_ORDER: Record<string, number> = { critical: 0, high: 1, moderate: 2, low: 3 };
+
+const SEVERITY_COLORS_DIRECT: Record<EffectiveSeverity, string> = {
+  critical: "bg-red-600 text-white",
+  high: "bg-orange-500 text-white",
+  moderate: "bg-amber-400 text-amber-900",
+  low: "bg-yellow-200 text-yellow-800",
+};
+
+const SEVERITY_COLORS_INFERRED: Record<EffectiveSeverity, string> = {
+  critical: "bg-red-100 text-red-600 border border-dashed border-red-300",
+  high: "bg-orange-100 text-orange-600 border border-dashed border-orange-300",
+  moderate: "bg-amber-100 text-amber-600 border border-dashed border-amber-300",
+  low: "bg-yellow-50 text-yellow-600 border border-dashed border-yellow-200",
+};
 
 export default function HeatmapClient({
   directThemes,
@@ -71,14 +87,26 @@ export default function HeatmapClient({
   totalInterviews,
   themeDefinitions,
   communityThemes,
+  themeSeverityOverrides,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
   const [selectedThemeDef, setSelectedThemeDef] = useState<ThemeData | null>(null);
-  const [sortMode, setSortMode] = useState<SortMode>("hottest");
+  const [sortMode, setSortMode] = useState<SortMode>("severity");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [inferredExpanded, setInferredExpanded] = useState(false);
   const [communityExpanded, setCommunityExpanded] = useState(false);
   const [expandedCommunityTheme, setExpandedCommunityTheme] = useState<string | null>(null);
+
+  function getEffectiveSeverity(theme: ThemeData): EffectiveSeverity {
+    const override = themeSeverityOverrides[theme.theme] as EffectiveSeverity | undefined;
+    if (override) return override;
+    switch (theme.severity) {
+      case "blocker": return "critical";
+      case "friction": return "high";
+      case "paper-cut": return "moderate";
+      default: return "moderate";
+    }
+  }
 
   function handleCellClick(theme: ThemeData, participant: string) {
     if (!theme.participants.includes(participant)) return;
@@ -112,10 +140,12 @@ export default function HeatmapClient({
 
   // Filter (main table shows direct themes only; inferred themes are in the accordion below)
   const filtered = directThemes.filter((t) => {
+    const sev = getEffectiveSeverity(t);
     switch (filterMode) {
-      case "blockers": return t.severity === "blocker";
-      case "friction": return t.severity === "friction";
-      case "paper-cuts": return t.severity === "paper-cut";
+      case "critical": return sev === "critical";
+      case "high": return sev === "high";
+      case "moderate": return sev === "moderate";
+      case "low": return sev === "low";
       case "inferred-only": return hasInferredCells(t);
       case "direct-only": return hasDirectCells(t);
       default: return true;
@@ -125,9 +155,9 @@ export default function HeatmapClient({
   // Sort
   const sorted = [...filtered].sort((a, b) => {
     switch (sortMode) {
-      case "hottest": return b.quotes.length - a.quotes.length || b.count - a.count;
       case "severity":
-        return (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9) || b.count - a.count;
+        return (SEVERITY_ORDER[getEffectiveSeverity(a)] ?? 9) - (SEVERITY_ORDER[getEffectiveSeverity(b)] ?? 9) || b.count - a.count;
+      case "evidence": return b.quotes.length - a.quotes.length || b.count - a.count;
       case "alphabetical": return a.theme.localeCompare(b.theme);
       default: return 0;
     }
@@ -140,7 +170,8 @@ export default function HeatmapClient({
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Sort</span>
           {([
-            ["hottest", "🔥 Hottest first"],
+            ["severity", "🔴 Severity"],
+            ["evidence", "📊 Evidence"],
             ["alphabetical", "A–Z"],
           ] as [SortMode, string][]).map(([key, label]) => (
             <button
@@ -160,9 +191,10 @@ export default function HeatmapClient({
           <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Filter</span>
           {([
             ["all", "All"],
-            ["blockers", "Blockers"],
-            ["friction", "Friction"],
-            ["paper-cuts", "Paper-cuts"],
+            ["critical", "Critical"],
+            ["high", "High"],
+            ["moderate", "Moderate"],
+            ["low", "Low"],
             ["inferred-only", "Has inferred"],
             ["direct-only", "Direct evidence"],
           ] as [FilterMode, string][]).map(([key, label]) => (
@@ -186,18 +218,26 @@ export default function HeatmapClient({
         )}
       </div>
 
-      <div className="mb-4 flex gap-4 text-xs text-gray-600">
+      <div className="mb-4 flex flex-wrap gap-4 text-xs text-gray-600">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-500" />
-          <span>2+ direct quotes</span>
+          <div className="w-4 h-4 rounded bg-red-600" />
+          <span>Critical</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-300" />
-          <span>1 direct quote</span>
+          <div className="w-4 h-4 rounded bg-orange-500" />
+          <span>High</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-amber-400" />
+          <span>Moderate</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-yellow-200" />
+          <span>Low</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-amber-100 border border-dashed border-amber-300" />
-          <span>Inferred (no direct quote)</span>
+          <span>Inferred (dashed)</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-gray-100" />
@@ -286,6 +326,7 @@ export default function HeatmapClient({
                   ).length;
                   const painCount =
                     painsByThemeAndParticipant[theme.theme]?.[p]?.length || 0;
+                  const sev = getEffectiveSeverity(theme);
 
                   return (
                     <td key={p} className="text-center px-3 py-3">
@@ -293,28 +334,16 @@ export default function HeatmapClient({
                         quoteCount > 0 ? (
                           <button
                             onClick={() => handleCellClick(theme, p)}
-                            className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400 ${
-                              quoteCount > 1
-                                ? "bg-orange-500 text-white"
-                                : "bg-orange-300 text-orange-900"
-                            }`}
-                            title={`${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
+                            className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400 ${SEVERITY_COLORS_DIRECT[sev]}`}
+                            title={`${sev.toUpperCase()} — ${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
                           >
                             {quoteCount}
-                          </button>
-                        ) : painCount > 0 ? (
-                          <button
-                            onClick={() => handleCellClick(theme, p)}
-                            className="w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-amber-400 bg-amber-100 text-amber-600 border border-dashed border-amber-300"
-                            title={`Inferred — ${painCount} pain point(s), no direct quote — click to view`}
-                          >
-                            ~
                           </button>
                         ) : (
                           <button
                             onClick={() => handleCellClick(theme, p)}
-                            className="w-8 h-8 rounded mx-auto flex items-center justify-center text-xs text-amber-400 bg-amber-50 border border-dashed border-amber-200 cursor-pointer hover:scale-125 hover:ring-2 hover:ring-amber-400 transition-transform"
-                            title="Inferred from keyword match — no direct quotes — click to view context"
+                            className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-amber-400 ${SEVERITY_COLORS_INFERRED[sev]}`}
+                            title={`${sev.toUpperCase()} — inferred${painCount > 0 ? `, ${painCount} pain point(s)` : ''} — click to view`}
                           >
                             ~
                           </button>
@@ -329,17 +358,24 @@ export default function HeatmapClient({
                   {theme.count}/{totalInterviews}
                 </td>
                 <td className="text-center px-4 py-3">
-                  <span
-                    className={`px-2 py-0.5 rounded text-xs font-medium ${
-                      theme.severity === "blocker"
-                        ? "bg-red-100 text-red-700"
-                        : theme.severity === "friction"
-                        ? "bg-orange-100 text-orange-700"
-                        : "bg-yellow-100 text-yellow-700"
-                    }`}
-                  >
-                    {theme.severity}
-                  </span>
+                  {(() => {
+                    const sev = getEffectiveSeverity(theme);
+                    return (
+                      <span
+                        className={`px-2 py-0.5 rounded text-xs font-medium ${
+                          sev === "critical"
+                            ? "bg-red-100 text-red-700"
+                            : sev === "high"
+                            ? "bg-orange-100 text-orange-700"
+                            : sev === "moderate"
+                            ? "bg-amber-100 text-amber-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        }`}
+                      >
+                        {sev}
+                      </span>
+                    );
+                  })()}
                 </td>
               </tr>
             ))}
@@ -391,13 +427,18 @@ export default function HeatmapClient({
                             </span>
                           )}
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                            theme.severity === "blocker"
-                              ? "bg-red-50 text-red-600"
-                              : theme.severity === "friction"
-                              ? "bg-orange-50 text-orange-600"
-                              : "bg-yellow-50 text-yellow-600"
+                            (() => {
+                              const sev = getEffectiveSeverity(theme);
+                              return sev === "critical"
+                                ? "bg-red-50 text-red-600"
+                                : sev === "high"
+                                ? "bg-orange-50 text-orange-600"
+                                : sev === "moderate"
+                                ? "bg-amber-50 text-amber-600"
+                                : "bg-yellow-50 text-yellow-600";
+                            })()
                           }`}>
-                            {theme.severity}
+                            {getEffectiveSeverity(theme)}
                           </span>
                           {(() => {
                             const overlapping = communityThemes.filter(ct => ct.overlapsWith.includes(theme.theme));
@@ -698,22 +739,33 @@ export default function HeatmapClient({
                   Severity
                 </h3>
                 <div className="flex items-center gap-2">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                    selectedThemeDef.severity === "blocker"
-                      ? "bg-red-100 text-red-700"
-                      : selectedThemeDef.severity === "friction"
-                      ? "bg-orange-100 text-orange-700"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}>
-                    {selectedThemeDef.severity}
-                  </span>
-                  <span className="text-sm text-gray-600">
-                    {selectedThemeDef.severity === "blocker"
-                      ? "— Mentioned by 60%+ of participants"
-                      : selectedThemeDef.severity === "friction"
-                      ? "— Mentioned by 30–60% of participants"
-                      : "— Mentioned by fewer than 30% of participants"}
-                  </span>
+                  {(() => {
+                    const sev = getEffectiveSeverity(selectedThemeDef);
+                    return (
+                      <>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                          sev === "critical"
+                            ? "bg-red-100 text-red-700"
+                            : sev === "high"
+                            ? "bg-orange-100 text-orange-700"
+                            : sev === "moderate"
+                            ? "bg-amber-100 text-amber-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        }`}>
+                          {sev}
+                        </span>
+                        <span className="text-sm text-gray-600">
+                          {sev === "critical"
+                            ? "— Systemic blocker affecting most researchers"
+                            : sev === "high"
+                            ? "— Significant friction for many researchers"
+                            : sev === "moderate"
+                            ? "— Notable but narrower impact"
+                            : "— Isolated or limited evidence"}
+                        </span>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 

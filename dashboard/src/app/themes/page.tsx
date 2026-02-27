@@ -172,6 +172,26 @@ const communityThemes: CommunityTheme[] = [
   },
 ];
 
+// Severity overrides — stakeholder-curated severity per theme
+// Falls back to auto-calculated severity from participant ratio if not listed
+const themeSeverityOverrides: Record<string, string> = {
+  "Documentation Gaps": "critical",
+  "GPU Resource Contention": "high",
+  "GPU Scarcity & Unpredictability": "critical",
+  "GPU Allocation Anxiety": "critical",
+  "Flying Blind Without Observability": "high",
+  "Environment Instability": "high",
+  "Forced Role Expansion": "critical",
+  "Emotional Cost of Tooling": "high",
+  "Onboarding Overwhelm": "high",
+  "OSB as Primary Bottleneck": "low",
+  "Ad-hoc Knowledge Sharing": "moderate",
+  "Informal Knowledge Networks": "moderate",
+  "Undocumented Complexity": "high",
+  "OpenAI vs Microsoft Experience Gap": "moderate",
+  "Slowness during execution and monitoring": "moderate",
+};
+
 export default function ThemesPage() {
   const interviews = loadInterviews();
   const themes = extractThemes(interviews);
@@ -326,6 +346,7 @@ export default function ThemesPage() {
         totalInterviews={interviews.length}
         themeDefinitions={themeDefinitions}
         communityThemes={communityThemes}
+        themeSeverityOverrides={themeSeverityOverrides}
       />
     </div>
   );

@@ -237,3 +237,15 @@
 **Next:** Audit tool logs; publish SLA page.
 
 ---
+
+### 📌 Directive: Project Name Security
+
+**Date:** 2026-02-27  
+**By:** Chip Baker (via Copilot)  
+**Status:** ACTIVE
+
+**What:** Never push anything related to Orange. The project name "Orange" should not appear in pushed content.
+
+**Rationale:** User request — captured for team memory.
+
+---

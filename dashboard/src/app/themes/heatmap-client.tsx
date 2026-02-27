@@ -399,6 +399,18 @@ export default function HeatmapClient({
                           }`}>
                             {theme.severity}
                           </span>
+                          {(() => {
+                            const overlapping = communityThemes.filter(ct => ct.overlapsWith.includes(theme.theme));
+                            if (overlapping.length === 0) return null;
+                            return (
+                              <span
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-200"
+                                title={`Community signals: ${overlapping.map(ct => ct.name).join(', ')}`}
+                              >
+                                📡 {overlapping.length}
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
                       <div className="text-xs text-gray-500 mb-2">

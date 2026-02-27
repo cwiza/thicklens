@@ -570,8 +570,9 @@ function expandKeywords(keywords: string[]): string[] {
 const PAIN_SIGNALS = /\b(pain|hard|difficult|slow|frustrat|confus|overwhelm|problem|issue|broke|break|fail|wrong|miss|lack|wait|block|stuck|bottleneck|struggle|annoy|painful|tedious|unclear|complicat|complex|mess|hack|workaround|manual|scar|afraid|risk|waste|lost|burden|overhead|terrible|horrible|awful|cumbersome|clunky|brittle|fragile|unreliable|inconsisten|impossible|nightmare|took|hours|days|weeks|wish|should be|expected|surprised|figure out|end up|had to|start over|try again|give up|every ?time|again and again|over and over|not (?:really|great|good|ideal|easy|clear|obvious|straightforward|intuitive|work)|don'?t (?:know|understand|have)|can'?t|couldn'?t|wasn'?t|doesn'?t work|no (?:way|idea|clue|doc)|a lot of|too (?:much|many|long|hard)|big (?:deal|problem|bottleneck)|kind of (?:a )?(?:mess|pain|nightmare)|pretty (?:bad|rough|painful))\b/i;
 
 function quoteShowsPain(lowerQuote: string): boolean {
-  // Short quotes that matched multiple keywords are likely pain-relevant
-  if (lowerQuote.length < 100) return true;
+  // All quotes must contain an actual pain signal — short quotes are not
+  // automatically pain-relevant (Counter-Analyst: <100 chars auto-flag
+  // was over-flagging neutral statements like tool names or descriptions).
   return PAIN_SIGNALS.test(lowerQuote);
 }
 

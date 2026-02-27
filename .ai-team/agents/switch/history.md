@@ -11,3 +11,13 @@
 - **Key pages:** exec-summary, themes (heatmap), hypotheses, opportunities, interviews (sources + roles matrix)
 
 ## Learnings
+
+- **Pain signal filter had a bias**: `quoteShowsPain()` auto-flagged all quotes <100 chars as pain-relevant. Counter-Analyst caught this — now all quotes require an actual PAIN_SIGNALS regex match regardless of length. This prevents neutral tool mentions from inflating theme quote counts.
+- **Phased recommendations format**: recMap values now use `\n`-separated lines with `Immediate/Short-term/Long-term` prefixes. The exec summary rendering splits on newlines and bolds phase labels. This is the stakeholder-ready format Mouse specified.
+- **Theme definitions are separate from theme extraction**: The heatmap now accepts a `themeDefinitions` prop — a static map of human-written one-sentence definitions. These override the auto-generated "patterns where participants described issues related to [keywords]" text. The definitions are maintained in `themes/page.tsx`, not in the data engine.
+- **OSB reframing**: Counter-Analyst flagged "OSB as Primary Bottleneck" as overstated (1/8 participants = Vu only). Impact and rec text now correctly scopes this as Vu-specific. Theme definition in heatmap reflects the same.
+- **Persona clusters live on the Sources page**: Apoc's 3 persona clusters (Self-Reliant Puzzlers, Multiplier Leaders, Strategic Defectors) are displayed via a slideout panel on the interviews/sources page. Cluster membership is matched by first name against loaded participants.
+- **Pain cascade model**: Added as a visual flow section in the exec summary between Big Picture and Top Findings. Shows GPU Scarcity → Hoarding → Priority Inflation → Doc Skipping with Counter-Analyst caveat about parallel independent blockers.
+- **Framework customization hypothesis**: Added with N=1 caveat per Counter-Analyst. Status is partially-supported. This is a strategic decision, not a roadmap item.
+- **GPU Allocation Anxiety**: Impact text now notes "should be classified as blocker-level, not friction" per Counter-Analyst (5/8 participants). The actual severity classification still comes from the data engine's ratio calculation — if the participant count hits 60%+ threshold it'll auto-promote.
+- **Key Voices section**: Exec summary now has a curated section with the most visceral quotes Mouse identified (Elsie: "we're the testers", Shubham: "flying blind", Avi: "week to get a GPU", Avi: "race to the top").

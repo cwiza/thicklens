@@ -2,68 +2,68 @@ import { loadInterviews, extractThemes } from "@/lib/interviews";
 import BigPictureCards from "./big-picture-cards";
 const impactMap: Record<string, string> = {
   "Documentation Gaps":
-    "Documentation is scattered, stale, and hard to navigate across wikis and channels. Researchers cannot form a holistic mental model of the platform. Teams resort to ad-hoc knowledge sharing via chat, creating fragile oral traditions.",
+    "Elsie's team faces a 6-month onboarding ramp due to scattered, branched documentation. Yufan couldn't even evaluate the platform because setup docs were unclear. 5 of 8 participants describe documentation gaps. Impact: 200+ hours per new hire wasted on doc hunting instead of productive research.",
   "OpenAI vs Microsoft Experience Gap":
-    "Researchers who have worked at OpenAI consistently describe a more streamlined, self-serve experience — better tooling, integrated notifications, and chatbot-driven debugging. This gap creates frustration and questions about platform investment.",
+    "Shubham (with OpenAI onsite experience) identifies specific capability gaps: integrated Slack notifications, chatbot-driven debugging, and self-serve diagnostics. This isn't just preference — it's a concrete capability gap that signals what 'good' looks like for frontier model teams.",
   "Emotional Cost of Tooling":
-    "Researchers experience significant emotional burden from unreliable tools and infrastructure. The daily experience of fighting tooling instead of doing science creates frustration, anxiety, and burnout.",
+    "Elsie: 'At some point we feel like we're the testers of the platform.' The daily experience of fighting infrastructure creates frustration and burnout. Researchers spend more time on ops than science. This is a direct retention risk for talent who compare the experience to competitors like OpenAI.",
   "Environment Instability":
-    "Dev environments, services, and infrastructure are unreliable. Researchers lose work to environment breakdowns, service outages, and platform changes that break existing workflows.",
+    "Researchers lose work to environment breakdowns, service outages, and platform changes that break existing workflows. Dev environments are fragile — switching branches can destroy configurations. Elsie's team absorbs the organizational pain of being early adopters of unstable features.",
   "Ad-hoc Knowledge Sharing":
-    "Critical knowledge lives in Teams chats, informal conversations, and tribal memory. There is no structured way to share learnings, workarounds, or best practices across teams.",
+    "Critical knowledge lives in Teams chats, informal conversations, and tribal memory. Elsie and Vu serve as de facto knowledge hubs for their teams. There is no structured capture — creating fragile oral traditions that break when key people are unavailable.",
   "Forced Role Expansion":
-    "Researchers are forced to become infrastructure engineers, debuggers, and ops specialists. Instead of focusing on science, they spend significant time managing platform concerns outside their expertise.",
+    "Vu describes carrying '2 roles' — researcher plus platform support. Elsie's team absorbs organizational debugging burden. Researchers must become infrastructure engineers, debuggers, and ops specialists instead of focusing on science. Note: Vu's burden is partly role-specific (support lead).",
   "GPU Resource Contention":
-    "GPU access is a constant source of friction. Teams compete for scarce resources with no transparency into allocation, scheduling, or priority — leading to lost time and unplanned delays.",
+    "All 8 participants describe GPU scarcity as their dominant constraint. Avi waited 2 minutes to 60 days for the same request type. Fuhui's team runs dummy jobs to hold GPUs. Priority inflation has made 'critical' meaningless — Avi: 'It's like a race to the top… everyone just ends up setting critical.'",
   "GPU Scarcity & Unpredictability":
-    "Not enough GPUs, wrong tier of GPUs, and unpredictable availability. Researchers wait days for allocation, lose windows when they're unavailable, and can't plan experiments reliably.",
+    "Avi: allocation ranges from 2 minutes to 60 days for the same GPU tier. Midnight allocation windows force researchers to choose between sleep and compute (3 of 8 affected by timezone trap). 6-hour idle timeouts destroy local state, requiring full environment rebuilds.",
   "GPU Allocation Anxiety":
-    "The uncertainty of when and whether GPU resources will be available creates ongoing stress. Researchers describe monitoring allocation queues anxiously and gaming the system to secure compute.",
+    "5 of 8 participants describe allocation anxiety — monitoring queues obsessively, gaming priority systems, running dummy jobs to prevent deallocation. Avi: 'It took a week to even get a GPU cluster. That was the big bottleneck.' This should be classified as blocker-level, not friction.",
   "Flying Blind Without Observability":
-    "Researchers lack visibility into job state, system health, and failure root causes. Monitoring tools are unreliable, and diagnosing failures requires navigating multiple fragmented dashboards.",
+    "Shubham: 'If you don't have those services up, you're flying blind.' 3 of 8 describe fragmented monitoring across Lemon, GoSB, CAS, and ad-hoc dashboards. Researchers must synthesize signals from 5+ tools with no unified narrative. Tool reliability is independent of GPU scarcity — it's its own problem.",
   "Onboarding Overwhelm":
-    "New researchers face a daunting onboarding experience — scattered documentation, manual access requests, and no guided path. Ramp-up takes weeks to months instead of days.",
+    "Elsie measured a 6-month proficiency ramp. Yufan hit branching documentation confusion on day one. Wen experienced 2-week delays. Avi had smooth onboarding (clean environment) — showing variance depends on preconditions, not the guide itself. Impact: 200+ hours per new hire.",
   "Slowness during execution and monitoring":
-    "Execution and monitoring workflows are slow, with long wait times for jobs, sluggish dashboards, and delays that compound across the research cycle.",
+    "Execution and monitoring workflows are sluggish — long waits for jobs, slow dashboards, and delays that compound across the research cycle. When combined with GPU uncertainty, every slowdown amplifies the feeling of lost time.",
   "Undocumented Complexity":
-    "The platform has significant hidden complexity — undocumented configuration requirements, implicit dependencies, and agentic training workflows that require deep customization.",
+    "Yufan's team abandoned the platform due to framework customization constraints for agentic training. This is N=1 evidence but represents strategic churn risk for next-generation use cases. Shubham also noticed the platform lacks this capability.",
   "Informal Knowledge Networks":
-    "Researchers rely on personal networks and informal channels to learn how the platform works. Knowledge transfer depends on who you know rather than what's documented.",
+    "Researchers rely on personal networks to learn how the platform works. Knowledge transfer depends on who you know rather than what's documented. Elsie and Vu are critical knowledge nodes — if they leave, institutional knowledge leaves with them.",
   "OSB as Primary Bottleneck":
-    "OSB (the orchestration/scheduling layer) is a recurring bottleneck. Job scheduling, priority handling, and resource allocation through OSB create friction across multiple workflows.",
+    "Vu encounters OSB as a specific bottleneck in evaluation workflows — slow metadata, limited filtering, job scheduling friction. Evidence from 1 of 8 participants. Important for Vu's workflows but not representative of the broader user base.",
 };
 
 const recMap: Record<string, string> = {
   "Documentation Gaps":
-    "End-to-end workflow documentation (not reference docs) that walks through complete scenarios. Consolidate scattered wikis into a searchable, structured knowledge base with a shared glossary.",
+    "Immediate (1–2 weeks): Audit current docs for branched paths and dead ends. Capture tribal knowledge from Elsie, Avi, Vu.\nShort-term (3–4 weeks): Linearize documentation into one guided path per workflow. Single searchable knowledge base.\nLong-term (8+ weeks): Contextual help integrated into the tool. Auto-generate docs from platform telemetry.",
   "OpenAI vs Microsoft Experience Gap":
-    "Study the specific tooling patterns researchers praise at OpenAI — integrated notifications, chatbot-driven debugging, self-serve diagnostics — and prioritize closing the biggest gaps.",
+    "Immediate (1–2 weeks): Catalog specific patterns Shubham praises — Slack integration, bot-driven diagnostics, self-serve tools.\nShort-term (4–8 weeks): Implement Slack/Teams notification when GPU allocated (with job-start link).\nLong-term (8+ weeks): Chatbot-driven root-cause analysis matching OpenAI's developer experience.",
   "Emotional Cost of Tooling":
-    "Invest in reliability and polish for the tools researchers touch daily. Reducing daily frustrations has outsized impact on researcher retention and satisfaction.",
+    "Immediate: Acknowledge the emotional cost in stakeholder communications — this is a retention risk, not just a productivity issue.\nShort-term (4–6 weeks): Reduce daily frustrations with reliability improvements across top-used tools.\nLong-term: Measure researcher satisfaction quarterly. Set target for 'time on science vs. ops.'",
   "Environment Instability":
-    "Automated environment health checks with proactive alerts before failures impact work. Checkpoint and restore capabilities so environment loss doesn't mean lost work.",
+    "Immediate (1–2 weeks): Automated environment health checks with proactive alerts before failures impact work.\nShort-term (4–6 weeks): Checkpoint and restore so environment loss doesn't mean lost work.\nLong-term (8+ weeks): Immutable environment configurations that survive branch switches and platform updates.",
   "Ad-hoc Knowledge Sharing":
-    "Structured knowledge capture — turn repeated Teams chat Q&As into searchable documentation. Consider a curated FAQ or knowledge base fed by actual support conversations.",
+    "Immediate (1 week): Identify top 20 most-asked questions from Teams channels.\nShort-term (3–4 weeks): Turn repeated Q&As into searchable documentation. Curated FAQ fed by support conversations.\nLong-term (8+ weeks): Community knowledge base integrated into the platform with automatic indexing of solved issues.",
   "Forced Role Expansion":
-    "Abstract infrastructure complexity behind higher-level interfaces. Researchers should not need to understand Kubernetes to run a training job.",
+    "Immediate (1–2 weeks): Identify top 5 infrastructure tasks researchers shouldn't need to do.\nShort-term (4–8 weeks): Abstract infrastructure behind higher-level interfaces. One-click common operations.\nLong-term (8+ weeks): Researchers should not need to understand Kubernetes, Docker networking, or storage drivers to run training.",
   "GPU Resource Contention":
-    "Transparent queueing with estimated wait times. Fair-share scheduling that prevents priority gaming. Batch permission management for team leads.",
+    "Immediate (1–2 weeks): Email + Slack notification when GPU allocated. Publish priority system guidelines to combat inflation.\nShort-term (4–8 weeks): Transparent queue position and wait-time estimates. Fair-share scheduling.\nLong-term (6–12 weeks): Auto-start architecture. State preservation across deallocation.",
   "GPU Scarcity & Unpredictability":
-    "Proactive availability notifications and automated job start when GPUs become available. Consider reservation windows for critical experiment runs.",
+    "Immediate (1–2 weeks): GPU allocation notifications. Analyze wait-time distribution from telemetry logs (validate Avi's 60-day outlier).\nShort-term (4–8 weeks): Reservation windows for critical experiments. Wait-time estimator by tier.\nLong-term (6–12 weeks): Auto-start when GPUs available. State preservation so deallocation isn't destructive.",
   "GPU Allocation Anxiety":
-    "Queue position indicators and wait time estimates. Notification when resources become available. Reduce the need for researchers to actively monitor allocation.",
+    "Immediate (1–2 weeks): Queue position indicators and wait-time estimates. Notify researchers when resources become available.\nShort-term (4–6 weeks): SLA transparency — publish actual allocation percentiles by tier and time-of-day.\nLong-term (8+ weeks): Eliminate anxiety at the root via auto-start and predictable scheduling.",
   "Flying Blind Without Observability":
-    "Invest in monitoring reliability (especially Lemon). Consider a lightweight fallback status page. Provide actionable error messages with suggested remediation steps.",
+    "Immediate (1–2 weeks): Publish real uptime for Lemon, GoSB, CAS (last 30 days). Create status dashboard.\nShort-term (4–6 weeks): Single unified observability dashboard (not 3 separate tools).\nLong-term (8+ weeks): Chatbot-driven root-cause analysis in Teams/Slack, like OpenAI's workflow.",
   "Onboarding Overwhelm":
-    "Guided 'first successful job' onboarding flow with progress tracking. Consolidate prerequisites into a single checklist with automated environment setup.",
+    "Immediate (1 week): Document preconditions checklist (Docker, WSL, GPU drivers) — Avi's smooth onboarding shows preconditions matter.\nShort-term (2–4 weeks): Guided 'first successful job' flow with progress tracking and automated environment setup.\nLong-term (8+ weeks): Self-serve onboarding that adapts to the user's role and experience level.",
   "Slowness during execution and monitoring":
-    "Performance optimization for monitoring dashboards and job status APIs. Consider caching and incremental updates to reduce perceived latency.",
+    "Immediate (1 week): Profile monitoring dashboard performance. Identify worst bottlenecks.\nShort-term (4–6 weeks): Caching and incremental updates to reduce perceived latency.\nLong-term (8+ weeks): Real-time streaming job status. Predictive completion estimates.",
   "Undocumented Complexity":
-    "Configuration templates for common scenarios (SFT, RL, evaluation). Smart defaults and pre-submission validation to catch issues before they become failures.",
+    "Immediate (2 weeks): Audit whether framework customization is Yufan-only or a broader silent churn risk.\nShort-term (4–8 weeks): Configuration templates for common scenarios (SFT, RL, evaluation). Smart defaults.\nLong-term: Strategic decision — will the platform support agentic training customization? If not, document limitations explicitly.",
   "Informal Knowledge Networks":
-    "Make informal knowledge formal — capture and index the most-asked questions from Teams channels. Build community knowledge into the platform itself.",
+    "Immediate (1 week): Map the knowledge network — who do people go to? Document the top 10 'tribal knowledge' items.\nShort-term (3–4 weeks): Make informal knowledge formal. Index most-asked questions from Teams channels.\nLong-term (8+ weeks): Build community knowledge into the platform. Reduce dependency on individual knowledge hubs.",
   "OSB as Primary Bottleneck":
-    "Investigate OSB scheduling bottlenecks with specific focus on priority handling and resource allocation fairness. Consider architectural alternatives for common job patterns.",
+    "Immediate: Validate scope — confirm whether OSB friction extends beyond Vu's evaluation workflows.\nShort-term (4–8 weeks): If confirmed broader, improve OSB metadata speed and filtering.\nLong-term: Consider architectural alternatives for common job patterns if OSB proves systemic.",
 };
 
 export default function ExecSummaryPage() {
@@ -124,14 +124,74 @@ export default function ExecSummaryPage() {
         />
         <p className="text-gray-700 leading-relaxed">
           Across {interviews.length} interviews, researchers described a
-          workflow dominated by <strong>documentation gaps</strong>,{" "}
-          <strong>environment instability</strong>, and{" "}
-          <strong>GPU resource contention</strong>. The platform works, but
+          system in <strong>cascade failure</strong>: GPU scarcity forces
+          defensive behaviors (hoarding, dummy jobs, priority inflation), which
+          creates secondary friction that individuals attribute to documentation
+          gaps, reliability issues, and tool failures. The platform works, but
           researchers spend significant time managing infrastructure instead of
-          running experiments. The biggest opportunity is reducing the gap
-          between &ldquo;I have an idea&rdquo; and &ldquo;I&rsquo;m seeing
-          results.&rdquo;
+          running experiments.
         </p>
+      </div>
+
+      {/* Pain Cascade Model (from Apoc's cross-reference analysis) */}
+      <div className="mb-16 pb-10 border-b-2 border-gray-100">
+        <p className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-2">
+          System Dynamics
+        </p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">The Pain Cascade</h2>
+        <p className="text-gray-600 text-sm mb-6">
+          GPU scarcity is not just a pain point — it is an orchestrating constraint
+          that forces cascading defensive behaviors across the platform.
+        </p>
+        <div className="flex flex-col md:flex-row items-stretch gap-3 mb-6">
+          {[
+            { label: "GPU Scarcity", detail: "2 min – 60 day waits", color: "bg-red-50 border-red-200 text-red-800" },
+            { label: "Hoarding & Dummy Jobs", detail: "Fuhui's team keeps GPUs busy", color: "bg-orange-50 border-orange-200 text-orange-800" },
+            { label: "Priority Inflation", detail: "Everyone sets 'critical'", color: "bg-yellow-50 border-yellow-200 text-yellow-800" },
+            { label: "Doc & Tool Gaps Invisible", detail: "No bandwidth to learn", color: "bg-gray-50 border-gray-200 text-gray-700" },
+          ].map((step, i) => (
+            <div key={i} className="flex items-center gap-3 flex-1">
+              <div className={`flex-1 border rounded-lg px-4 py-3 ${step.color}`}>
+                <p className="font-semibold text-sm">{step.label}</p>
+                <p className="text-xs mt-1 opacity-80">{step.detail}</p>
+              </div>
+              {i < 3 && (
+                <span className="text-gray-400 text-lg font-bold hidden md:block">→</span>
+              )}
+            </div>
+          ))}
+        </div>
+        <p className="text-sm text-gray-500 italic">
+          ⚠️ Counter-Analyst caveat: Documentation and tool reliability are also independent blockers —
+          fixing GPU alone won't resolve 100% of secondary friction. Parallel execution recommended.
+        </p>
+      </div>
+
+      {/* Key Voices — the most visceral quotes (from Mouse) */}
+      <div className="mb-16 pb-10 border-b-2 border-gray-100">
+        <p className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-2">
+          Key Voices
+        </p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">
+          What Researchers Are Saying
+        </h2>
+        <div className="space-y-4">
+          {[
+            { quote: "At some point we feel like we're the testers of the platform.", speaker: "Elsie Nallipogu", context: "on being first to hit broken features" },
+            { quote: "If you don't have those services up, you're flying blind.", speaker: "Shubham", context: "on monitoring tool reliability" },
+            { quote: "It took a week to even get a GPU cluster. That was the big bottleneck.", speaker: "Avi", context: "on GPU allocation delays" },
+            { quote: "It's like a race to the top… everyone just ends up setting critical.", speaker: "Avi", context: "on priority inflation" },
+          ].map((v, i) => (
+            <div key={i} className="bg-gray-50 border-l-4 border-orange-400 rounded-r-lg px-6 py-4">
+              <p className="text-gray-800 italic text-lg leading-relaxed">
+                &ldquo;{v.quote}&rdquo;
+              </p>
+              <p className="text-sm text-gray-500 mt-2">
+                — {v.speaker}, {v.context}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* SLIDE 3–7: Top Findings */}
@@ -190,9 +250,13 @@ export default function ExecSummaryPage() {
             <h3 className="text-xs font-medium text-blue-600 uppercase tracking-wide mb-2">
               Recommendation
             </h3>
-            <p className="text-blue-900 leading-relaxed">
-              {finding.recommendation}
-            </p>
+            <div className="text-blue-900 leading-relaxed space-y-1.5">
+              {finding.recommendation.split("\n").map((line: string, i: number) => (
+                <p key={i} className={line.startsWith("Immediate") || line.startsWith("Short-term") || line.startsWith("Long-term") ? "font-medium" : ""}>
+                  {line}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       ))}

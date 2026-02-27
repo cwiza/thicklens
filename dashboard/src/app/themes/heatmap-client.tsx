@@ -23,6 +23,7 @@ interface HeatmapProps {
   painsByThemeAndParticipant: Record<string, Record<string, PainPointData[]>>;
   inferenceEvidence: Record<string, Record<string, { keyword: string; line: string }[]>>;
   totalInterviews: number;
+  themeDefinitions: Record<string, string>;
 }
 
 interface SlideoutData {
@@ -45,6 +46,7 @@ export default function HeatmapClient({
   painsByThemeAndParticipant,
   inferenceEvidence,
   totalInterviews,
+  themeDefinitions,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
   const [selectedThemeDef, setSelectedThemeDef] = useState<ThemeData | null>(null);
@@ -414,9 +416,14 @@ export default function HeatmapClient({
                   What this theme means
                 </h3>
                 <p className="text-gray-700 leading-relaxed">
-                  This theme was identified across <strong>{selectedThemeDef.count} of {totalInterviews}</strong> sources.
-                  It captures patterns where participants described issues related
-                  to <strong>{selectedThemeDef.keywords.slice(0, 5).join(", ")}</strong>.
+                  {themeDefinitions[selectedThemeDef.theme] || (
+                    <>This theme was identified across <strong>{selectedThemeDef.count} of {totalInterviews}</strong> sources.
+                    It captures patterns where participants described issues related
+                    to <strong>{selectedThemeDef.keywords.slice(0, 5).join(", ")}</strong>.</>
+                  )}
+                </p>
+                <p className="text-sm text-gray-500 mt-2">
+                  Identified across <strong>{selectedThemeDef.count} of {totalInterviews}</strong> sources.
                 </p>
               </div>
 

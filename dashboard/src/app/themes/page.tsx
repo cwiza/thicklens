@@ -1,5 +1,40 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
 import HeatmapClient from "./heatmap-client";
+
+// Stakeholder-readable theme definitions (from Mouse + Counter-Analyst)
+const themeDefinitions: Record<string, string> = {
+  "Documentation Gaps":
+    "Critical platform knowledge is scattered across wikis, Teams chats, and tribal memory — new researchers spend months assembling a mental model that should take days.",
+  "GPU Resource Contention":
+    "Teams compete for scarce GPU resources with no transparency into allocation, scheduling, or priority — forcing defensive behaviors like dummy jobs and priority inflation.",
+  "GPU Scarcity & Unpredictability":
+    "GPU availability ranges from 2 minutes to 60 days for the same request type, making experiment planning impossible and forcing midnight monitoring.",
+  "GPU Allocation Anxiety":
+    "The uncertainty of GPU availability creates chronic stress — 5 of 8 participants describe monitoring queues obsessively and gaming priority systems to secure compute. Should be blocker-level.",
+  "Flying Blind Without Observability":
+    "Monitoring tools are unreliable, fragmented across 5+ surfaces, and lack root-cause diagnostics — researchers debug blind.",
+  "Environment Instability":
+    "Dev environments, services, and infrastructure break unpredictably — researchers lose work to outages, config drift, and platform changes.",
+  "Forced Role Expansion":
+    "Researchers must become infrastructure engineers, debuggers, and ops specialists — spending more time managing platform concerns than doing science.",
+  "Emotional Cost of Tooling":
+    "The daily experience of fighting unreliable tools creates frustration, anxiety, and burnout — a direct retention risk for talent who compare to competitors.",
+  "Onboarding Overwhelm":
+    "New researchers face scattered docs, manual access requests, and no guided path — Elsie measured a 6-month proficiency ramp instead of days.",
+  "OSB as Primary Bottleneck":
+    "Vu encounters OSB (orchestration/scheduling) as a bottleneck in evaluation workflows. Evidence from 1 of 8 participants — important for Vu but not representative of broader usage.",
+  "Ad-hoc Knowledge Sharing":
+    "Critical knowledge lives in Teams chats and informal conversations with no structured capture — creating fragile oral traditions that break when key people are unavailable.",
+  "Informal Knowledge Networks":
+    "Researchers rely on personal networks to learn how the platform works — knowledge transfer depends on who you know, not what's documented.",
+  "Undocumented Complexity":
+    "The platform has hidden complexity — undocumented configs, implicit dependencies, and agentic training workflows requiring deep customization. Yufan's team left because of this.",
+  "OpenAI vs Microsoft Experience Gap":
+    "Researchers with OpenAI experience describe better integrated tooling, notifications, and chatbot-driven debugging — creating unfavorable comparisons and talent retention risk.",
+  "Slowness during execution and monitoring":
+    "Execution and monitoring workflows are sluggish — long job waits, slow dashboards, and compounding delays across the research cycle.",
+};
+
 export default function ThemesPage() {
   const interviews = loadInterviews();
   const themes = extractThemes(interviews);
@@ -84,6 +119,7 @@ export default function ThemesPage() {
         painsByThemeAndParticipant={painsByThemeAndParticipant}
         inferenceEvidence={inferenceEvidence}
         totalInterviews={interviews.length}
+        themeDefinitions={themeDefinitions}
       />
     </div>
   );

@@ -16,8 +16,17 @@ interface InterviewData {
   sourceType: "interview" | "teams-chat";
 }
 
-export default function InterviewsClient({ interviews }: { interviews: InterviewData[] }) {
+interface PersonaCluster {
+  name: string;
+  members: string[];
+  description: string;
+  painTolerance: string;
+  icon: string;
+}
+
+export default function InterviewsClient({ interviews, personaClusters }: { interviews: InterviewData[]; personaClusters: PersonaCluster[] }) {
   const [showRoles, setShowRoles] = useState(false);
+  const [showPersonas, setShowPersonas] = useState(false);
 
   const interviewCount = interviews.filter((i) => i.sourceType === "interview").length;
   const teamsCount = interviews.filter((i) => i.sourceType === "teams-chat").length;
@@ -49,6 +58,12 @@ export default function InterviewsClient({ interviews }: { interviews: Interview
           className="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-medium hover:bg-emerald-200 transition-colors cursor-pointer"
         >
           👥 Roles Matrix
+        </button>
+        <button
+          onClick={() => setShowPersonas(true)}
+          className="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-medium hover:bg-indigo-200 transition-colors cursor-pointer"
+        >
+          🧩 Persona Clusters
         </button>
       </div>
 
@@ -157,6 +172,86 @@ export default function InterviewsClient({ interviews }: { interviews: Interview
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Persona Clusters Panel (from Apoc's cross-reference analysis) */}
+      {showPersonas && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div className="absolute inset-0 bg-black/30" onClick={() => setShowPersonas(false)} />
+          <div className="relative w-full max-w-md bg-white shadow-xl overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-gray-900">🧩 Persona Clusters</h2>
+              <button
+                onClick={() => setShowPersonas(false)}
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="px-6 py-4 space-y-6">
+              <p className="text-sm text-gray-500">
+                Cross-reference analysis identified {personaClusters.length} distinct persona clusters
+                based on shared experience patterns, not job titles.
+              </p>
+
+              {personaClusters.map((cluster) => {
+                const matchedParticipants = interviews.filter((i) =>
+                  cluster.members.some((m) => i.participant.includes(m))
+                );
+                return (
+                  <div key={cluster.name} className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="bg-indigo-50 px-4 py-3 border-b border-gray-200">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-lg">{cluster.icon}</span>
+                        <h3 className="text-sm font-bold text-gray-900">{cluster.name}</h3>
+                        <span className="bg-indigo-200 text-indigo-800 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                          {cluster.members.length}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-600 leading-relaxed">{cluster.description}</p>
+                    </div>
+                    <div className="px-4 py-3 space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {cluster.members.map((member) => {
+                          const found = matchedParticipants.find((p) => p.participant.includes(member));
+                          return (
+                            <span
+                              key={member}
+                              className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                                found ? "bg-indigo-100 text-indigo-700" : "bg-gray-100 text-gray-500"
+                              }`}
+                            >
+                              {member}
+                              {found && found.role !== "Unknown" && (
+                                <span className="text-indigo-400 ml-1">· {found.role.split(",")[0].split("(")[0].trim().slice(0, 25)}</span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[11px] text-gray-500">
+                        Pain tolerance: {cluster.painTolerance}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                  Why Personas Matter
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Each cluster experiences the system differently but converges on identical root frustrations.
+                  &ldquo;Multiplier Leaders&rdquo; are the canaries — their pain signals problems
+                  before they reach the broader population. &ldquo;Strategic Defectors&rdquo; represent
+                  churn risk for next-generation use cases.
+                </p>
               </div>
             </div>
           </div>

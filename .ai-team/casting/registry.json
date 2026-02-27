@@ -55,6 +55,13 @@
       "created_at": "2026-02-27T19:00:00Z",
       "legacy_named": false,
       "status": "active"
+    },
+    "tank": {
+      "persistent_name": "Tank",
+      "universe": "the-matrix",
+      "created_at": "2026-02-27T19:09:00Z",
+      "legacy_named": false,
+      "status": "active"
     }
   }
 }

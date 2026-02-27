@@ -19,6 +19,7 @@
 | Switch | Data Visualizer | `.ai-team/agents/switch/charter.md` | ✅ Active |
 | Mouse | Research Writer | `.ai-team/agents/mouse/charter.md` | ✅ Active |
 | Apoc | Cross-Reference Analyst | `.ai-team/agents/apoc/charter.md` | ✅ Active |
+| Tank | Prompt Quality Analyst | `.ai-team/agents/tank/charter.md` | ✅ Active |
 | Scribe | Session Logger | `.ai-team/agents/scribe/charter.md` | 📋 Silent |
 
 ## Project Context

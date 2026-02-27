@@ -10,8 +10,8 @@
   "assignment_cast_snapshots": {
     "2026-02-27T19:00:00Z": {
       "universe": "the-matrix",
-      "names_assigned": ["Switch", "Mouse", "Apoc"],
-      "names_remaining": ["Neo", "Morpheus", "Trinity", "Tank", "Dozer", "Niobe", "Link"]
+      "names_assigned": ["Switch", "Mouse", "Apoc", "Tank"],
+      "names_remaining": ["Neo", "Morpheus", "Trinity", "Dozer", "Niobe", "Link"]
     }
   }
 }

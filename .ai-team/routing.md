@@ -16,6 +16,7 @@ How to decide who handles what.
 | Research narratives | Mouse | Exec summaries, theme definitions, stakeholder briefs, impact statements |
 | New interview added | Pain Analyst + Journey Mapper | Re-analyze corpus, update findings |
 | "Analyze everything" | All analysts + Apoc | Fan out all analysts in parallel, Counter-Analyst reviews after, Apoc cross-references |
+| Prompt/question evaluation | Tank | "Are our interview questions good?", "How can we improve our research prompts?", prompt quality review |
 | "Improve the dashboard" | Mouse → Switch | Mouse writes content, Switch implements in code |
 | Session logging | Scribe | Automatic — never needs routing |
 

@@ -337,7 +337,7 @@ export default function HeatmapClient({
                             className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400 ${SEVERITY_COLORS_DIRECT[sev]}`}
                             title={`${sev.toUpperCase()} — ${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
                           >
-                            {quoteCount}
+                            &nbsp;
                           </button>
                         ) : (
                           <button

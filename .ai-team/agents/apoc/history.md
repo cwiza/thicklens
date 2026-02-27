@@ -64,3 +64,32 @@ GPU scarcity is not isolated. It forces defensive behaviors (hoarding, dummy job
 - Framework customization audit is strategic decision (not roadmap). Leadership must choose: Will Orange support agentic training?
 - Platform stabilization (SLAs, changelogs, reliability) is prerequisite for "product" positioning
 
+### Theme Evidence Audit (2026-02-27)
+
+**What:** Classified all 15 dashboard themes by evidence quality: direct quotes vs. keyword-inferred patterns.
+
+**Key Finding: Dashboard's Evidence Is Surprisingly Weak**
+- Only 3 themes have strong direct quote evidence (GPU Scarcity, Slowness, Resource Contention)
+- 12 of 15 themes rely heavily on keyword inference (not participant voice)
+- 1 theme is invalid (OpenAI vs Microsoft — false positive from interview metadata contamination)
+- 6 themes are all-inferred with weak signals (should hide in accordion)
+
+**Evidence Classification:**
+- **DIRECT (3):** GPU Scarcity (75% participants, 16 quotes), Slowness (75%, 11 quotes), Resource Contention (50%, 9 quotes)
+- **MIXED (6):** Documentation (12% direct + 88% inferred), Informal Knowledge (0% direct + 88% inferred), etc.
+- **INFERRED-HIDE (6):** Observability (Shubham-only), Emotional Cost (metadata interpolation), Forced Role (zero direct), others
+- **NOISY (1):** OpenAI vs Microsoft (8/8 shows "evidence" but it's all interview setting contamination—only Shubham actually compared)
+
+**Recommendation:** Implement 3-tier visibility:
+1. **Always visible (DIRECT + strong MIXED):** GPU Scarcity, Slowness, Resource Contention
+2. **Visible with "inferred" badge:** Documentation, Informal Knowledge, Undocumented Complexity, Onboarding (these are real patterns despite weak quotes)
+3. **Hide in accordion (INFERRED-HIDE):** Observability, Emotional Cost, Forced Role, Environment Instability, Ad-hoc Knowledge, GPU Anxiety
+4. **Remove (NOISY):** OpenAI vs Microsoft
+
+**Structural Tension:** Dynamic keyword matching finds patterns humans miss (good) but also creates false positives and over-weights analyst inference vs. participant voice (bad). Consider "direct-first" model for future theme discovery.
+
+**Files Reviewed:**
+- `dashboard/src/lib/interviews.ts` — Keyword extraction + pain signal filtering
+- `dashboard/src/app/themes/page.tsx` — Theme definitions
+- All 8 interview files (179 total direct quotes analyzed)
+

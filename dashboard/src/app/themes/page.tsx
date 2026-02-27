@@ -104,6 +104,72 @@ export default function ThemesPage() {
     }
   }
 
+  // --- Classify themes by evidence basis ---
+  // "direct" = at least 1 direct quote from any participant (main table)
+  // "inferred" = 0 direct quotes across ALL participants (accordion)
+  const directThemes = themes.filter(t => t.quotes.length > 0);
+  const inferredThemes = themes.filter(t => t.quotes.length === 0);
+
+  // --- Signal quality + noise detection ---
+  const GENERIC_KEYWORDS = new Set([
+    'complexity', 'complex', 'complicated', 'convoluted',
+    'process', 'system', 'issues', 'problems', 'time', 'work',
+    'simple', 'difficult', 'hard',
+  ]);
+
+  const themeSignals: Record<string, {
+    quality: 'strong' | 'moderate' | 'none';
+    directQuoteParticipants: number;
+    isNoisy: boolean;
+    noiseReason?: string;
+  }> = {};
+
+  for (const theme of themes) {
+    const uniqueQuoteParticipants = new Set(theme.quotes.map(q => q.participant)).size;
+    const isDirect = theme.quotes.length > 0;
+    const quality: 'strong' | 'moderate' | 'none' = !isDirect
+      ? 'none'
+      : uniqueQuoteParticipants >= 3 ? 'strong' : 'moderate';
+
+    let isNoisy = false;
+    let noiseReason: string | undefined;
+
+    // 1. Generic keyword ratio: >50% generic → noisy
+    const genericCount = theme.keywords.filter(kw => GENERIC_KEYWORDS.has(kw)).length;
+    if (theme.keywords.length > 0 && genericCount / theme.keywords.length > 0.5) {
+      isNoisy = true;
+      noiseReason = 'Mostly generic keywords';
+    }
+
+    // 2. High keyword overlap with another theme (>50% of shorter keyword list)
+    if (!isNoisy) {
+      const keywordSet = new Set(theme.keywords);
+      for (const other of themes) {
+        if (other.theme === theme.theme) continue;
+        const overlap = other.keywords.filter(kw => keywordSet.has(kw)).length;
+        const minLen = Math.min(theme.keywords.length, other.keywords.length);
+        if (minLen > 0 && overlap / minLen > 0.5) {
+          isNoisy = true;
+          noiseReason = `High keyword overlap with "${other.theme}"`;
+          break;
+        }
+      }
+    }
+
+    // 3. Inferred themes matching many participants = likely noise
+    if (!isNoisy && !isDirect && theme.count >= 5) {
+      isNoisy = true;
+      noiseReason = 'Matches many participants but no direct evidence';
+    }
+
+    themeSignals[theme.theme] = {
+      quality,
+      directQuoteParticipants: uniqueQuoteParticipants,
+      isNoisy,
+      noiseReason,
+    };
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold mb-2 text-gray-900">Theme Heatmap</h1>
@@ -113,7 +179,9 @@ export default function ThemesPage() {
       </p>
 
       <HeatmapClient
-        themes={themes}
+        directThemes={directThemes}
+        inferredThemes={inferredThemes}
+        themeSignals={themeSignals}
         participants={participants}
         participantSourceTypes={participantSourceTypes}
         painsByThemeAndParticipant={painsByThemeAndParticipant}

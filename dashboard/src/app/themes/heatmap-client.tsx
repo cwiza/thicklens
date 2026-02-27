@@ -16,8 +16,17 @@ interface PainPointData {
   participant: string;
 }
 
+interface ThemeSignalData {
+  quality: 'strong' | 'moderate' | 'none';
+  directQuoteParticipants: number;
+  isNoisy: boolean;
+  noiseReason?: string;
+}
+
 interface HeatmapProps {
-  themes: ThemeData[];
+  directThemes: ThemeData[];
+  inferredThemes: ThemeData[];
+  themeSignals: Record<string, ThemeSignalData>;
   participants: string[];
   participantSourceTypes: Record<string, string>;
   painsByThemeAndParticipant: Record<string, Record<string, PainPointData[]>>;
@@ -40,7 +49,9 @@ type FilterMode = "all" | "blockers" | "friction" | "paper-cuts" | "inferred-onl
 const SEVERITY_ORDER: Record<string, number> = { blocker: 0, friction: 1, "paper-cut": 2 };
 
 export default function HeatmapClient({
-  themes,
+  directThemes,
+  inferredThemes,
+  themeSignals,
   participants,
   participantSourceTypes,
   painsByThemeAndParticipant,
@@ -52,6 +63,7 @@ export default function HeatmapClient({
   const [selectedThemeDef, setSelectedThemeDef] = useState<ThemeData | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>("hottest");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [inferredExpanded, setInferredExpanded] = useState(false);
 
   function handleCellClick(theme: ThemeData, participant: string) {
     if (!theme.participants.includes(participant)) return;
@@ -83,8 +95,8 @@ export default function HeatmapClient({
     );
   }
 
-  // Filter
-  const filtered = themes.filter((t) => {
+  // Filter (main table shows direct themes only; inferred themes are in the accordion below)
+  const filtered = directThemes.filter((t) => {
     switch (filterMode) {
       case "blockers": return t.severity === "blocker";
       case "friction": return t.severity === "friction";
@@ -152,9 +164,9 @@ export default function HeatmapClient({
             </button>
           ))}
         </div>
-        {filtered.length !== themes.length && (
+        {filtered.length !== directThemes.length && (
           <span className="text-xs text-gray-400">
-            Showing {sorted.length} of {themes.length} themes
+            Showing {sorted.length} of {directThemes.length} themes
           </span>
         )}
       </div>
@@ -211,13 +223,30 @@ export default function HeatmapClient({
                 className="border-b border-gray-100 hover:bg-gray-50"
               >
                 <td className="px-4 py-3 font-medium text-gray-900">
-                  <button
-                    onClick={() => setSelectedThemeDef(selectedThemeDef?.theme === theme.theme ? null : theme)}
-                    className="text-left hover:text-orange-600 hover:underline underline-offset-2 cursor-pointer transition-colors"
-                    title="Click to see theme definition"
-                  >
-                    {theme.theme}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setSelectedThemeDef(selectedThemeDef?.theme === theme.theme ? null : theme)}
+                      className="text-left hover:text-orange-600 hover:underline underline-offset-2 cursor-pointer transition-colors"
+                      title="Click to see theme definition"
+                    >
+                      {theme.theme}
+                    </button>
+                    {themeSignals[theme.theme]?.quality === 'strong' && (
+                      <span className="inline-flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-green-50 text-green-700 border border-green-200" title={`${themeSignals[theme.theme].directQuoteParticipants} participants with direct quotes`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                        Strong
+                      </span>
+                    )}
+                    {themeSignals[theme.theme]?.quality === 'moderate' && (
+                      <span className="inline-flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200" title={`${themeSignals[theme.theme].directQuoteParticipants} participant(s) with direct quotes`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        Moderate
+                      </span>
+                    )}
+                    {themeSignals[theme.theme]?.isNoisy && (
+                      <span className="text-amber-400 text-xs shrink-0" title={themeSignals[theme.theme]?.noiseReason || 'Weak signal'}>⚠</span>
+                    )}
+                  </div>
                 </td>
                 {participants.map((p) => {
                   const hasTheme = theme.participants.includes(p);
@@ -286,6 +315,89 @@ export default function HeatmapClient({
           </tbody>
         </table>
       </div>
+
+      {/* Inferred Themes Accordion */}
+      {inferredThemes.length > 0 && (
+        <div className="mt-6 border border-gray-200 rounded-lg bg-gray-50/80">
+          <button
+            onClick={() => setInferredExpanded(!inferredExpanded)}
+            className="w-full px-5 py-3.5 flex items-center justify-between text-sm text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <span className="text-xs">{inferredExpanded ? '▼' : '▶'}</span>
+              <span className="font-medium">Inferred Themes ({inferredThemes.length})</span>
+              <span className="text-xs text-gray-400">— keyword-matched only, no direct quotes</span>
+            </span>
+          </button>
+          {inferredExpanded && (
+            <div className="px-5 pb-5">
+              <p className="text-xs text-gray-400 mb-4 leading-relaxed">
+                These themes were identified through keyword matching in interview content but have no direct verbatim quotes
+                from any participant. They may represent real patterns worth investigating or may be noise from generic keyword overlap.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {inferredThemes.map((theme) => {
+                  const signal = themeSignals[theme.theme];
+                  // Collect unique matched keywords across participants for this theme
+                  const matchedKeywords = new Set<string>();
+                  for (const participant of theme.participants) {
+                    const ev = inferenceEvidence[theme.theme]?.[participant] || [];
+                    for (const e of ev) matchedKeywords.add(e.keyword);
+                  }
+                  return (
+                    <div key={theme.theme} className="bg-white border border-gray-200 rounded-lg p-4 text-sm">
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <button
+                          onClick={() => setSelectedThemeDef(selectedThemeDef?.theme === theme.theme ? null : theme)}
+                          className="font-medium text-gray-800 text-left hover:text-orange-600 hover:underline underline-offset-2 cursor-pointer transition-colors"
+                        >
+                          {theme.theme}
+                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {signal?.isNoisy && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-600 border border-amber-200" title={signal.noiseReason || 'Weak signal'}>
+                              ⚠ Weak signal
+                            </span>
+                          )}
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                            theme.severity === "blocker"
+                              ? "bg-red-50 text-red-600"
+                              : theme.severity === "friction"
+                              ? "bg-orange-50 text-orange-600"
+                              : "bg-yellow-50 text-yellow-600"
+                          }`}>
+                            {theme.severity}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-xs text-gray-500 mb-2">
+                        {theme.count}/{totalInterviews} participants matched
+                      </div>
+                      <div className="flex flex-wrap gap-1 mb-2">
+                        {theme.participants.map((p) => (
+                          <span key={p} className="text-[11px] text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
+                            👤 {p.split(' ')[0]}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {(matchedKeywords.size > 0 ? [...matchedKeywords] : theme.keywords).slice(0, 8).map((kw) => (
+                          <span key={kw} className="px-1.5 py-0.5 bg-gray-100 text-gray-500 text-[10px] rounded font-mono">
+                            {kw}
+                          </span>
+                        ))}
+                        {(matchedKeywords.size > 8 || (!matchedKeywords.size && theme.keywords.length > 8)) && (
+                          <span className="text-[10px] text-gray-400">+more</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Slideout Panel */}
       {slideout && (

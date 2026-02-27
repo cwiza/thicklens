@@ -203,6 +203,10 @@ export default function HeatmapClient({
           <div className="w-4 h-4 rounded bg-gray-100" />
           <span>Not mentioned</span>
         </div>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-indigo-50 border border-indigo-200 text-[9px]">📡</span>
+          <span>Community signal</span>
+        </div>
       </div>
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
@@ -261,6 +265,18 @@ export default function HeatmapClient({
                     {themeSignals[theme.theme]?.isNoisy && (
                       <span className="text-amber-400 text-xs shrink-0" title={themeSignals[theme.theme]?.noiseReason || 'Weak signal'}>⚠</span>
                     )}
+                    {(() => {
+                      const overlapping = communityThemes.filter(ct => ct.overlapsWith.includes(theme.theme));
+                      if (overlapping.length === 0) return null;
+                      return (
+                        <span
+                          className="inline-flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-200"
+                          title={`Community signals: ${overlapping.map(ct => ct.name).join(', ')}`}
+                        >
+                          📡 {overlapping.length}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </td>
                 {participants.map((p) => {

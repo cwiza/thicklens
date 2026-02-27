@@ -657,3 +657,38 @@ Integrate learnings; cut or merge redundant questions.
 *Project Orange Research · 2026-02-27*
 
 ---
+# Dashboard Quality Improvements Shipped
+
+**Date:** 2026-02-27  
+**By:** Switch (Data Visualizer)  
+**Status:** COMPLETE
+
+## What Changed
+
+Implemented quality improvements from Mouse, Apoc, Counter-Analyst, and Tank across 7 dashboard files. Build passes clean.
+
+### Exec Summary (`exec-summary/page.tsx`)
+- **impactMap**: All 15 themes now have quantified, participant-specific impact statements (names, counts, specific data points)
+- **recMap**: All 15 themes now use phased recommendations (Immediate / Short-term / Long-term) with effort estimates
+- **Pain Cascade**: New visual section showing GPU Scarcity → Hoarding → Priority Inflation → Doc Skipping (from Apoc)
+- **Key Voices**: Curated section with Mouse's visceral quotes (Elsie, Shubham, Avi)
+
+### Heatmap (`themes/page.tsx`, `heatmap-client.tsx`)
+- **Theme definitions**: 15 one-sentence stakeholder-readable definitions (from Mouse) displayed in the side panel
+- **OSB reframed**: Now correctly scoped as "Vu-specific" per Counter-Analyst (1/8, not representative)
+- **GPU Allocation Anxiety**: Impact text notes blocker-level recommendation per Counter-Analyst (5/8)
+
+### Data Engine (`interviews.ts`)
+- **Pain signal filter fix**: Removed blanket auto-flag for quotes <100 chars. All quotes now require actual PAIN_SIGNALS match. Per Counter-Analyst.
+
+### Hypotheses (`hypotheses/page.tsx`)
+- **Auto-start**: Now notes timezone dependency (3/8 affected, strongest for US teams)
+- **Real-world testing**: Now notes Elsie-centric evidence (needs validation breadth)
+- **Framework customization**: New hypothesis added with N=1 caveat (Yufan) — marked partially-supported
+
+### Sources (`interviews/page.tsx`, `interviews-client.tsx`)
+- **Persona clusters**: Apoc's 3 clusters (Self-Reliant Puzzlers, Multiplier Leaders, Strategic Defectors) as slideout panel
+
+## What I Didn't Do
+- **GPU theme consolidation**: Mouse noted 3 GPU variants. I left them separate because the data engine discovers them dynamically from interview content. Merging would require changing how themes are declared in interview summaries, which is outside my scope.
+- **Severity threshold override for GPU Allocation Anxiety**: Counter-Analyst recommended blocker-level. The data engine uses ratio-based classification (60%+ = blocker). With 5/8 = 62.5%, it should auto-classify as blocker if the participant matching is accurate. I noted the recommendation in the impact text rather than hardcoding a severity override.

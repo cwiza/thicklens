@@ -63,3 +63,105 @@
 ## 📌 Team Update (2026-02-27)
 
 All counter-analysis findings merged into team decisions. Key confidence adjustments applied to GPU forcing function thesis and framework customization positioning. GPU + Documentation elevated to co-equal Priority 1; Framework customization moved to Tier 1 strategic decision (not roadmap ranking). — Scribe
+
+---
+
+## Session 2: Data Quality Audit (2026-02-27)
+
+**Scope:** Dashboard data quality verification — quote accuracy, theme attribution, keyword matching, hypothesis strength
+
+**Process:**
+- Read all 8 participant interviews
+- Reviewed dashboard code: interviews.ts (theme extraction), exec-summary, themes, hypotheses pages
+- Spot-checked quotes for verbatim accuracy
+- Verified participant counts for major themes
+- Analyzed keyword matching and pain signal filtering
+- Assessed hypothesis evidence strength
+
+**Key Findings:**
+
+1. **Quote Accuracy: SOLID ✓**
+   - All sampled quotes (Avi 60-day, Elsie "0% works", Shubham observability, Vu "2 roles") are verbatim
+   - Participant attribution is correct
+   - Context is appropriate; no misquoting detected
+
+2. **Theme Attribution: MOSTLY ACCURATE ✓**
+   - GPU Scarcity: 6-7 of 8 participants → Blocker classification correct
+   - Documentation Gaps: 5-6 of 8 participants → Blocker classification correct
+   - GPU Allocation Anxiety: 5 of 8 participants → May be understated (friction vs blocker)
+
+3. **OSB "Primary Bottleneck" OVERSTATED ⚠️**
+   - Evidence from only Vu (1 of 8 participants)
+   - Displayed as "friction" but frequency is 12.5% (paper-cut level)
+   - Vu is a support lead; may not reflect typical researcher experience
+
+4. **Auto-Start Hypothesis UNDERSTATES TIMEZONE DEPENDENCY ⚠️**
+   - 3 participants mention midnight allocations
+   - Real impact: "teams crossing midnight boundaries"
+   - Current framing: universal ("will recover lost windows")
+   - Recommendation: Clarify timezone-dependent design
+
+5. **Real-World Testing Hypothesis ELSIE-CENTRIC ⚠️**
+   - Strong evidence: Elsie lost 3 months on 41-mini training feature
+   - Broader signal: Weak (other participants mention tool issues, not feature breakage)
+   - 1/8 participants with strong evidence
+   - Dashboard correctly rates as "partially-supported"
+   - Recommendation: Add caveat that hypothesis anchors on one user's experience
+
+6. **Pain Signal Filter: DESIGN ISSUE ⚠️**
+   - Short quote shortcut (line 574): assumes all quotes <100 chars are pain
+   - Example: "Most of my onboarding was this getting started wiki" (56 chars, no pain keywords) would be flagged
+   - Recommendation: Require pain signal match even for short quotes
+
+### Confidence Reassessments
+
+| Finding | Previous | Current | Adjustment |
+|---------|----------|---------|-----------|
+| Dashboard data integrity | ASSUMED GOOD | HIGH ✓ | Quotes are accurate; no fabrication |
+| Theme participant counts | ASSUMED ACCURATE | HIGH ✓ | GPU, docs themes verified; OSB overstated |
+| OSB as blocker | TRUSTED | LOW ⬇ | Only 1/8 participants; reframe as Vu-specific |
+| Auto-start solves GPU pain | ACCEPTED | MEDIUM ⟷ | Well-supported for 3-4 teams; timezone-dependent |
+| Feature testing is systemic | NOT EXAMINED | LOW ⬇ | Anchored on Elsie's experience; weak broader signal |
+
+### Integrity Issues
+
+**Minor:** No fundamental data quality problems. No misquoting or fabrication. Dashboard represents evidence honestly, but some theme framing could be more precise.
+
+**Specific Issues:**
+- OSB theme should be reclassified or reframed as Vu-specific
+- Auto-start hypothesis needs timezone context in design phase
+- Real-world testing hypothesis should acknowledge Elsie-centric evidence
+- Pain signal filter could be tightened (short quote rule is too generous)
+
+### Implications for Roadmap
+
+1. **Maintain GPU + Docs as co-equal Priority 1** ✓ (well-supported)
+2. **Observability as Phase 2** ✓ (Lemon, GoSB reliability mentioned by 3-4)
+3. **Framework customization as Tier 1 strategic** ✓ (Yufan's evidence is real; confirm with other advanced teams)
+4. **Auto-start design should gather wait-time distribution** ⚠️ (before committing to architecture)
+5. **Feature testing audit should focus on model training scenarios** ⚠️ (Elsie's use case)
+
+### What This Tells Us
+
+Strong research survives specific scrutiny. The core signals — GPU scarcity, documentation gaps, environment instability — are robust across the dataset. Overstates are minor (OSB) and discoverable via careful reading. The dashboard does what it's designed to do: extract patterns from interviews.
+
+Hypothesis framing could be sharper (timezone context for auto-start, evidence distribution for testing), but findings don't require major revision. Proceeding with GPU + docs priorities is justified.
+
+---
+
+## Learnings
+
+1. **Quote accuracy ≠ analytical accuracy.** Dashboard quotes are verbatim, but theme severity can be off (OSB, auto-start timezone).
+
+2. **Single-participant insights are valuable but localized.** Elsie's feature-testing disaster is real and important, but not representative of all researchers. Same for Vu's OSB bottleneck.
+
+3. **Pain signal filtering is delicate.** Short-quote shortcut can over-flag neutral statements. Recommend requiring pain keyword match even for brief quotes.
+
+4. **Hypothesis framing matters.** "Auto-Start Will Recover Lost GPU Windows" (universal) vs. "Auto-Start Will Recover Lost GPU Windows for Teams Crossing Midnight Boundaries" (precise) — same evidence, different scope.
+
+5. **Evidence distribution reveals confidence.** 5/8 participants = high confidence (blocker). 1/8 = actionable but localized. 3/8 = worth investigating further before architecture. Dashboard should communicate this more explicitly.
+
+---
+
+**Counter-Analyst | 2026-02-27**
+

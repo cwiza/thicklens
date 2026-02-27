@@ -10,9 +10,13 @@ How to decide who handles what.
 | Journey/workflow mapping | Journey Mapper | "Map Wen's workflow", "Where do users context-switch?", friction identification |
 | Opportunity prioritization | Opportunity Ranker | "What should we fix first?", "Quick wins?", ranking UX opportunities |
 | Evidence review & critique | Counter-Analyst | "Is this finding reliable?", "Challenge the assumptions", flag weak evidence |
-| Cross-interview analysis | Pain Analyst + Journey Mapper | Fan out — both analyze, Opportunity Ranker synthesizes |
+| Cross-interview analysis | Pain Analyst + Journey Mapper + Apoc | Fan out — analysts analyze, Apoc cross-references, Opportunity Ranker synthesizes |
+| Cross-reference patterns | Apoc | "What connects these?", persona clusters, pain cascades, workaround networks |
+| Dashboard implementation | Switch | "Update the dashboard", "Add a chart for...", "Fix the heatmap", theme pipeline changes |
+| Research narratives | Mouse | Exec summaries, theme definitions, stakeholder briefs, impact statements |
 | New interview added | Pain Analyst + Journey Mapper | Re-analyze corpus, update findings |
-| "Analyze everything" | All analysts | Fan out all four analysts in parallel, Counter-Analyst reviews after |
+| "Analyze everything" | All analysts + Apoc | Fan out all analysts in parallel, Counter-Analyst reviews after, Apoc cross-references |
+| "Improve the dashboard" | Mouse → Switch | Mouse writes content, Switch implements in code |
 | Session logging | Scribe | Automatic — never needs routing |
 
 ## Rules

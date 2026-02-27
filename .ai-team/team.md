@@ -16,6 +16,9 @@
 | Journey Mapper | User Journey Analyst | `.ai-team/agents/journey-mapper/charter.md` | ✅ Active |
 | Opportunity Ranker | UX Opportunity Strategist | `.ai-team/agents/opportunity-ranker/charter.md` | ✅ Active |
 | Counter-Analyst | Research Devil's Advocate | `.ai-team/agents/counter-analyst/charter.md` | ✅ Active |
+| Switch | Data Visualizer | `.ai-team/agents/switch/charter.md` | ✅ Active |
+| Mouse | Research Writer | `.ai-team/agents/mouse/charter.md` | ✅ Active |
+| Apoc | Cross-Reference Analyst | `.ai-team/agents/apoc/charter.md` | ✅ Active |
 | Scribe | Session Logger | `.ai-team/agents/scribe/charter.md` | 📋 Silent |
 
 ## Project Context

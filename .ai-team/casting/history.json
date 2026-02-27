@@ -1,4 +1,17 @@
 {
-  "universe_usage_history": [],
-  "assignment_cast_snapshots": {}
+  "universe_usage_history": [
+    {
+      "universe": "the-matrix",
+      "assigned_at": "2026-02-27T19:00:00Z",
+      "agents_named": ["Switch", "Mouse", "Apoc"],
+      "rationale": "Discovery-focused project (UX research peeling back layers) — The Matrix resonates with seeing hidden truth. Capacity 10 >= ceil(8 * 1.2) = 10. +shape_fit (discovery), +size_fit (medium bucket)."
+    }
+  ],
+  "assignment_cast_snapshots": {
+    "2026-02-27T19:00:00Z": {
+      "universe": "the-matrix",
+      "names_assigned": ["Switch", "Mouse", "Apoc"],
+      "names_remaining": ["Neo", "Morpheus", "Trinity", "Tank", "Dozer", "Niobe", "Link"]
+    }
+  }
 }

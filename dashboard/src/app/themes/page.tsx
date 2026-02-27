@@ -35,6 +35,31 @@ const themeDefinitions: Record<string, string> = {
     "Execution and monitoring workflows are sluggish — long job waits, slow dashboards, and compounding delays across the research cycle.",
 };
 
+// --- Community Signal: static data from Teams channel analysis ---
+// These are NOT extracted from interview markdown — they come from a separate
+// query of the Project Orange community Teams channel (12 distinct themes).
+export interface CommunityTheme {
+  name: string;
+  volume: "HIGH" | "MEDIUM" | "LOW";
+  source: string;
+  overlapsWith: string[]; // interview theme names this correlates with
+}
+
+const communityThemes: CommunityTheme[] = [
+  { name: "GPU Allocation & Job Window Visibility", volume: "HIGH", source: "Teams Channel", overlapsWith: ["GPU Scarcity & Unpredictability", "GPU Allocation Anxiety"] },
+  { name: "GPU Reliability vs Allocation Confusion", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["GPU Scarcity & Unpredictability"] },
+  { name: "Job Management & Lost Work", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["GPU Resource Contention"] },
+  { name: "Onboarding Friction", volume: "HIGH", source: "Teams Channel", overlapsWith: ["Onboarding Overwhelm"] },
+  { name: "Documentation Gaps & Discoverability", volume: "HIGH", source: "Teams Channel", overlapsWith: ["Documentation Gaps"] },
+  { name: "Tool Fragmentation & Context Switching", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["Undocumented Complexity"] },
+  { name: "Community Channel as \"Black Hole\"", volume: "LOW", source: "Teams Channel", overlapsWith: ["Informal Knowledge Networks"] },
+  { name: "brix-git & Repo Sync", volume: "MEDIUM", source: "Teams Channel", overlapsWith: [] },
+  { name: "Cluster Availability & Upgrades", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["GPU Resource Contention"] },
+  { name: "CaaS Usage & Limits", volume: "LOW", source: "Teams Channel", overlapsWith: [] },
+  { name: "Model Deployment & Encryption", volume: "LOW", source: "Teams Channel", overlapsWith: [] },
+  { name: "Governance & Naming", volume: "LOW", source: "Teams Channel", overlapsWith: [] },
+];
+
 export default function ThemesPage() {
   const interviews = loadInterviews();
   const themes = extractThemes(interviews);
@@ -188,6 +213,7 @@ export default function ThemesPage() {
         inferenceEvidence={inferenceEvidence}
         totalInterviews={interviews.length}
         themeDefinitions={themeDefinitions}
+        communityThemes={communityThemes}
       />
     </div>
   );

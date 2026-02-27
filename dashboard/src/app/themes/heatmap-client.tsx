@@ -23,6 +23,13 @@ interface ThemeSignalData {
   noiseReason?: string;
 }
 
+interface CommunityTheme {
+  name: string;
+  volume: "HIGH" | "MEDIUM" | "LOW";
+  source: string;
+  overlapsWith: string[];
+}
+
 interface HeatmapProps {
   directThemes: ThemeData[];
   inferredThemes: ThemeData[];
@@ -33,6 +40,7 @@ interface HeatmapProps {
   inferenceEvidence: Record<string, Record<string, { keyword: string; line: string }[]>>;
   totalInterviews: number;
   themeDefinitions: Record<string, string>;
+  communityThemes: CommunityTheme[];
 }
 
 interface SlideoutData {
@@ -58,12 +66,14 @@ export default function HeatmapClient({
   inferenceEvidence,
   totalInterviews,
   themeDefinitions,
+  communityThemes,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
   const [selectedThemeDef, setSelectedThemeDef] = useState<ThemeData | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>("hottest");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [inferredExpanded, setInferredExpanded] = useState(false);
+  const [communityExpanded, setCommunityExpanded] = useState(false);
 
   function handleCellClick(theme: ThemeData, participant: string) {
     if (!theme.participants.includes(participant)) return;
@@ -393,6 +403,65 @@ export default function HeatmapClient({
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Community Signal Section */}
+      {communityThemes.length > 0 && (
+        <div className="mt-6 border border-indigo-200 rounded-lg bg-indigo-50/40">
+          <button
+            onClick={() => setCommunityExpanded(!communityExpanded)}
+            className="w-full px-5 py-3.5 flex items-center justify-between text-sm text-indigo-600 hover:text-indigo-800 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <span className="text-xs">{communityExpanded ? '▼' : '▶'}</span>
+              <span className="font-medium">📡 Community Signal ({communityThemes.length} themes from Teams)</span>
+            </span>
+          </button>
+          {communityExpanded && (
+            <div className="px-5 pb-5">
+              <p className="text-xs text-indigo-400 mb-4 leading-relaxed">
+                These themes were identified from the Project Orange community Teams channel — a separate signal source from 1:1 interviews.
+                Overlap tags show where community themes correlate with interview-based findings.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {communityThemes.map((ct) => (
+                  <div key={ct.name} className="bg-white border border-indigo-200 rounded-lg p-4 text-sm">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <span className="font-medium text-gray-800">{ct.name}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                          ct.volume === "HIGH"
+                            ? "bg-red-50 text-red-700 border border-red-200"
+                            : ct.volume === "MEDIUM"
+                            ? "bg-yellow-50 text-yellow-700 border border-yellow-200"
+                            : "bg-green-50 text-green-700 border border-green-200"
+                        }`}>
+                          {ct.volume === "HIGH" ? "🔴" : ct.volume === "MEDIUM" ? "🟡" : "🟢"} {ct.volume}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-indigo-400 mb-2">
+                      Source: {ct.source}
+                    </div>
+                    {ct.overlapsWith.length > 0 ? (
+                      <div className="flex flex-wrap gap-1">
+                        {ct.overlapsWith.map((overlap) => (
+                          <span key={overlap} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">
+                            ↔ {overlap}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-teal-50 text-teal-700 text-[10px] rounded font-medium border border-teal-200">
+                        🆕 Community-only signal
+                      </span>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           )}

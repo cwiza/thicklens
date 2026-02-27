@@ -43,21 +43,133 @@ export interface CommunityTheme {
   volume: "HIGH" | "MEDIUM" | "LOW";
   source: string;
   overlapsWith: string[]; // interview theme names this correlates with
+  description: string;
+  channelContext: string;
+  discussionSummary: string;
+  volumeContext: string;
 }
 
 const communityThemes: CommunityTheme[] = [
-  { name: "GPU Allocation & Job Window Visibility", volume: "HIGH", source: "Teams Channel", overlapsWith: ["GPU Scarcity & Unpredictability", "GPU Allocation Anxiety"] },
-  { name: "GPU Reliability vs Allocation Confusion", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["GPU Scarcity & Unpredictability"] },
-  { name: "Job Management & Lost Work", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["GPU Resource Contention"] },
-  { name: "Onboarding Friction", volume: "HIGH", source: "Teams Channel", overlapsWith: ["Onboarding Overwhelm"] },
-  { name: "Documentation Gaps & Discoverability", volume: "HIGH", source: "Teams Channel", overlapsWith: ["Documentation Gaps"] },
-  { name: "Tool Fragmentation & Context Switching", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["Undocumented Complexity"] },
-  { name: "Community Channel as \"Black Hole\"", volume: "LOW", source: "Teams Channel", overlapsWith: ["Informal Knowledge Networks"] },
-  { name: "brix-git & Repo Sync", volume: "MEDIUM", source: "Teams Channel", overlapsWith: [] },
-  { name: "Cluster Availability & Upgrades", volume: "MEDIUM", source: "Teams Channel", overlapsWith: ["GPU Resource Contention"] },
-  { name: "CaaS Usage & Limits", volume: "LOW", source: "Teams Channel", overlapsWith: [] },
-  { name: "Model Deployment & Encryption", volume: "LOW", source: "Teams Channel", overlapsWith: [] },
-  { name: "Governance & Naming", volume: "LOW", source: "Teams Channel", overlapsWith: [] },
+  { 
+    name: "GPU Allocation & Job Window Visibility", 
+    volume: "HIGH", 
+    source: "Teams Channel", 
+    overlapsWith: ["GPU Scarcity & Unpredictability", "GPU Allocation Anxiety"],
+    description: "Researchers cannot predict when their GPU jobs will run or their position in the queue.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Multiple researchers reported GPU allocation confusion during peak hours. Threads describe uncertainty about job window estimates, no visibility into queue position, and inability to plan work around unpredictable wait times ranging from minutes to days for similar requests.",
+    volumeContext: "Discussed in 8+ distinct threads over the past month"
+  },
+  { 
+    name: "GPU Reliability vs Allocation Confusion", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["GPU Scarcity & Unpredictability"],
+    description: "Users conflate GPU hardware reliability issues with allocation and availability problems.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Several threads show confusion between broken/faulty GPUs versus unavailable GPUs. Researchers unsure whether failures are hardware issues or simply no capacity, leading to unclear escalation paths and wasted debugging time.",
+    volumeContext: "Mentioned in 3-5 distinct threads"
+  },
+  { 
+    name: "Job Management & Lost Work", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["GPU Resource Contention"],
+    description: "Jobs fail silently or are preempted without warning, causing researchers to lose work in progress.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Threads report jobs disappearing from queues without notification, experiments terminated mid-run with no checkpoint recovery, and work lost due to preemption policies that aren't communicated clearly to users.",
+    volumeContext: "Mentioned in 3-5 distinct threads"
+  },
+  { 
+    name: "Onboarding Friction", 
+    volume: "HIGH", 
+    source: "Teams Channel", 
+    overlapsWith: ["Onboarding Overwhelm"],
+    description: "New team members spend weeks figuring out basic workflows due to scattered documentation and manual access requests.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "New researchers repeatedly ask foundational questions about setup, access, and basic workflows. Threads show onboarding taking weeks instead of days, with multiple manual steps, unclear prerequisites, and no guided path through the platform's capabilities.",
+    volumeContext: "Discussed in 8+ distinct threads over the past month"
+  },
+  { 
+    name: "Documentation Gaps & Discoverability", 
+    volume: "HIGH", 
+    source: "Teams Channel", 
+    overlapsWith: ["Documentation Gaps"],
+    description: "Critical how-tos are buried in old wiki pages, Teams threads, or exist only as tribal knowledge.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Researchers frequently ask questions that have answers somewhere but are impossible to find. Threads reveal documentation spread across wikis, archived Teams messages, and informal knowledge networks. Even experienced users struggle to locate up-to-date instructions.",
+    volumeContext: "Discussed in 8+ distinct threads over the past month"
+  },
+  { 
+    name: "Tool Fragmentation & Context Switching", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["Undocumented Complexity"],
+    description: "Researchers must juggle 5+ separate tools and dashboards with no unified workflow.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Multiple complaints about switching between portals, CLIs, web dashboards, and custom scripts to accomplish basic tasks. No single pane of glass for monitoring, job submission, or environment management. Each tool requires separate auth and has different UI patterns.",
+    volumeContext: "Mentioned in 3-5 distinct threads"
+  },
+  { 
+    name: "Community Channel as \"Black Hole\"", 
+    volume: "LOW", 
+    source: "Teams Channel", 
+    overlapsWith: ["Informal Knowledge Networks"],
+    description: "Questions posted to the community channel go unanswered for days, and signal gets lost in noise.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "A few threads mention questions going unanswered or taking days for a response. Researchers unclear on who monitors the channel or whether it's the right escalation path for their issues.",
+    volumeContext: "Raised in 1-2 distinct threads"
+  },
+  { 
+    name: "brix-git & Repo Sync", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: [],
+    description: "Performance issues and sync failures with internal git tooling disrupt development workflows.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Threads report slow clones, failed syncs, and timeouts when working with large repositories using the internal brix-git tool. These issues block daily development and force workarounds or manual interventions.",
+    volumeContext: "Mentioned in 3-5 distinct threads"
+  },
+  { 
+    name: "Cluster Availability & Upgrades", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["GPU Resource Contention"],
+    description: "Unannounced cluster maintenance windows cause unexpected downtime and job failures.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Several threads report surprise downtime during cluster upgrades or maintenance. Researchers lose running jobs with no advance warning or migration path. Lack of maintenance schedule visibility makes planning impossible.",
+    volumeContext: "Mentioned in 3-5 distinct threads"
+  },
+  { 
+    name: "CaaS Usage & Limits", 
+    volume: "LOW", 
+    source: "Teams Channel", 
+    overlapsWith: [],
+    description: "Confusion about compute-as-a-service quotas, limits, and authentication failures.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "A couple of threads mention hitting unexplained CaaS quota limits or auth errors when trying to access compute services. Documentation on quotas and troubleshooting is unclear or outdated.",
+    volumeContext: "Raised in 1-2 distinct threads"
+  },
+  { 
+    name: "Model Deployment & Encryption", 
+    volume: "LOW", 
+    source: "Teams Channel", 
+    overlapsWith: [],
+    description: "Unclear requirements around model encryption and deployment pipelines create compliance uncertainty.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "One or two threads ask about model encryption requirements for deployment and whether certain deployment paths are compliant with security policies. No clear documentation or examples provided.",
+    volumeContext: "Raised in 1-2 distinct threads"
+  },
+  { 
+    name: "Governance & Naming", 
+    volume: "LOW", 
+    source: "Teams Channel", 
+    overlapsWith: [],
+    description: "Inconsistent naming conventions and governance processes create confusion around resource management.",
+    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "A few mentions of confusion over naming standards for projects, resources, or permissions. Governance process unclear when requesting new resources or changing team structures.",
+    volumeContext: "Raised in 1-2 distinct threads"
+  },
 ];
 
 export default function ThemesPage() {

@@ -28,6 +28,10 @@ interface CommunityTheme {
   volume: "HIGH" | "MEDIUM" | "LOW";
   source: string;
   overlapsWith: string[];
+  description: string;
+  channelContext: string;
+  discussionSummary: string;
+  volumeContext: string;
 }
 
 interface HeatmapProps {
@@ -74,6 +78,7 @@ export default function HeatmapClient({
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [inferredExpanded, setInferredExpanded] = useState(false);
   const [communityExpanded, setCommunityExpanded] = useState(false);
+  const [expandedCommunityTheme, setExpandedCommunityTheme] = useState<string | null>(null);
 
   function handleCellClick(theme: ThemeData, participant: string) {
     if (!theme.participants.includes(participant)) return;
@@ -428,40 +433,91 @@ export default function HeatmapClient({
                 Overlap tags show where community themes correlate with interview-based findings.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {communityThemes.map((ct) => (
-                  <div key={ct.name} className="bg-white border border-indigo-200 rounded-lg p-4 text-sm">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <span className="font-medium text-gray-800">{ct.name}</span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                          ct.volume === "HIGH"
-                            ? "bg-red-50 text-red-700 border border-red-200"
-                            : ct.volume === "MEDIUM"
-                            ? "bg-yellow-50 text-yellow-700 border border-yellow-200"
-                            : "bg-green-50 text-green-700 border border-green-200"
-                        }`}>
-                          {ct.volume === "HIGH" ? "🔴" : ct.volume === "MEDIUM" ? "🟡" : "🟢"} {ct.volume}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-[11px] text-indigo-400 mb-2">
-                      Source: {ct.source}
-                    </div>
-                    {ct.overlapsWith.length > 0 ? (
-                      <div className="flex flex-wrap gap-1">
-                        {ct.overlapsWith.map((overlap) => (
-                          <span key={overlap} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">
-                            ↔ {overlap}
+                {communityThemes.map((ct) => {
+                  const isExpanded = expandedCommunityTheme === ct.name;
+                  return (
+                    <div 
+                      key={ct.name} 
+                      className="bg-white border border-indigo-200 rounded-lg p-4 text-sm cursor-pointer hover:border-indigo-300 hover:shadow-sm transition-all"
+                      onClick={() => setExpandedCommunityTheme(isExpanded ? null : ct.name)}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <span className="font-medium text-gray-800">{ct.name}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                            ct.volume === "HIGH"
+                              ? "bg-red-50 text-red-700 border border-red-200"
+                              : ct.volume === "MEDIUM"
+                              ? "bg-yellow-50 text-yellow-700 border border-yellow-200"
+                              : "bg-green-50 text-green-700 border border-green-200"
+                          }`}>
+                            {ct.volume === "HIGH" ? "🔴" : ct.volume === "MEDIUM" ? "🟡" : "🟢"} {ct.volume}
                           </span>
-                        ))}
+                        </div>
                       </div>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-teal-50 text-teal-700 text-[10px] rounded font-medium border border-teal-200">
-                        🆕 Community-only signal
-                      </span>
-                    )}
-                  </div>
-                ))}
+                      <div className="text-[11px] text-indigo-400 mb-2 flex items-center gap-1">
+                        <span>ℹ️</span>
+                        <span>Click for details</span>
+                      </div>
+                      {!isExpanded && (
+                        <>
+                          {ct.overlapsWith.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {ct.overlapsWith.map((overlap) => (
+                                <span key={overlap} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">
+                                  ↔ {overlap}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-teal-50 text-teal-700 text-[10px] rounded font-medium border border-teal-200">
+                              🆕 Community-only signal
+                            </span>
+                          )}
+                        </>
+                      )}
+                      {isExpanded && (
+                        <div className="mt-3 pt-3 border-t border-indigo-100 space-y-3 text-xs text-gray-700">
+                          <div>
+                            <div className="font-semibold text-indigo-700 mb-1">Description</div>
+                            <div className="leading-relaxed">{ct.description}</div>
+                          </div>
+                          <div>
+                            <div className="font-semibold text-indigo-700 mb-1">Source</div>
+                            <div className="leading-relaxed">{ct.channelContext}</div>
+                          </div>
+                          <div>
+                            <div className="font-semibold text-indigo-700 mb-1">Discussion Summary</div>
+                            <div className="leading-relaxed">{ct.discussionSummary}</div>
+                          </div>
+                          <div>
+                            <div className="font-semibold text-indigo-700 mb-1">Volume Context</div>
+                            <div className="leading-relaxed">{ct.volumeContext}</div>
+                          </div>
+                          {ct.overlapsWith.length > 0 && (
+                            <div>
+                              <div className="font-semibold text-indigo-700 mb-1">Interview Theme Overlap</div>
+                              <div className="flex flex-wrap gap-1">
+                                {ct.overlapsWith.map((overlap) => (
+                                  <span key={overlap} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">
+                                    ↔ {overlap}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {ct.overlapsWith.length === 0 && (
+                            <div>
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-teal-50 text-teal-700 text-[10px] rounded font-medium border border-teal-200">
+                                🆕 Community-only signal
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

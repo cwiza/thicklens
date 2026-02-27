@@ -1,0 +1,39 @@
+{
+  "agents": {
+    "pain-analyst": {
+      "persistent_name": "Pain Analyst",
+      "universe": null,
+      "created_at": "2026-02-13T00:00:00Z",
+      "legacy_named": true,
+      "status": "active"
+    },
+    "journey-mapper": {
+      "persistent_name": "Journey Mapper",
+      "universe": null,
+      "created_at": "2026-02-13T00:00:00Z",
+      "legacy_named": true,
+      "status": "active"
+    },
+    "opportunity-ranker": {
+      "persistent_name": "Opportunity Ranker",
+      "universe": null,
+      "created_at": "2026-02-13T00:00:00Z",
+      "legacy_named": true,
+      "status": "active"
+    },
+    "counter-analyst": {
+      "persistent_name": "Counter-Analyst",
+      "universe": null,
+      "created_at": "2026-02-13T00:00:00Z",
+      "legacy_named": true,
+      "status": "active"
+    },
+    "scribe": {
+      "persistent_name": "Scribe",
+      "universe": null,
+      "created_at": "2026-02-13T00:00:00Z",
+      "legacy_named": true,
+      "status": "active"
+    }
+  }
+}

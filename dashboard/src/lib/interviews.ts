@@ -5,6 +5,8 @@ import matter from "gray-matter";
 export interface Interview {
   filename: string;
   participant: string;
+  role: string;
+  team: string;
   date: string;
   content: string;
   painPoints: string[];
@@ -48,6 +50,35 @@ function extractParticipant(filename: string, content: string): string {
 
   // Fall back to filename
   return filename.replace(/\.md$/, "").replace(/-/g, " ");
+}
+
+function extractRole(content: string): string {
+  // Try title line: "# Interview Summary: ROLE — ..."
+  const titleMatch = content.match(/^#\s+Interview Summary:\s*(.+?)\s*[—–-]\s/m);
+  if (titleMatch) return titleMatch[1].trim();
+
+  // Try "Participant Role:" field — skip "Not stated" entries
+  const roleMatch = content.match(/Participant\s*Role\**[:\s]*\**\s*(.+)/i);
+  if (roleMatch) {
+    const raw = roleMatch[1].replace(/\*+/g, "").replace(/\s*\[.*?\]\(.*?\)/g, "").trim();
+    if (!/^not stated/i.test(raw)) return raw;
+    // Extract parenthetical hint: "Not stated (implied ML/engineering role)"
+    const hint = raw.match(/\(([^)]+)\)/);
+    if (hint) return hint[1].trim();
+  }
+
+  return "Unknown";
+}
+
+function extractTeam(content: string): string {
+  const teamMatch = content.match(/Team\/Department\**[:\s]*\**\s*(.+)/i);
+  if (teamMatch) {
+    const raw = teamMatch[1].replace(/\*+/g, "").trim();
+    if (!/^not explicitly/i.test(raw)) return raw;
+    const hint = raw.match(/\(([^)]+)\)/);
+    if (hint) return hint[1].trim();
+  }
+  return "Unknown";
 }
 
 function extractDate(content: string): string {
@@ -304,6 +335,8 @@ function loadMarkdownFiles(
     results.push({
       filename: entry.name,
       participant,
+      role: extractRole(content),
+      team: extractTeam(content),
       date: extractDate(content),
       content,
       painPoints: extractPainPoints(content),
@@ -368,6 +401,7 @@ const STOP_WORDS = new Set([
   "be", "been", "being", "was", "were", "are", "has", "had", "have",
   "do", "does", "did", "during", "between", "about", "than", "its",
   "mentioned", "multiple", "times", "need", "lack", "high", "low",
+  "over", "training",
 ]);
 
 function tokenize(name: string): string[] {
@@ -379,14 +413,14 @@ function tokenize(name: string): string[] {
 }
 
 // Two words are similar if they share a common prefix
-// covering at least 70% of the shorter word (min 4 chars).
+// covering at least 70% of the shorter word (min 5 chars).
 // This catches tool/tooling, document/documentation but not
-// instability/unpredictability or simple/complexity.
+// overwhelm/over, instability/unpredictability, or simple/complexity.
 function wordsSimilar(a: string, b: string): boolean {
   if (a === b) return true;
   const minLen = Math.min(a.length, b.length);
-  if (minLen < 3) return false;
-  const threshold = Math.max(4, Math.ceil(minLen * 0.7));
+  if (minLen < 5) return false;
+  const threshold = Math.max(5, Math.ceil(minLen * 0.7));
   let prefixLen = 0;
   while (prefixLen < minLen && a[prefixLen] === b[prefixLen]) prefixLen++;
   return prefixLen >= threshold;
@@ -501,9 +535,44 @@ export function buildThemeKeywords(
 
   const result: Record<string, string[]> = {};
   for (const [canonical, kws] of groups) {
-    result[canonical] = [...kws];
+    result[canonical] = expandKeywords([...kws]);
   }
   return result;
+}
+
+// Expand keywords with closely related word forms so that e.g.
+// "instability" also catches "unreliable" and "unstable" in quotes.
+const KEYWORD_SYNONYMS: Record<string, string[]> = {
+  instability: ["unreliable", "unstable", "flaky", "brittle"],
+  fragmentation: ["fragmented", "scattered", "siloed"],
+  scarcity: ["scarce", "shortage", "insufficient"],
+  anxiety: ["stress", "worried", "anxious", "pressure"],
+  overwhelm: ["overwhelming", "overwhelmed", "daunting"],
+  contention: ["competing", "contend", "争"],
+  gaps: ["missing", "absent", "gap"],
+  complexity: ["complicated", "convoluted"],
+  observability: ["visibility", "monitoring", "telemetry"],
+  breakdown: ["broken", "crashing", "crash"],
+};
+
+function expandKeywords(keywords: string[]): string[] {
+  const expanded = new Set(keywords);
+  for (const kw of keywords) {
+    const syns = KEYWORD_SYNONYMS[kw];
+    if (syns) syns.forEach((s) => expanded.add(s));
+  }
+  return [...expanded];
+}
+
+// Detect whether a quote expresses pain, friction, or frustration rather than
+// being a neutral factual statement. This prevents purely descriptive quotes
+// like "we use framework X for training" from being assigned to pain themes.
+const PAIN_SIGNALS = /\b(pain|hard|difficult|slow|frustrat|confus|overwhelm|problem|issue|broke|break|fail|wrong|miss|lack|wait|block|stuck|bottleneck|struggle|annoy|painful|tedious|unclear|complicat|complex|mess|hack|workaround|manual|scar|afraid|risk|waste|lost|burden|overhead|terrible|horrible|awful|cumbersome|clunky|brittle|fragile|unreliable|inconsisten|impossible|nightmare|took|hours|days|weeks|wish|should be|expected|surprised|figure out|end up|had to|start over|try again|give up|every ?time|again and again|over and over|not (?:really|great|good|ideal|easy|clear|obvious|straightforward|intuitive|work)|don'?t (?:know|understand|have)|can'?t|couldn'?t|wasn'?t|doesn'?t work|no (?:way|idea|clue|doc)|a lot of|too (?:much|many|long|hard)|big (?:deal|problem|bottleneck)|kind of (?:a )?(?:mess|pain|nightmare)|pretty (?:bad|rough|painful))\b/i;
+
+function quoteShowsPain(lowerQuote: string): boolean {
+  // Short quotes that matched multiple keywords are likely pain-relevant
+  if (lowerQuote.length < 100) return true;
+  return PAIN_SIGNALS.test(lowerQuote);
 }
 
 export function extractThemes(interviews: Interview[]): PainTheme[] {
@@ -541,8 +610,16 @@ export function extractThemes(interviews: Interview[]): PainTheme[] {
         const entry = themeMap.get(theme)!;
         entry.participants.add(interview.participant);
 
+        // Require quotes to be genuinely relevant:
+        // A quote must match at least 1 keyword AND show a pain signal.
+        // This filters out neutral/descriptive quotes that just happen to
+        // mention a keyword (e.g., "we use framework X" isn't a pain quote).
         for (const quote of interview.quotes) {
-          if (keywords.some((kw) => new RegExp(`\\b${kw}`, "i").test(quote))) {
+          const lowerQuote = quote.toLowerCase();
+          const hasKeyword = keywords.some((kw) =>
+            new RegExp(`\\b${kw}`, "i").test(lowerQuote)
+          );
+          if (hasKeyword && quoteShowsPain(lowerQuote)) {
             entry.quotes.push({ text: quote, participant: interview.participant });
           }
         }
@@ -565,6 +642,26 @@ export function extractThemes(interviews: Interview[]): PainTheme[] {
       severity:
         ratio >= 0.6 ? "blocker" : ratio >= 0.3 ? "friction" : "paper-cut",
       count: data.participants.size,
+    });
+  }
+
+  // Deduplicate quotes across themes: when the same quote appears in multiple
+  // themes, keep it only in the most specific theme (fewest participants).
+  // This prevents e.g. the same GPU quote from appearing in 3 GPU sub-themes.
+  const quoteOwner = new Map<string, { theme: string; count: number }>();
+  for (const t of themes) {
+    for (const q of t.quotes) {
+      const key = `${q.participant}::${q.text}`;
+      const prev = quoteOwner.get(key);
+      if (!prev || t.count < prev.count) {
+        quoteOwner.set(key, { theme: t.theme, count: t.count });
+      }
+    }
+  }
+  for (const t of themes) {
+    t.quotes = t.quotes.filter((q) => {
+      const owner = quoteOwner.get(`${q.participant}::${q.text}`);
+      return owner?.theme === t.theme;
     });
   }
 

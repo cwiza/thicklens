@@ -1,53 +1,69 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
 import BigPictureCards from "./big-picture-cards";
 const impactMap: Record<string, string> = {
-  "GPU Reliability":
-    "GPU hardware failures and cluster instability are a major productivity blocker. Researchers lose hours to node failures, evictions, and unreliable compute — extending timelines from days to weeks.",
-  "GPU Allocation":
-    "GPU allocation unpredictability disrupts experiment planning. Opaque queueing, missed allocation windows, and priority gaming mean researchers cannot reliably schedule work.",
-  "Onboarding Friction":
-    "New researchers take up to 6 months to become proficient. The onboarding path involves multiple access requests, hardware dependencies, and scattered documentation with no clear end-to-end guide.",
-  "Tool Fragmentation":
-    "Researchers context-switch across 5–8 separate tools daily (Dev Box, Peashooter, Lemon, Grafana, Humil, Go, WandB, OneDB). This fragmentation creates cognitive overhead and makes simple tasks feel complex.",
   "Documentation Gaps":
-    "Documentation is too large, scattered, and difficult to navigate. Users cannot form a holistic mental model. Teams resort to ad-hoc knowledge sharing via chat.",
-  "Job Management":
-    "No clear queueing system, no visibility into job state, and failures are resolved by 'just rerunning' — indicating fragility rather than diagnosable issues.",
-  "Monitoring & Observability":
-    "The core monitoring UI (Lemon) is frequently down or slow. Researchers must manually check multiple dashboards to piece together system state.",
-  "Manual Repetitive Steps":
-    "Researchers perform daily manual rituals — checking GPU quota, configuring compute, syncing code, monitoring pods. These repetitive tasks consume significant time and attention.",
-  "Cognitive Load":
-    "Extremely complex configuration domains with dozens of parameters, model-specific settings, and architecture modifications that took weeks to get right.",
-  "Support & Communication":
-    "Existing community channels and office hours are unknown to users. The most effective support model cited was daily standups during a previous platform transition.",
-  "Testing & Quality":
-    "Researchers feel like 'testers' for new features. Features announced as functional fail in real workloads because they were only tested with sample scripts.",
+    "Documentation is scattered, stale, and hard to navigate across wikis and channels. Researchers cannot form a holistic mental model of the platform. Teams resort to ad-hoc knowledge sharing via chat, creating fragile oral traditions.",
+  "OpenAI vs Microsoft Experience Gap":
+    "Researchers who have worked at OpenAI consistently describe a more streamlined, self-serve experience — better tooling, integrated notifications, and chatbot-driven debugging. This gap creates frustration and questions about platform investment.",
+  "Emotional Cost of Tooling":
+    "Researchers experience significant emotional burden from unreliable tools and infrastructure. The daily experience of fighting tooling instead of doing science creates frustration, anxiety, and burnout.",
+  "Environment Instability":
+    "Dev environments, services, and infrastructure are unreliable. Researchers lose work to environment breakdowns, service outages, and platform changes that break existing workflows.",
+  "Ad-hoc Knowledge Sharing":
+    "Critical knowledge lives in Teams chats, informal conversations, and tribal memory. There is no structured way to share learnings, workarounds, or best practices across teams.",
+  "Forced Role Expansion":
+    "Researchers are forced to become infrastructure engineers, debuggers, and ops specialists. Instead of focusing on science, they spend significant time managing platform concerns outside their expertise.",
+  "GPU Resource Contention":
+    "GPU access is a constant source of friction. Teams compete for scarce resources with no transparency into allocation, scheduling, or priority — leading to lost time and unplanned delays.",
+  "GPU Scarcity & Unpredictability":
+    "Not enough GPUs, wrong tier of GPUs, and unpredictable availability. Researchers wait days for allocation, lose windows when they're unavailable, and can't plan experiments reliably.",
+  "GPU Allocation Anxiety":
+    "The uncertainty of when and whether GPU resources will be available creates ongoing stress. Researchers describe monitoring allocation queues anxiously and gaming the system to secure compute.",
+  "Flying Blind Without Observability":
+    "Researchers lack visibility into job state, system health, and failure root causes. Monitoring tools are unreliable, and diagnosing failures requires navigating multiple fragmented dashboards.",
+  "Onboarding Overwhelm":
+    "New researchers face a daunting onboarding experience — scattered documentation, manual access requests, and no guided path. Ramp-up takes weeks to months instead of days.",
+  "Slowness during execution and monitoring":
+    "Execution and monitoring workflows are slow, with long wait times for jobs, sluggish dashboards, and delays that compound across the research cycle.",
+  "Undocumented Complexity":
+    "The platform has significant hidden complexity — undocumented configuration requirements, implicit dependencies, and agentic training workflows that require deep customization.",
+  "Informal Knowledge Networks":
+    "Researchers rely on personal networks and informal channels to learn how the platform works. Knowledge transfer depends on who you know rather than what's documented.",
+  "OSB as Primary Bottleneck":
+    "OSB (the orchestration/scheduling layer) is a recurring bottleneck. Job scheduling, priority handling, and resource allocation through OSB create friction across multiple workflows.",
 };
 
 const recMap: Record<string, string> = {
-  "GPU Reliability":
-    "Automated failover and checkpoint recovery for hardware failures. Proactive health monitoring with preemptive job migration when nodes show degradation signals.",
-  "GPU Allocation":
-    "Transparent queueing with estimated wait times, proactive availability notifications, and batch permission management.",
-  "Onboarding Friction":
-    'Guided "first successful job" onboarding path with progress tracking. Consolidate prerequisites into a single checklist.',
-  "Tool Fragmentation":
-    "Unified dashboard aggregating monitoring, logs, and metrics from 5+ tools into a single view.",
   "Documentation Gaps":
-    "End-to-end workflow documentation (not reference docs) that walks through complete scenarios with a shared glossary.",
-  "Job Management":
-    "Visualize the job lifecycle from submission to completion. Add queue position indicators and actionable error messages.",
-  "Monitoring & Observability":
-    "Invest in Lemon reliability. Consider a lightweight fallback status page that works independently.",
-  "Manual Repetitive Steps":
-    "Automate the daily GPU quota check, compute setup, and code sync. Could save 30+ minutes per researcher per day.",
-  "Cognitive Load":
-    "Configuration templates for common scenarios (SFT, RL, evaluation). Smart defaults and pre-submission validation.",
-  "Support & Communication":
-    "Weekly touchpoints with research teams. Embed a support liaison who uses the platform daily.",
-  "Testing & Quality":
-    "Require real-workload testing before feature announcements. Involve research teams in beta testing.",
+    "End-to-end workflow documentation (not reference docs) that walks through complete scenarios. Consolidate scattered wikis into a searchable, structured knowledge base with a shared glossary.",
+  "OpenAI vs Microsoft Experience Gap":
+    "Study the specific tooling patterns researchers praise at OpenAI — integrated notifications, chatbot-driven debugging, self-serve diagnostics — and prioritize closing the biggest gaps.",
+  "Emotional Cost of Tooling":
+    "Invest in reliability and polish for the tools researchers touch daily. Reducing daily frustrations has outsized impact on researcher retention and satisfaction.",
+  "Environment Instability":
+    "Automated environment health checks with proactive alerts before failures impact work. Checkpoint and restore capabilities so environment loss doesn't mean lost work.",
+  "Ad-hoc Knowledge Sharing":
+    "Structured knowledge capture — turn repeated Teams chat Q&As into searchable documentation. Consider a curated FAQ or knowledge base fed by actual support conversations.",
+  "Forced Role Expansion":
+    "Abstract infrastructure complexity behind higher-level interfaces. Researchers should not need to understand Kubernetes to run a training job.",
+  "GPU Resource Contention":
+    "Transparent queueing with estimated wait times. Fair-share scheduling that prevents priority gaming. Batch permission management for team leads.",
+  "GPU Scarcity & Unpredictability":
+    "Proactive availability notifications and automated job start when GPUs become available. Consider reservation windows for critical experiment runs.",
+  "GPU Allocation Anxiety":
+    "Queue position indicators and wait time estimates. Notification when resources become available. Reduce the need for researchers to actively monitor allocation.",
+  "Flying Blind Without Observability":
+    "Invest in monitoring reliability (especially Lemon). Consider a lightweight fallback status page. Provide actionable error messages with suggested remediation steps.",
+  "Onboarding Overwhelm":
+    "Guided 'first successful job' onboarding flow with progress tracking. Consolidate prerequisites into a single checklist with automated environment setup.",
+  "Slowness during execution and monitoring":
+    "Performance optimization for monitoring dashboards and job status APIs. Consider caching and incremental updates to reduce perceived latency.",
+  "Undocumented Complexity":
+    "Configuration templates for common scenarios (SFT, RL, evaluation). Smart defaults and pre-submission validation to catch issues before they become failures.",
+  "Informal Knowledge Networks":
+    "Make informal knowledge formal — capture and index the most-asked questions from Teams channels. Build community knowledge into the platform itself.",
+  "OSB as Primary Bottleneck":
+    "Investigate OSB scheduling bottlenecks with specific focus on priority handling and resource allocation fairness. Consider architectural alternatives for common job patterns.",
 };
 
 export default function ExecSummaryPage() {
@@ -108,9 +124,9 @@ export default function ExecSummaryPage() {
         />
         <p className="text-gray-700 leading-relaxed">
           Across {interviews.length} interviews, researchers described a
-          workflow dominated by <strong>GPU resource uncertainty</strong>,{" "}
-          <strong>tool fragmentation</strong>, and{" "}
-          <strong>manual repetitive tasks</strong>. The platform works, but
+          workflow dominated by <strong>documentation gaps</strong>,{" "}
+          <strong>environment instability</strong>, and{" "}
+          <strong>GPU resource contention</strong>. The platform works, but
           researchers spend significant time managing infrastructure instead of
           running experiments. The biggest opportunity is reducing the gap
           between &ldquo;I have an idea&rdquo; and &ldquo;I&rsquo;m seeing

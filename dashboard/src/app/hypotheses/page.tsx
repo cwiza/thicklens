@@ -13,7 +13,7 @@ export default function HypothesesPage() {
       statement:
         "We believe that providing automated job start when GPUs become available will eliminate missed allocation windows and reduce the emotional burden on engineers. We'll know this is true when GPU idle-before-first-use time drops significantly.",
       status: "supported",
-      themes: ["GPU Reliability", "GPU Allocation", "Manual Repetitive Steps"],
+      themes: ["GPU Scarcity & Unpredictability", "GPU Allocation Anxiety", "GPU Resource Contention"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("auto") ||
@@ -28,7 +28,7 @@ export default function HypothesesPage() {
       statement:
         "We believe that replacing the wiki-based onboarding with a guided, automated flow will reduce ramp-up time from months to days. We'll know this is true when new users complete their first training run within one week.",
       status: "supported",
-      themes: ["Onboarding Friction", "Documentation Gaps"],
+      themes: ["Onboarding Overwhelm", "Documentation Gaps"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("onboarding") ||
@@ -43,12 +43,13 @@ export default function HypothesesPage() {
       statement:
         "We believe that decoupling dependencies from dev box provisioning will let engineers switch branches without destroying their environment. We'll know this is true when dev box recreation drops to near zero.",
       status: "partially-supported",
-      themes: ["Tool Fragmentation", "Manual Repetitive Steps"],
+      themes: ["Environment Instability", "Forced Role Expansion"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("branch") ||
           j.job.toLowerCase().includes("dev environment") ||
-          j.job.toLowerCase().includes("destroying")
+          j.job.toLowerCase().includes("destroying") ||
+          j.job.toLowerCase().includes("environment")
       ),
       participants: [],
     },
@@ -56,19 +57,20 @@ export default function HypothesesPage() {
       id: "reliable-tooling",
       title: "Stable Tooling Will Remove Daily Blockers",
       statement:
-        "We believe that improving platform stability and monitoring tool availability (especially Lemon) will eliminate daily workflow interruptions. We'll know this is true when tool-related support requests decrease by 50%.",
+        "We believe that improving platform stability and monitoring tool availability will eliminate daily workflow interruptions. We'll know this is true when tool-related support requests decrease by 50%.",
       status: "supported",
       themes: [
-        "Tool Fragmentation",
-        "Monitoring & Observability",
-        "Testing & Quality",
+        "Environment Instability",
+        "Flying Blind Without Observability",
+        "Emotional Cost of Tooling",
       ],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("reliable") ||
           j.job.toLowerCase().includes("monitoring") ||
           j.job.toLowerCase().includes("tooling") ||
-          j.job.toLowerCase().includes("block")
+          j.job.toLowerCase().includes("block") ||
+          j.job.toLowerCase().includes("observ")
       ),
       participants: [],
     },
@@ -78,28 +80,30 @@ export default function HypothesesPage() {
       statement:
         "We believe that testing new features against production training scenarios before release will prevent teams from being blocked by broken features for months. We'll know this is true when post-release blocking bugs drop to near zero.",
       status: "partially-supported",
-      themes: ["Testing & Quality"],
+      themes: ["Feeling Like Unpaid Testers", "Mismatch Between Claims and Reality"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("feature") ||
           j.job.toLowerCase().includes("work as advertised") ||
-          j.job.toLowerCase().includes("real-world")
+          j.job.toLowerCase().includes("real-world") ||
+          j.job.toLowerCase().includes("test")
       ),
       participants: [],
     },
     {
       id: "actionable-support",
-      title: "Contextual Docs & Responsive Support Will Reduce Escalations",
+      title: "Contextual Docs & Self-Serve Support Will Reduce Escalations",
       statement:
-        "We believe that replacing scattered wikis with contextual documentation and a responsive support model will let teams self-serve. We'll know this is true when direct escalations to platform owners decrease significantly.",
+        "We believe that replacing scattered wikis with contextual documentation and self-serve diagnostic tools will let teams resolve issues independently. We'll know this is true when direct escalations to platform owners decrease significantly.",
       status: "partially-supported",
-      themes: ["Documentation Gaps", "Support & Communication"],
+      themes: ["Documentation Gaps", "Ad-hoc Knowledge Sharing", "Informal Knowledge Networks"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("support") ||
           j.job.toLowerCase().includes("documentation") ||
           j.job.toLowerCase().includes("escalation") ||
-          j.job.toLowerCase().includes("resolve")
+          j.job.toLowerCase().includes("resolve") ||
+          j.job.toLowerCase().includes("knowledge")
       ),
       participants: [],
     },
@@ -109,13 +113,30 @@ export default function HypothesesPage() {
       statement:
         "We believe that automating experiment queuing, scheduling, and GPU lifecycle management will let researchers focus on science instead of infrastructure. We'll know this is true when self-reported time spent on orchestration drops by over 50%.",
       status: "untested",
-      themes: ["Manual Repetitive Steps", "Job Management", "Cognitive Load"],
+      themes: ["Forced Role Expansion", "Slowness during execution and monitoring", "Undocumented Complexity"],
       jtbds: jtbds.filter(
         (j) =>
           j.job.toLowerCase().includes("orchestration") ||
           j.job.toLowerCase().includes("manual") ||
           j.job.toLowerCase().includes("iterate") ||
-          j.job.toLowerCase().includes("fast")
+          j.job.toLowerCase().includes("fast") ||
+          j.job.toLowerCase().includes("automat")
+      ),
+      participants: [],
+    },
+    {
+      id: "close-openai-gap",
+      title: "Closing the OpenAI Tooling Gap Will Retain Talent",
+      statement:
+        "We believe that matching key OpenAI developer experience patterns — integrated notifications, chatbot debugging, and self-serve diagnostics — will reduce researcher frustration and improve retention. We'll know this is true when researchers stop citing OpenAI as a better alternative.",
+      status: "supported",
+      themes: ["OpenAI vs Microsoft Experience Gap", "Chatbots as Force Multipliers"],
+      jtbds: jtbds.filter(
+        (j) =>
+          j.job.toLowerCase().includes("openai") ||
+          j.job.toLowerCase().includes("chatbot") ||
+          j.job.toLowerCase().includes("self-serve") ||
+          j.job.toLowerCase().includes("debug")
       ),
       participants: [],
     },

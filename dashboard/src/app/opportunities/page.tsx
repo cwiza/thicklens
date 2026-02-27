@@ -6,7 +6,9 @@ function categorize(
   total: number
 ): "quick-win" | "high-impact" | "long-term" {
   const ratio = theme.count / total;
+  // Blockers with strong evidence are quick wins; other blockers are high-impact
   if (ratio >= 0.6 && theme.quotes.length > 0) return "quick-win";
+  if (ratio >= 0.6) return "high-impact";
   if (ratio >= 0.3) return "high-impact";
   return "long-term";
 }

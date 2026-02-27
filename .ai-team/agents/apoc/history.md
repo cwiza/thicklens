@@ -93,3 +93,40 @@ GPU scarcity is not isolated. It forces defensive behaviors (hoarding, dummy job
 - `dashboard/src/app/themes/page.tsx` — Theme definitions
 - All 8 interview files (179 total direct quotes analyzed)
 
+### Community ↔ Interview Cross-Reference (2026-02-27)
+
+**Key Finding: Community Corroborates Interview Consensus, Adds Operational Detail**
+
+**Overlap Summary:**
+- 10 of 12 community themes map to interview themes
+- 2 of 12 are community-only (CaaS auth failures, model onboarding semantics)
+- Convergence on GPU allocation (universal), documentation gaps (universal), tool fragmentation (universal)
+
+**Net-New Community Signals (Not in Interviews):**
+1. brix-git push performance (hours-long delays) — real but lower priority
+2. CaaS 401 auth failures + webcache disabling — ops-level signal, not user-reported
+3. Model onboarding semantics confusion — frontier teams only (Yufan left before surfacing this)
+4. Cluster post-upgrade quota resets — known infrastructure issue, needs visibility layer
+5. Midnight allocation trap is timezone-specific (affects 3/8 explicitly, not universal)
+
+**Community Themes Without Interview Support:**
+- None; all 12 community themes have at least partial overlap with interview findings
+- This means interview analysis was accurate; community is validation + operational detail layer
+
+**What Interview Themes Lacked Community Signal:**
+- Emotional cost of tooling (implied in community tone but not explicitly named)
+- OSB as primary bottleneck (Vu-specific; community doesn't surface OSB by name)
+- Forced role expansion (scientists as infra engineers; community implies via all pain points)
+
+**Strategic Implication:**
+Community + interview consensus = high confidence on GPU allocation (Tier 1), documentation (Tier 1), support channel redesign (Tier 1). Community adds operational layer (Lemon reliability, cluster upgrades) that infrastructure team should own separately. No contradictions; only clarifications.
+
+
+## 📌 Team Update (2026-02-27)
+
+**Decision:** Community ↔ Interview Theme Cross-Reference Analysis
+- Cross-referenced 12 community themes from Teams channel against 8-participant interview corpus
+- Found 10/12 community themes overlap with interview themes; 2 are community-only signals
+- Net-new infrastructure signals: brix-git performance (hours-long pushes), CaaS auth failures (401s), model onboarding semantics clarity gap
+- Validates GPU allocation as apex pain point across both sources
+- Decision by: Apoc

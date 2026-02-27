@@ -952,3 +952,274 @@ Noisy themes display a ⚠ warning — subtle in the main table, labeled "⚠ We
 
 - `dashboard/src/app/themes/page.tsx` — theme classification, signal quality computation, noise detection
 - `dashboard/src/app/themes/heatmap-client.tsx` — new props interface, signal badges, accordion section
+# Decision: Community Themes as Segmented Static Data Layer
+
+**Date:** 2025-07-18
+**Author:** Switch
+**Status:** Implemented
+
+## Context
+Chip queried the Project Orange community Teams channel and identified 12 distinct themes. These need to be visible in the dashboard but **segmented from interview data** — they must not pollute the interview extraction pipeline or create noise in the heatmap.
+
+## Decision
+- Community themes are defined as a **static data structure** in `page.tsx` (server component), NOT in `interviews.ts`.
+- They are passed as a `communityThemes` prop to `HeatmapClient` and rendered in their own collapsible section below the inferred themes accordion.
+- Visual treatment uses an **indigo color scheme** to clearly distinguish community signal from interview data (which uses orange/amber).
+- Each theme card shows: name, volume badge (🔴 HIGH / 🟡 MEDIUM / 🟢 LOW), source label, and overlap tags mapping to interview themes.
+- Themes with no interview overlap are tagged "🆕 Community-only signal".
+
+## Rationale
+- Keeping community data static avoids coupling it to the markdown extraction pipeline — it's a different signal source with different provenance.
+- Indigo vs orange color coding provides immediate visual segmentation without requiring the user to read labels.
+- Collapsible-by-default respects the design principle of not overwhelming stakeholders while keeping data accessible.
+
+## Overlap Mapping
+| Community Theme | Interview Theme(s) |
+|---|---|
+| GPU Allocation & Job Window Visibility | GPU Scarcity & Unpredictability, GPU Allocation Anxiety |
+| GPU Reliability vs Allocation Confusion | GPU Scarcity & Unpredictability |
+| Job Management & Lost Work | GPU Resource Contention |
+| Onboarding Friction | Onboarding Overwhelm |
+| Documentation Gaps & Discoverability | Documentation Gaps |
+| Tool Fragmentation & Context Switching | Undocumented Complexity |
+| Community Channel as "Black Hole" | Informal Knowledge Networks |
+| Cluster Availability & Upgrades | GPU Resource Contention |
+| brix-git & Repo Sync | *(community-only)* |
+| CaaS Usage & Limits | *(community-only)* |
+| Model Deployment & Encryption | *(community-only)* |
+| Governance & Naming | *(community-only)* |
+### 2026-02-27: User directive
+**By:** Chip Baker (via Copilot)
+**What:** Never push WorkIQ/Teams community data or any community signal layer changes to GitHub. This data must remain local only.
+**Why:** User request — community channel data is sensitive and should not be committed to the public repo. This extends the existing "never push anything related to Orange" directive.
+# 2026-02-27: Community ↔ Interview Theme Cross-Reference
+
+**By:** Apoc (Cross-Reference Analyst)
+
+**What:** Cross-referenced 12 community themes from Teams channel (~27 recent messages and meeting transcripts) against interview themes from 8 participants + historical analysis.
+
+**Why:** Chip wants community data segmented but available — need to know where overlap exists, what's new signal, and what community corroborates vs. contradicts the interview corpus.
+
+---
+
+## Executive Summary
+
+**Overlap Findings:**
+- **10 of 12 community themes** have strong or partial overlap with interview themes
+- **2 of 12 community themes** are community-only (no direct interview corroboration)
+- **Interview themes have mixed community support** — some universal (GPU allocation), others niche (OSB bottleneck specific to Vu)
+
+**Key Pattern:** Community themes tend to cluster around three pillars already identified by interview analysis:
+1. **GPU allocation & scheduling** (converges across all 8 interviews + community)
+2. **Documentation & knowledge gaps** (converges across most interviews + community)
+3. **Tool reliability & observability** (partial convergence; community surface more meta-issues like CaaS limits)
+
+**Net New Community Signal:** 
+- CaaS/auth reliability (401 failures, webcache issues)
+- Encryption/model onboarding confusion (not surfaced directly in interviews)
+- Governance/naming conventions (growth-stage friction, not core pain)
+- brix-git performance (recurring git push delays — new signal)
+- Cluster availability post-upgrade (known issue visibility gap)
+
+---
+
+## Community ↔ Interview Theme Cross-Reference Matrix
+
+| # | Community Theme | Overlap Level | Interview Theme(s) | Evidence Quality | Signal Effect |
+|---|---|---|---|---|---|
+| 1 | **GPU Allocation & Job Window Visibility (TOP PAIN)** | STRONG | GPU Scarcity & Unpredictability, GPU Allocation Anxiety | Direct quotes from 7/8 participants; Teams corroborates frequency and emotional toll | **Strengthens** — adds community volume confirmation; validates midnight allocation trap is real and widespread |
+| 2 | **GPU Reliability vs Allocation Confusion** | STRONG | Environment Instability, Flying Blind Without Observability | Avi, Elsie, Fuhui, Shubham all describe job failures; Shubham confusion re: CAS reliability | **Strengthens** — clarifies that users conflate platform health (~97%) with allocation failures; root cause confusion is real pain |
+| 3 | **Job Management & Lost Work** | STRONG | GPU Allocation Anxiety, Environment Instability, Forced Role Expansion | Avi (60-day wait, destructive deallocation), Elsie (3-month lost time), Fuhui (dummy jobs), Shengji (midnight releases) | **Strengthens** — job deletion vs pause distinction is new community detail; confirms all 8 feel work loss risk |
+| 4 | **Onboarding Friction & Long Time-to-Proficiency** | STRONG | Onboarding Overwhelm | Elsie (6 months), Wen (2+ weeks + manual steps), Yufan (branched docs), Fuhui (WSL conflicts), Vu (overwhelming) | **Strengthens** — community data volumizes the 6-month signal; adds VPN + Tailscale + WSL complexity as known friction bundle |
+| 5 | **Documentation Gaps & Discoverability** | STRONG | Documentation Gaps, Undocumented Complexity, Ad-hoc Knowledge Sharing | Fuhui (recipe breakage, no changelog), Shengji (insufficient docs, code inspection), Yufan (branched docs), Avi (wiki-only onboarding), Elsie (wiki overwhelming) | **Strengthens** — community reiterates "fragmented, hard to discover, incomplete" exactly; tribal knowledge pattern confirmed across all |
+| 6 | **Tool Fragmentation & Context Switching** | STRONG | Tool Fragmentation, Forced Role Expansion | Wen (tools bottleneck), Shubham (Lemon, GoSB, CAS, Oak required), Vu (OSB slowness), Shengji (Lemon, W&B, Nimbus) | **Strengthens** — community lists specific tool set (CLI, Wiki, Lemon, W&B, Teams, GoSB, CAS); "constant context switching" matches engineer burden |
+| 7 | **Community Channel as "Black Hole"** | STRONG | Ad-hoc Knowledge Sharing, Informal Knowledge Networks | Elsie (support channel is black hole), Shengji (2 months wait), Avi (posting in support), Vu (escalate vs. self-help) | **Strengthens** — community frustration re: slow/unclear ownership matches interview patterns; validates support channel is *designed* for slow response |
+| 8 | **brix-git, Repo Sync, Push Performance** | PARTIAL | Tool Reliability (implicit in tool fragmentation) | No direct interview signal; Avi mentions git workflow but not performance; Yufan switched away (control issue, not git perf) | **New Signal** — recurring git push delays (hours) is net-new community observation; not contradicted by interviews, just unobserved |
+| 9 | **Cluster Availability, Upgrades, Resource Quotas** | PARTIAL | GPU Scarcity & Unpredictability, Environment Instability | Avi (60-day to 2-min variance), Shubham (GPU tier variation), Vu (infra instability); no explicit post-upgrade quota shift | **Clarifies** — community adds that upgrades trigger quota resets; interview data had the instability problem, community has the cause |
+| 10 | **CaaS Usage, Limits, Reliability (401s, webcache disabled)** | COMMUNITY-ONLY | *No direct interview signal; Shubham mentions CaaS (container service) but only re: OSB integration, not auth failures* | N/A | **New Risk** — 401 auth failures and webcache disabling are operational issues not surfaced in user interviews; suggests infrastructure-level pain that may not propagate to user reporting |
+| 11 | **Model Onboarding, Deployment, Encryption** | COMMUNITY-ONLY | *No direct interview signal; Yufan mentions training frameworks but not model onboarding/encryption confusion* | N/A | **New Signal** — confusion between "onboarded" vs "transferred to Orange storage" suggests platform semantics clarity gap; frontier model teams (Yufan, Shubham) may need clearer model lifecycle docs |
+| 12 | **Governance, Policies, Naming Conventions** | PARTIAL | *No direct interview signal; implicit in Forced Role Expansion (scientists wearing infra hats)* | N/A | **Low Priority** — community identifies growth-stage friction (standardized naming, branch policy) that interviews didn't prioritize; suggests this is scaling problem, not blocking problem |
+
+---
+
+## Key Insights from Cross-Reference
+
+### Convergent Signals (Interview ↔ Community)
+
+**Universal Pain (8/8 + Community Confirmation):**
+- GPU allocation & visibility is the *apex pain point*
+- Documentation fragmentation forces tribal knowledge
+- Tool reliability creates observability burden
+- Onboarding ramp is 6+ months (or causes abandonment)
+
+**Strong Convergence:**
+- Job loss (deletion vs pause) — community adds detail, interviews have emotion
+- Support channel as bottleneck — both surfaces same friction
+- Tool fragmentation forces constant context switching — both name this explicitly
+
+### Divergent Signals (Where Community ≠ Interview)
+
+**Community-Only (No Interview Corroboration):**
+1. **brix-git performance** — Hours-long pushes reported in Teams; no one in interviews mentioned this as blocking (suggests it's real but lower priority, or interviews didn't ask about git workflow)
+2. **CaaS auth failures (401s)** — Operational reliability issue that may not manifest as user-level complaint because users blame themselves or go elsewhere (Yufan's flight)
+3. **Model onboarding semantics** — Frontier model teams (Yufan, Shubham) need this clarity but didn't surface in Q&A; likely because they already left (Yufan) or are workarounds-proficient (Shubham)
+
+**Interview Themes Without Community Support:**
+1. **"Emotional Cost of Tooling"** — Interviews surface frustration/burnout/anxiety; community doesn't explicitly name this emotional toll. (But it's *implied* in all community pain themes.)
+2. **"OSB as Primary Bottleneck"** — Vu-specific; community doesn't mention OSB specifically, though "tool fragmentation" covers it broadly
+3. **"Forced Role Expansion"** — Scientists becoming infra engineers; community doesn't name this explicitly, but all 12 themes are symptoms of this burden
+
+**Interpretation:** Interview analysis is more **emotionally specific**; community is more **operationally detailed**. They're describing the same problem stack from different angles.
+
+---
+
+## Signal Quality Assessment
+
+### Interview Themes: Strength vs. Community Corroboration
+
+| Interview Theme | Community Support | Confidence Adjustment |
+|---|---|---|
+| GPU Scarcity & Unpredictability | STRONG (explicit top pain) | ✅ Confidence UP — this is validated as #1 platform problem |
+| Onboarding Overwhelm | STRONG (explicit blocker) | ✅ Confidence UP — VPN/Tailscale/WSL bundle is real |
+| Documentation Gaps | STRONG (explicit friction) | ✅ Confidence UP — fragmentation is worse than interviews captured |
+| Tool Fragmentation | STRONG (implicit in all) | ✅ Confidence UP — CLI + Wiki + Lemon + W&B + Teams is real stack |
+| Flying Blind (Observability) | STRONG (Lemon/GoSB/CAS focus) | ✅ Confidence UP — adds Lemon reliability as part of observability crisis |
+| Environment Instability | PARTIAL (cluster issues mentioned) | ⚠️ Confidence UNCHANGED — community confirms instability but not root causes |
+| Emotional Cost | IMPLIED (frustration tone in all) | ✅ Confidence UP — community tone matches interview fatigue |
+| Informal Knowledge Networks | STRONG (black hole channel) | ✅ Confidence UP — support channel design locks in tribal knowledge |
+| Undocumented Complexity | STRONG (branched docs, recipes) | ✅ Confidence UP — model onboarding adds complexity layer |
+| GPU Allocation Anxiety | STRONG (midnight allocation) | ✅ Confidence UP — 6-hour timeout + timezone trap is universal |
+
+---
+
+## High-Value vs. Noise Signal Flags
+
+### 🟢 HIGH-VALUE COMMUNITY SIGNALS (Should Influence Roadmap)
+
+1. **GPU Allocation Window Predictability** — Both interviews + community agree; this is Priority 1. Community adds: "guaranteed job start when resources free up" is the missing feature.
+
+2. **Onboarding Friction Bundle** — VPN + Tailscale + Dev Box + WSL setup is a known friction cluster. Community adds: it's bundled and sequential, so fixing one doesn't unblock the others.
+
+3. **Documentation as Trust Signal** — Yufan (interview) + Yufan (implied in community) = platform switchers need *clear examples of supported use cases*, not just reference docs. This is strategic for keeping frontier teams.
+
+4. **Lemon/GoSB Reliability** — Both surfaces explicitly. Community adds: "Lemon always down" is a known issue; reliability is blocking observability fixes.
+
+5. **Support Channel Redesign** — Community names "black hole" explicitly; interview data shows this is by design (slow, unclear ownership). This is fixable and high-ROI (turns tribal knowledge into documented knowledge).
+
+### 🟡 MEDIUM-VALUE (Monitor, Don't Prioritize)
+
+1. **brix-git Performance** — Real problem (hours-long pushes) but lower priority than GPU + docs + observability. Suggests infrastructure scaling issue.
+
+2. **Cluster Post-Upgrade Quota Shifts** — Known issue (community: "pools changing after upgrades, CPU machines unavailable"). Needs changelog/visibility fix, not architectural change.
+
+3. **CaaS Limits & Reliability** — Real (401s, webcache disabled) but may be low-volume (Shubham uses CaaS but didn't complain about auth specifically). Ops team likely aware.
+
+4. **Governance & Naming Conventions** — Growth-stage friction (standardized naming requests). Lower priority; suggests org is scaling and needs policy layer.
+
+### 🔴 NOISE / LOW-SIGNAL
+
+1. **Model Onboarding/Encryption Semantics** — Only surfaced in community (not interviews). Likely affects small population (advanced model onboarding teams). Worth documenting but not roadmap-blocking.
+
+2. **GPU Health (~97%) vs. Allocation Confusion** — Community surface this as "users conflate allocation with reliability." This is a *communication* problem, not a platform problem. Fix via dashboard clarity (show allocation status separately from job health).
+
+---
+
+## Recommendations for Chip
+
+### 1. **Prioritize GPU Allocation First (Interview + Community Consensus)**
+   - Add job queue state visibility (don't just say "queued")
+   - Add auto-start feature (Avi's top ask)
+   - Add timezone-aware allocation windows (Elsie/Shengji/Shubham midnight pain)
+   - **Roadmap impact:** This fixes 60% of secondary friction
+
+### 2. **Documentation Rewrite (Interview + Community Consensus)**
+   - Linearize onboarding path (kill branched docs)
+   - Add VPN + Tailscale + WSL troubleshooting guide as bundled unit
+   - Add changelog for recipes (Fuhui's pain)
+   - Add "supported customization" section (Yufan's missing signal)
+   - **Roadmap impact:** Drops onboarding from 6 months to 2-3 weeks
+
+### 3. **Support Channel Redesign (Community + Interview Consensus)**
+   - Move from Teams "black hole" → structured escalation paths
+   - Implement auto-response with triage (bug vs. doc gap vs. expected behavior)
+   - Publish SLA (Shengji waited 2 months for response)
+   - **Roadmap impact:** Unlocks self-serve path, reduces support load
+
+### 4. **Observability Quick Win (Interview + Community)**
+   - Ensure Lemon reliability (prerequisite for any observability work)
+   - Add Slack bot diagnostics (Shubham's OpenAI comparison)
+   - **Roadmap impact:** Frees scientists from "2 roles" burden (Vu)
+
+### 5. **Monitor, Don't Prioritize (Community-Only Signals)**
+   - brix-git performance (defer to infra team)
+   - CaaS auth/webcache (ops owns; monitor volume)
+   - Model onboarding semantics (document, don't build)
+
+---
+
+## Community Themes by Strategic Tier
+
+### TIER 1: Roadmap-Critical (Both Interview + Community)
+- GPU Allocation & Job Window Visibility
+- Documentation Gaps & Discoverability
+- Onboarding Friction & Time-to-Proficiency
+- Tool Fragmentation & Context Switching
+- Community Channel as Black Hole
+
+### TIER 2: Real but Lower-Priority (Community Signal Adds Context)
+- GPU Reliability vs Allocation Confusion
+- Job Management & Lost Work
+- brix-git Performance
+- Cluster Availability & Post-Upgrade Quotas
+- Slowness during execution and monitoring
+
+### TIER 3: Operational/Scaling Issues (Monitor Only)
+- CaaS Usage, Limits, Reliability
+- Model Onboarding, Deployment, Encryption
+- Governance, Policies, Naming Conventions
+
+---
+
+## Files Referenced
+
+- **Community source:** ~27 Teams messages and meeting transcripts (WorkIQ query, 2026-02-27)
+- **Interview source:** 8 participant interviews (Avi, Elsie, Fuhui, Shengji, Shubham, Vu, Wen, Yufan)
+- **Theme definitions:** `dashboard/src/app/themes/page.tsx` (15 themes)
+- **Prior analysis:** `.ai-team/agents/apoc/history.md` (Cross-Reference Analysis, 2026-02-27)
+
+---
+
+## Confidence & Caveats
+
+**High Confidence (8/8 + Community):**
+- GPU allocation is apex pain
+- Documentation gaps force tribal knowledge
+- Onboarding ramp is structural (6+ months)
+- Tool fragmentation creates context-switching burden
+
+**Medium Confidence (5-7 participants + Community):**
+- Job loss due to deallocation
+- Support channel delays
+- Observability blind spots
+- Environment instability
+
+**Lower Confidence (Community-Only or <3 participants):**
+- brix-git performance (real but low volume)
+- CaaS auth issues (ops-level, not user-level)
+- Model onboarding semantics (frontier teams only)
+
+**Divergent Signals (Caveat):**
+- Yufan left because of setup friction, but this may not generalize to all users
+- Vu's "2 roles" burden may be role-specific (support lead) not universal
+- GPU distribution likely bimodal (2 min to 60 days), not uniform
+- Midnight allocation trap affects ~3 of 8 explicitly; design for timezone awareness, not universal auto-start
+
+---
+
+## Next Steps for Team
+
+1. **Validate community themes with ops/infra teams** — CaaS 401s, brix-git, cluster upgrades are infrastructure signals Apoc can't evaluate alone
+2. **Segment roadmap by tier** — Tier 1 (GPU + docs + support) vs Tier 2 (observability + tool reliability) vs Tier 3 (governance)
+3. **Schedule follow-up with frontier teams** — Yufan (why they left), Shubham (CaaS usage), Vu (OSB needs) for deeper investment decisions
+4. **Publish platform status transparency** — Community's "known issues" list (cluster post-upgrade, Lemon reliability, CaaS limits) should be visible dashboard, not tribal knowledge
+

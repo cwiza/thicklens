@@ -25,3 +25,14 @@
 - **Signal quality badges**: Direct themes get a "Strong" (green, 3+ participants with quotes) or "Moderate" (amber, 1-2 participants) badge next to their name. This is computed per-theme by counting unique participants who contributed direct quotes.
 - **Noise detection heuristics**: Three rules flag noisy themes: (1) >50% generic keywords like "complexity"/"process", (2) >50% keyword overlap with another theme, (3) inferred themes matching 5+ participants with zero quotes. Noisy themes get ⚠ indicators — subtle in the main table, labeled "⚠ Weak signal" in the accordion cards.
 - **Props refactor for theme classification**: `HeatmapClient` no longer receives a single `themes` array. It receives `directThemes`, `inferredThemes`, and `themeSignals` (a per-theme record with quality/noise data). Existing filters operate only on `directThemes`; the accordion is a separate section.
+- **Community signal layer**: 12 themes from the Project Orange Teams channel are rendered in a separate collapsible section ("📡 Community Signal") below the inferred themes accordion. Data is a static `CommunityTheme[]` in `page.tsx` — NOT in the extraction pipeline. Uses indigo color scheme to visually segment from interview data. Each card shows volume badge (🔴/🟡/🟢), overlap tags to interview themes, or "🆕 Community-only signal" for themes with no interview match. Passed to `HeatmapClient` via `communityThemes` prop.
+
+## 📌 Team Update (2026-02-27)
+
+**Decision:** Community Themes Segmented Static Data Layer
+- Built community signal section in dashboard using indigo color scheme
+- 12 community themes rendered in collapsible section below inferred themes
+- Data is static structure in `page.tsx`, NOT coupled to interview extraction pipeline
+- Each theme card shows volume badge (🔴/🟡/🟢), overlap tags to interview themes, or "🆕 Community-only signal"
+- Directive: Never push WorkIQ/Teams community data to GitHub — remains local only
+- Decisions by: Switch, Chip (directive)

@@ -1223,3 +1223,46 @@ Chip queried the Project Orange community Teams channel and identified 12 distin
 3. **Schedule follow-up with frontier teams** — Yufan (why they left), Shubham (CaaS usage), Vu (OSB needs) for deeper investment decisions
 4. **Publish platform status transparency** — Community's "known issues" list (cluster post-upgrade, Lemon reliability, CaaS limits) should be visible dashboard, not tribal knowledge
 
+# Decision: Community Theme Detail Expansion
+
+**Date:** 2026-02-27  
+**Decided by:** Switch  
+**Status:** Implemented  
+
+## Context
+
+Community signal cards showed only name, volume badge, and overlap tags. Users needed more context about what each theme represents, where it comes from, and what the volume level actually means.
+
+## Decision
+
+Added click-to-expand detail panel to each community theme card. When clicked, a card expands to show:
+
+1. **Description** — 1-2 sentence summary of what the theme is about
+2. **Source context** — Which team/channel the signal comes from (anonymous, no personal names)
+3. **Discussion summary** — Brief anonymous summary of what was discussed
+4. **Volume context** — What the volume badge means (e.g., "Discussed in 8+ threads over the past month")
+
+## Implementation
+
+- Extended `CommunityTheme` interface with 4 new fields: `description`, `channelContext`, `discussionSummary`, `volumeContext`
+- Updated static `communityThemes` array in `page.tsx` with rich context for all 12 themes
+- Added `expandedCommunityTheme` state in `heatmap-client.tsx` to track which card is open
+- Click affordance via ℹ️ "Click for details" hint
+- Expanded panel uses indigo color scheme consistent with community section
+- All text is anonymous — no personal names or identifiers
+
+## Rationale
+
+Users needed more context to understand community themes without personal information. Click-to-expand keeps the cards compact by default while providing depth on demand.
+
+## Alternatives Considered
+
+- **Hover tooltips**: Too transient, not mobile-friendly
+- **Always-expanded cards**: Too verbose, clutters the grid
+- **Separate detail modal**: Adds complexity, breaks flow
+
+## Impact
+
+- Improves understanding of community signal provenance and meaning
+- Maintains privacy by keeping all context anonymous
+- Consistent with existing interaction patterns (click to reveal)

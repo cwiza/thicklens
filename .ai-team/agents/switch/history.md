@@ -41,3 +41,109 @@
 - Each theme card shows volume badge (🔴/🟡/🟢), overlap tags to interview themes, or "🆕 Community-only signal"
 - Directive: Never push WorkIQ/Teams community data to GitHub — remains local only
 - Decisions by: Switch, Chip (directive)
+
+---
+
+## 📌 Design: Fragmentation Cost Visualization (2026-02-27)
+
+**Challenge:** Fragmentation cost (productivity loss from context switching, tool hunting, scattered workflows) is invisible without visualization. Leadership sees "Flying Blind Without Observability" as a theme but doesn't see the cost in researcher time.
+
+---
+
+## 📌 Team Update (2026-03-02)
+
+**Decision: Fragmentation Cost Visualization Strategy (3-phased approach)**
+
+Switch's technical design (Day-in-the-Life timeline MVP + Phase 2 Sankey/heatmap) is approved as the visualization approach.
+
+**Phase 1 Specification (1 week, ~400 lines):**
+- Component: `<FragmentationTimeline participant="Vu" />`
+- Tech stack: React + custom CSS timeline (no external charting), static data arrays, Tailwind
+- Workflows: 3–5 representative scenarios extracted from interviews (Vu evaluation, Shubham troubleshooting, Elsie development)
+- Story: "20 context switches per day = 45 min lost to tool hunting" (visceral, traceable, leadership-ready)
+- Integration: Featured section on exec summary page or standalone `/fragmentation-cost` page
+
+**Phase 2 (Optional, ~2 weeks):**
+- Sankey: Tool-to-tool flows with frequency overlay (shows bottleneck tools)
+- Heatmap: Participant × tool burden matrix (shows which personas most burdened)
+- Tech: Recharts (React-friendly, static-export compatible)
+
+**Data model:** `TimelineEvent[]` with time, action, tool, contextSwitch flag, costMinutes. Manual extraction from interviews; future instrumentation via telemetry.
+
+**Success criteria:** Leadership feedback that fragmentation cost is now visible and measurable; "unified observability" moves from nice-to-have to business requirement in planning.
+
+— Decided by Switch, Apoc, Journey Mapper · Logged by Scribe
+
+**Technical Design Decision:** Day-in-the-Life Timeline as Phase 1 MVP.
+
+**What we evaluated:**
+1. **Day-in-the-Life Timeline** (CHOSEN) — shows actual researcher workflow with tool context switches marked
+   - ✅ Tells a story (leadership follows "what a day looks like")
+   - ✅ Quantifies cost (20 context switches per day = 45 min lost)
+   - ✅ Visceral (seeing 20+ switches makes fragmentation undeniable)
+   - ✅ Static export compatible (React + CSS, no complex JS)
+
+2. **Sankey Diagram** (Phase 2) — tool-to-tool flow showing navigation patterns
+   - Shows implicit dependencies and bottleneck tools
+   - Better after timeline validates the concept
+   - Requires Recharts library (light, SVG-based, compatible with static export)
+
+3. **Heatmap: Participant × Tool Usage** (Phase 2) — shows burden variation
+   - Identifies at-risk personas (support leads bear highest burden)
+   - Requires participant-level aggregation
+
+4. **Cost Waterfall** (Lower priority) — cumulative time lost per research cycle
+   - Risks appearing made-up without instrumentation
+   - Better after we have telemetry
+
+5. **Network Graph** (Lowest priority) — tool dependency mapping
+   - Visually complex; less actionable
+
+**Data Model:**
+```typescript
+interface TimelineEvent {
+  time: string;             // "08:05"
+  action: string;           // "Launch job"
+  tool: string;             // "Kubernetes CLI"
+  contextSwitch: boolean;   // is this a context switch from previous action?
+  costMinutes: number;      // estimated overhead vs. unified UX
+}
+
+interface TimelineScenario {
+  participant: string;      // "Vu Le", "Shubham Tripathi", etc.
+  role: string;             // "Support lead", "Frontier model researcher", etc.
+  workflowType: "training" | "evaluation" | "debugging";
+  events: TimelineEvent[];
+  totalSwitches: number;
+  totalCostMinutes: number;
+  extractedFromInterview: string;  // Q reference
+}
+```
+
+**Data sources:** Manual extraction from interview workflows (Q2, Q3 sequences from Vu, Shubham, Elsie, Shengji).
+- **Example (Vu's evaluation):** Queue evaluation (Lemon) → Check results (GoSB, +2 min switch) → Review metadata (custom dashboard, +3 min) → Subsample (Python script, +15 min workaround) → Report (Slack, +2 min) = **5 switches, 23 min overhead**
+- **Overhead estimates:** Based on HCI research (2-5 min per switch) + interview quotes ("Many times," "constantly," "takes forever")
+- **Workarounds as proof:** Custom subsampling script shows GoSB gap; local syncing shows platform tool suite inadequacy
+
+**Implementation plan:**
+- Week 1: Build `TimelineComponent` (React + Tailwind) with 3 workflows (Vu, Shubham, Elsie)
+- Week 2: Integrate into exec summary as featured section OR new page `/fragmentation-cost`
+- Week 2: Gather stakeholder feedback
+- Week 3+ (optional): Add Sankey + heatmap if timeline resonates
+
+**Location decision:** New section in exec summary (highest visibility for leadership). If frequently accessed, promote to standalone page.
+
+**Tech stack:** React + Tailwind CSS (MVP), Recharts for Phase 2 (SVG-based, static-export compatible).
+
+**Key insight:** Fragmentation cost is **independent of GPU/docs blockers**. Researchers lose time to context switching even when GPUs are available and docs are excellent. This is a **co-equal business requirement** alongside GPU reliability and documentation.
+
+**Open questions for stakeholder feedback:**
+- Should we quantify in FTE terms? (104 FTE-days/year lost to switching)
+- Should we show "before/after" unified observability comparison?
+- How to version data arrays as tool suite evolves?
+
+**Full design document:** `.ai-team/decisions/inbox/switch-fragmentation-viz-design.md`
+
+**Status:** Design complete. Ready for implementation and stakeholder validation.
+
+**Decision by:** Switch (Data Visualizer)

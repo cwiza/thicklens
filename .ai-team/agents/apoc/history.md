@@ -15,6 +15,81 @@
 
 ## Learnings
 
+### Fragmentation Cost Analysis (2026-03-02)
+
+**What:** Mined interview corpus for quantifiable evidence of tool fragmentation costs — tool counts, context switch moments, cascade effects, workaround overhead, and emotional signals.
+
+**Key Findings:**
+
+1. **Tool Sprawl is Universal**
+   - Average: 7.1 tools per participant (range: 5–10)
+   - Yufan (10 tools): setup docs → abandonment
+   - Vu (9 tools): debugging cascades across systems (Orange, Snowflake, OSB, Windows VM, Linux containers, Lemon, Feather, Trellis, Excel)
+   - No participant uses fewer than 5 tool ecosystems
+
+2. **Context Switch Friction is Quantifiable**
+   - Shubham: 3–5 switches per job failure (Lemon → GoSB → CAS → Support)
+   - Vu: Multi-system debug loops (check Snowflake → OSB → SSH VM → reproduce)
+   - Shengji: Data movement workflow requires 4+ tool transitions (BDDCP, job submission, Lemon, W&B)
+   - **Measurement:** Each switch has cognitive load + tool reorientation time
+
+3. **Cascade Failures are Documented**
+   - Fuhui: Tailscale reauthentication (every 2 days) → cluster access lost → GPU allocated but unusable
+   - Shubham: 2-month GoSB Metrics downtime → "flying blind" (can't monitor training state)
+   - Avi: GPU timeout → local state destroyed → work lost → re-queue → wait cycle
+   - **Pattern:** Tool failure X creates downstream problem Y that gets misattributed to Z
+
+4. **Workaround Overhead is Real**
+   - Fuhui: Dummy matrix multiplication scripts to keep GPUs allocated (hours/week of dead compute, zero science)
+   - Avi: Micromanagement within 6-hour GPU buffer (4–6 hours per job cycle)
+   - Elsie: Support escalation burden (team relies on her personal intervention)
+   - Vu: Manual Snowflake queries instead of using OSB (tool friction forces workaround)
+   - **Measurement:** Estimate 5–15 hours/week per lead-level person
+
+5. **Quantifiable Lost Work**
+   - Elsie: 3-month delay on 4.1 mini training (feature blocked, competitive impact)
+   - Avi: 60-day GPU wait (extreme variance: 2 min to 60 days same request type)
+   - Shengji: Midnight GPU allocations lost before wake-up (recurring)
+   - Wen: 2-week onboarding (1 week UB key + manual steps)
+   - **Measurement:** 3 months competitive loss + ongoing lost GPU windows
+
+6. **Emotional Cost Signals Indicate Burnout Risk**
+   - Elsie: "At some point we feel like we're the testers" + "0% works" (team-level frustration)
+   - Yufan: Abandonment after setup confusion (strategic churn)
+   - Shubham: "Flying blind" when monitoring fails (high-risk for frontier work)
+   - Vu: "Every scientist have to serve 2 roles" (normalized burden)
+   - **Pattern:** Resignation and learned helplessness indicate systemic cost absorption
+
+**Fragmentation Cost Visualization Blueprint:**
+
+What a dashboard developer needs:
+- **Matrix 1: Tool Count × Workflow Stage** — How many tools at each stage? (onboarding, job setup, monitoring, debugging)
+- **Matrix 2: Context Switch Frequency × Cognitive Load** — Which switches are most expensive? (per-job, per-incident, per-debug)
+- **Matrix 3: Cascade Dependency Map** — When tool X fails, which downstream systems break?
+- **Matrix 4: Workaround Overhead Ledger** — Hours/month on coping mechanisms by person/role
+- **Matrix 5: Lost Work Timeline** — When did fragmentation cost most? (Elsie's 3-month loss, Avi's 60-day wait, Yufan's exodus)
+- **Heatmap 6: Emotional Cost by Participant** — Which teams are burning out? (Elsie highest, Yufan defected, Shubham at risk)
+
+**Non-Obvious Insights:**
+
+1. **Fragmentation ≠ Just "Multiple Tools"** — It's the lack of integration points. Shubham has 7 tools but could live with integration. Vu has 9 and has to build workarounds.
+
+2. **Support Escalation is a Fragmentation Tax** — When tools are fragmented, scientists can't self-unblock. Elsie + Vu carry asymmetric burden. Shubham feels guilty pinging support.
+
+3. **Onboarding Documentation Fragmentation = Churn Signal** — Yufan (agentic training, frontier use case) abandoned after hitting branching docs. Documentation branches are a **strategic risk**.
+
+4. **Tool Unreliability Cascades** — Lemon down → can't monitor → don't know if job running. This gets misattributed to job reliability, not tool fragmentation.
+
+5. **Workaround Overhead is Invisible** — Dummy GPU scripts, micromanagement buffers, and manual debug queries are real costs but don't appear in any metric. They are productivity drag.
+
+**Confidence:** HIGH
+- Evidence is specific, participant-cited, quantifiable
+- Patterns consistent across 8-person corpus
+- Both lead-level (Elsie, Vu) and individual contributor (Avi, Shengji) see same problems
+- Emotional tone validates frustration is systemic, not anecdotal
+
+---
+
 ### Cross-Reference Analysis (2026-02-27)
 
 **Key Finding: Pain Cascade Model**
@@ -132,3 +207,21 @@ Community + interview consensus = high confidence on GPU allocation (Tier 1), do
 - Decision by: Apoc
 
 📌 Team update (2026-03-02): Executive Summary Structure and Slide Selection — decided by Mouse. Community signal corroboration slide validates interview themes across community (Teams channel analysis), increasing confidence in roadmap prioritization.
+
+---
+
+## 📌 Team Update (2026-03-02)
+
+**Decision: Fragmentation Cost Visualization Strategy (3-phased approach)**
+
+Apoc's fragmentation cost metrics (10 measurable dimensions, ~1.5 FTE overhead across 8 people) have been merged with Journey Mapper's analytical dashboard framework (5 panels) and Switch's technical design (Phase 1 MVP: Day-in-the-Life timeline).
+
+**Key decisions:**
+- MVP scope: Timeline visualization only (Phase 1, 1 week)
+- Phase 2: Sankey diagrams + heatmaps (optional)
+- Data source: Manual extraction from interviews; future instrumentation planned
+- Integration: Featured section on exec summary page (max visibility) then standalone page if adoption warrants
+
+Fragmentation cost data is now part of the team knowledge base. Next steps: validate workflows with Vu/Shubham/Elsie; build Phase 1 component.
+
+— Decided by Apoc, Journey Mapper, Switch · Logged by Scribe

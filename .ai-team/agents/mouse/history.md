@@ -40,3 +40,40 @@
 - Names make impact human and memorable
 
 **Prepared narratives for all 12 themes ready for Switch implementation.**
+
+### Executive Summaries for Dev Leadership (2026-02-27)
+
+**What I wrote:**
+Created slide-ready executive summaries in `interviews/executive-summaries/research-executive-summaries.md` for Dev Leadership presentation. 11 slides total: 5 required (Early Picture, Documentation, GPU Scarcity, Manual Steps, What We Could Do) + 6 Mouse-chosen (Emotional Cost, OpenAI Gap, Community Signal, Agentic Training Fork, OSB Bottleneck, Three Independent Blockers summary).
+
+**Key quotes selected and why:**
+- **Elsie's "we feel like testers"** — captures expectation misalignment (product vs. research platform) and retention risk. Used twice (Emotional Cost + Early Picture) because it's visceral and memorable for leadership.
+- **Avi's "terrible feeling"** — emotional language rare in technical interviews, signals depth of GPU frustration. Used in GPU Scarcity slide.
+- **Shubham's "flying blind"** — perfect metaphor for observability gaps. Used in Manual Steps slide.
+- **Shubham's "empowers every employee"** — frames OpenAI gap as empowerment vs. dependency, not feature envy. Used in OpenAI Gap slide.
+- **Vu's "2 roles"** — captures forced role expansion succinctly. Used in Manual Steps slide.
+- **Yufan's "can't control the training framework layer"** — strategic blocker for agentic training. Used in Agentic Training Fork slide.
+- **Shengjie's "midnight allocation, released before I wake up"** — timezone trap made concrete. Used in GPU Scarcity slide.
+
+**Evidence gaps noticed:**
+- **Agentic training impact:** Only 1 participant (Yufan) but represents strategic churn risk. Flagged need for Weeks 1-2 audit of other advanced teams to validate broader signal.
+- **OSB pain:** Only 1 participant (Vu) affected by OSB slowness/subsampling. Called out as "important for Vu but not representative" to avoid over-indexing.
+- **Telemetry validation needed:** Avi's 60-day wait is extreme outlier — called out need to validate wait-time distribution before committing GPU architecture effort.
+- **OpenAI comparison:** Only Shubham provides direct competitive comparison. Strong signal but single-source. Used carefully to frame as "unfavorable gap" not "we must copy OpenAI."
+
+**Tone choices:**
+- Used "worth exploring" framing throughout (not "you must do X") per Chip's guidance
+- Framed recommendations as "areas worth exploring" and "what the data suggests"
+- Used participant names and real quotes to keep summaries human, not abstract
+- Kept each slide ~200-250 words (presenter notes, not research paper)
+- Honest about evidence gaps: flagged 1-participant signals, called out where validation needed
+
+**What Dev LT needs to hear (Mouse judgment calls):**
+- **Emotional Cost slide:** Retention risk is real — "we feel like testers" isn't feature complaint, it's culture signal
+- **OpenAI Gap slide:** Competitive comparison from Shubham (onsite at OpenAI) — empowerment vs. dependency gap
+- **Community Signal slide:** Teams channel corroboration increases confidence themes are broadly felt, not cherrypicked
+- **Agentic Training Fork slide:** Yufan's silent churn represents strategic decision point (support advanced workflows or document limits)
+- **OSB Bottleneck slide:** Important for Vu but not universal — prevents over-prioritization of niche pain
+- **Three Independent Blockers slide:** Reframes roadmap from sequential (fix GPU → everything else follows) to parallel (GPU + docs + observability are co-equal)
+
+📌 Team update (2026-03-02): Executive Summary Structure and Slide Selection — decided by Mouse. 11 slides created for Dev LT presentation: 5 required (Early Picture, Documentation, GPU Scarcity, Manual Steps, Suggestions) + 6 Mouse-selected (Emotional Cost, OpenAI Gap, Community Corroboration, Agentic Training, OSB Bottleneck, Three Independent Blockers). All slides ~200-250 words, evidence-based with participant quotes.

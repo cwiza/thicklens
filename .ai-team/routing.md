@@ -17,6 +17,7 @@ How to decide who handles what.
 | New interview added | Pain Analyst + Journey Mapper | Re-analyze corpus, update findings |
 | "Analyze everything" | All analysts + Apoc | Fan out all analysts in parallel, Counter-Analyst reviews after, Apoc cross-references |
 | Prompt/question evaluation | Tank | "Are our interview questions good?", "How can we improve our research prompts?", prompt quality review |
+| Knowledge gaps & blind spots | Oracle | "What don't we know?", "Where's our evidence thin?", "What should we ask next?", research coverage gaps |
 | "Improve the dashboard" | Mouse → Switch | Mouse writes content, Switch implements in code |
 | Session logging | Scribe | Automatic — never needs routing |
 
@@ -28,3 +29,4 @@ How to decide who handles what.
 4. **"Analyze" or "Team, ..." → fan-out.** Spawn Pain Analyst + Journey Mapper in parallel, then chain Opportunity Ranker, then Counter-Analyst reviews.
 5. **New interview detected** — re-run Pain Analyst and Journey Mapper to incorporate new data.
 6. **Counter-Analyst runs after other analysts** — needs their findings as input to critique.
+7. **Oracle runs after analysts + Apoc** — needs existing findings to assess what's missing vs. what's known.

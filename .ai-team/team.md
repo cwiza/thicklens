@@ -20,6 +20,7 @@
 | Mouse | Research Writer | `.ai-team/agents/mouse/charter.md` | ✅ Active |
 | Apoc | Cross-Reference Analyst | `.ai-team/agents/apoc/charter.md` | ✅ Active |
 | Tank | Prompt Quality Analyst | `.ai-team/agents/tank/charter.md` | ✅ Active |
+| Oracle | Research Gap Analyst | `.ai-team/agents/oracle/charter.md` | ✅ Active |
 | Scribe | Session Logger | `.ai-team/agents/scribe/charter.md` | 📋 Silent |
 
 ## Project Context

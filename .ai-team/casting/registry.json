@@ -62,6 +62,13 @@
       "created_at": "2026-02-27T19:09:00Z",
       "legacy_named": false,
       "status": "active"
+    },
+    "oracle": {
+      "persistent_name": "Oracle",
+      "universe": "the-matrix",
+      "created_at": "2026-03-02T19:20:00Z",
+      "legacy_named": false,
+      "status": "active"
     }
   }
 }

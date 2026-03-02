@@ -97,3 +97,76 @@ Switch's technical design + Apoc's metrics + Journey Mapper's analytical framewo
 4. Gather stakeholder feedback before Phase 2 commit
 
 — Decided by Switch, Apoc, Journey Mapper · Logged by Scribe
+
+---
+
+## 📌 Implementation: Fragmentation Cost Timeline + Dashboard Simplification (2026-03-02)
+
+### Fragmentation Cost Timeline (Phase 1 MVP — SHIPPED)
+
+Built `/fragmentation` page with `FragmentationTimelineClient` — a pure React + Tailwind horizontal timeline visualization showing real researcher workflows with tool context switches marked and overhead quantified.
+
+**3 scenarios implemented:**
+1. **Vu's Evaluation Cycle** — 10 context switches, 25 min overhead across 5 tools (Lemon → GoSB → Custom Dashboard → Python Scripts → Slack)
+2. **Shubham's Troubleshooting Flow** — 11 context switches, 34 min overhead across 7 tools (Slack → Lemon → GoSB → CAS → Snowflake → kubectl → Alt Dashboard). Highest cost scenario — shows what happens when Lemon is down.
+3. **Elsie's Feature Testing** — 9 context switches, 27 min overhead. Shows the "unpaid tester" pattern with config drift, broken features, workaround building.
+
+**Additional signals:** Shengji (midnight allocation loss) and Fuhui (Tailscale reauth + dummy GPU jobs) included as supporting context.
+
+**Hero stats:** 7.1 tools/person, 22 switches/week (heaviest users), 1.5 FTE/week lost.
+
+**Technical notes:**
+- No external charting library — pure CSS timeline with color-coded tool categories (compute/monitoring/storage/collaboration/development)
+- Scenario selector with hover-interactive event rows
+- "What This Means for Dev LT" section frames the cost for leadership
+- ~380 lines total (client component + page wrapper)
+
+### Dashboard Simplification (SHIPPED)
+
+**Problem:** 10 nav items was too many. Stakeholders were lost. The heatmap was the favorite but hard to find among the noise.
+
+**Solution:** Reduced from 10 nav items → 6 nav items.
+
+**Page merge mapping:**
+
+| Old Page | New Location | Rationale |
+|----------|-------------|-----------|
+| Overview (/) | ✅ KEPT | Landing page, stats, source list |
+| Exec Summary (/exec-summary) | ✅ KEPT | Stakeholder-facing pitch |
+| Interviews (/interviews) | Removed from nav (route preserved) | Source data already visible in Overview |
+| Theme Heatmap (/themes) | ✅ KEPT | People love the heatmap |
+| Evidence Explorer (/evidence) | → /analysis (Evidence tab) | Merged into tabbed Deep Analysis page |
+| Hypotheses (/hypotheses) | → /analysis (Hypotheses tab) | Merged into tabbed Deep Analysis page |
+| Opportunities (/opportunities) | → /analysis (Opportunities tab) | Merged into tabbed Deep Analysis page |
+| UX Insights (/ux-insights) | → /analysis (UX Insights tab) | Merged into tabbed Deep Analysis page |
+| Workflows (/workflows) | Removed from nav (route preserved) | Low-traffic, still accessible via URL |
+| Squad Log (/squad-log) | ✅ KEPT | Internal tool, different audience |
+| — NEW — | /fragmentation | Fragmentation Cost timeline (prominent position 3) |
+
+**New nav order (6 items):**
+1. 📊 Overview
+2. 📑 Exec Summary
+3. ⚡ Fragmentation Cost ← NEW, prominent position
+4. 🔥 Theme Heatmap ← people's favorite
+5. 🔬 Deep Analysis ← 4 pages merged into tabs
+6. 🤖 Squad Log
+
+**Design decisions:**
+- Old routes still work (pages not deleted) — no broken bookmarks
+- Analysis page uses tab UI (Evidence / Hypotheses / Opportunities / UX Insights) — single page, 4 views
+- Fragmentation page at position 3 = high visibility for stakeholders
+- Overview links updated to point to new routes
+
+## Learnings
+
+- **Dashboard simplification:** 10 → 6 nav items. The key insight: Evidence, Hypotheses, Opportunities, and UX Insights are all different lenses on the same theme data. A tabbed view is more natural than 4 separate pages. Keep routes alive for bookmarks but hide from nav.
+- **Fragmentation timeline:** Pure CSS timelines work well for this data shape. No need for D3/Recharts at Phase 1. The color-coded tool categories + lightning bolt context switch markers create immediate visual impact.
+- **Page merge mapping:** When merging pages, the server component (data loading) can be consolidated but the client rendering stays modular via tabs. This keeps the analysis-client.tsx manageable despite combining 4 views.
+- **Prominent placement matters:** Fragmentation Cost at nav position 3 (right after Exec Summary) ensures stakeholders see it early. It answers the "so what?" question that the heatmap raises.
+
+---
+
+## 2026-03-02: Decision Logged
+
+📌 Team update (2026-03-02): Dashboard simplified from 10 to 6 nav items; fragmentation cost timeline page added; heatmap preserved per user directive — decided by Switch
+

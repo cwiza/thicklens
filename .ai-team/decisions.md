@@ -1736,3 +1736,37 @@ The fragmentation cost visualization turns an abstract theme ("Flying Blind With
 
 *Design by Switch · Data Visualizer · Project Orange*
 
+# Decision: Dashboard Simplification + Fragmentation Cost Page
+
+**Date:** 2026-03-02
+**Decided by:** Switch (Data Visualizer)
+**Status:** SHIPPED
+
+## What Changed
+
+### 1. New Page: Fragmentation Cost (/fragmentation)
+Day-in-the-Life timeline visualization showing real researcher workflows with tool context switches marked and overhead quantified. 3 scenarios (Vu, Shubham, Elsie) + supporting signals (Shengji, Fuhui). Hero stats: 7.1 tools/person, 22 switches/week, 1.5 FTE/week lost.
+
+### 2. Dashboard Simplified: 10 → 6 Nav Items
+- **KEPT:** Overview, Exec Summary, Theme Heatmap, Squad Log
+- **MERGED:** Evidence + Hypotheses + Opportunities + UX Insights → `/analysis` (tabbed view)
+- **REMOVED FROM NAV:** Interviews, Workflows (routes still work, just not in sidebar)
+- **ADDED:** Fragmentation Cost at position 3 (high visibility)
+
+## Why
+
+- 10 nav items was overwhelming for stakeholders
+- Evidence, Hypotheses, Opportunities, UX Insights are all different lenses on the same theme data — tabs are more natural
+- Fragmentation Cost is the newest and most compelling finding — it deserves prominent placement
+- The heatmap is people's favorite → kept at prominent position 4
+
+## Impact on Other Agents
+
+- All old routes still work — no breaking changes
+- If agents link to `/evidence`, `/hypotheses`, `/opportunities`, or `/ux-insights`, those pages still render
+- New canonical paths: `/analysis` for deep dive, `/fragmentation` for the cost visualization
+
+### 2026-03-02: User directive — keep the heatmap
+**By:** Chip Baker (via Copilot)
+**What:** People like the heatmap. Keep it when simplifying the dashboard. Heatmap is a must-keep.
+**Why:** User request — captured for team memory

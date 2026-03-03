@@ -2025,3 +2025,45 @@ More precise than prior "mentioned multiple times" language.
 ## Files Modified
 
 - `dashboard/src/app/themes/page.tsx` (lines 41, 53-174)
+### 2025-03-03: Marvin Attribution Framework
+
+**By:** Switch (Data Visualizer / Dashboard Developer)
+
+**What:** Built infrastructure to track and display where Marvin (external AI analyst) contributed insights to the dashboard. Includes data model, UI toggle, badge components, and integration log template.
+
+**Why:** 
+
+Chip wants transparency on AI-assisted analysis. When Marvin insights are integrated from `interviews/marvin/`, we need to:
+
+1. **Track provenance:** Know which themes, quotes, or hypotheses were influenced by Marvin vs. pure human interview analysis
+2. **Assess impact:** Measure whether Marvin is adding value (new insights, corroboration) or just noise
+3. **Control visibility:** Allow stakeholders to toggle AI indicators on/off — show it when curious, hide it when distracting
+
+This framework provides the plumbing before Marvin data arrives, so integration is frictionless.
+
+**Technical Implementation:**
+
+- **Data layer:** `marvin-attributions.ts` — static array of attribution records with type (new_insight/corroborated/challenged/enriched), confidence (high/medium/low), and target mapping
+- **UI layer:** Toggle switch + badge components with localStorage persistence
+- **Integration points:** Currently on theme heatmap; extensible to exec summary, hypotheses, opportunities
+- **Default state:** OFF (inspection tool, not stakeholder feature)
+
+**Design Philosophy:**
+
+- Infrastructure before data (build the framework now, populate later)
+- Opt-in visibility (default hidden, explicitly enable to see impact)
+- Lightweight and static (no backend, no API, just TypeScript arrays)
+- Traceable integrations (markdown log documents every change)
+
+**Files Created:**
+- `dashboard/src/data/marvin-attributions.ts` — data model and helpers
+- `dashboard/src/components/marvin-toggle.tsx` — toggle UI, badge component, state hook
+- `interviews/marvin/integration-log.md` — integration documentation template
+
+**Files Modified:**
+- `dashboard/src/app/themes/page.tsx` — added toggle to header
+- `dashboard/src/app/themes/heatmap-client.tsx` — integrated badges next to theme names
+
+**Verification:** `npm run build` passes, UI renders correctly with empty data.
+
+**Next Steps:** When Marvin insights arrive, populate `marvinAttributions` array with attribution records, update integration log, and rebuild dashboard.

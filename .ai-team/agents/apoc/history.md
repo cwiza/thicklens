@@ -225,3 +225,7 @@ Apoc's fragmentation cost metrics (10 measurable dimensions, ~1.5 FTE overhead) 
 Next steps: validate workflows with Vu/Shubham/Elsie; build Phase 1 component.
 
 — Decided by Apoc, Journey Mapper, Switch · Logged by Scribe
+
+---
+
+📌 **Team update (2026-03-03):** Switch built Marvin Attribution Framework — data model, UI toggle, and integration log template to track where Marvin (external AI analyst) contributed to dashboard insights. Enables transparency on AI-assisted analysis with opt-in visibility. Framework ready before Marvin data arrives. — decided by Switch

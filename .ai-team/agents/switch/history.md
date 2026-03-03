@@ -339,3 +339,78 @@ The old dedup rule kept each quote only in the theme with fewest participants (m
 - 11 community themes with accurate WorkIQ data
 - All sanitization applied (no real tool names)
 - Overlap mappings connect to existing interview themes
+
+---
+
+## 📌 Marvin Attribution Framework (2025-03-03)
+
+**Context:** Chip has a separate AI system called "Marvin" that analyzes support tickets, Teams chat logs, and telemetry. Marvin insights will soon be integrated into the dashboard alongside human interview analysis. Need to track and visualize where AI insights contributed vs. pure human analysis.
+
+**What was built:**
+
+### 1. Data Model (`dashboard/src/data/marvin-attributions.ts`)
+- `MarvinAttribution` interface tracks:
+  - Target (theme/quote/hypothesis/insight)
+  - Attribution type (new_insight/corroborated/challenged/enriched)
+  - Confidence level (high/medium/low)
+  - Description and source file reference
+  - Integration date
+- Helper functions: `getAttributionsForTarget()`, `getAttributionStats()`
+- Empty array ready for population when Marvin data arrives
+- Includes commented examples showing data format
+
+### 2. UI Components (`dashboard/src/components/marvin-toggle.tsx`)
+- **MarvinToggle:** Toggle switch with stats display
+  - Shows count of contributions by type (new insights, corroborated, enriched, challenged)
+  - Color-coded badges for each type
+  - State persisted to localStorage
+  - Default OFF (stakeholders must explicitly enable)
+  - Handles SSR/hydration with mounted state
+- **MarvinBadge:** Small 🤖 indicator shown next to affected items
+  - Only visible when toggle is ON
+  - Color matches attribution type (green=new, blue=corroborated, purple=enriched, orange=challenged)
+  - Tooltip shows description
+  - Shows "+N" when multiple attributions exist for same item
+- **useMarvinImpactState:** Hook for other components to access toggle state
+
+### 3. Integration in Heatmap (`dashboard/src/app/themes/page.tsx` + `heatmap-client.tsx`)
+- Toggle placed in header next to page title (visible but not intrusive)
+- MarvinBadge shown next to theme names when toggle enabled
+- Badge placement respects existing signal quality indicators
+- Awaits hydration before rendering to avoid mismatch
+
+### 4. Integration Log (`interviews/marvin/integration-log.md`)
+- Template for documenting every Marvin integration
+- Includes sanitization rules, confidence level guidelines, attribution type definitions
+- Empty history section ready for entries
+- Guidelines for validation before integration
+
+**Design Decisions:**
+- **Default OFF:** Marvin indicators hidden by default. This is an inspection tool for Chip, not a feature stakeholders need to see unless they're curious about AI contribution.
+- **localStorage persistence:** Toggle state survives page reloads so Chip doesn't have to re-enable it every time.
+- **Color-coded attribution types:** Visual language matches the semantic meaning (green=new, blue=confirmed, purple=enhanced, orange=challenged).
+- **Lightweight infrastructure:** No backend, no API calls. All data lives in static TypeScript file. When Marvin data arrives, just add entries to the array and rebuild.
+- **Placement strategy:** Toggle in page header (always visible), badges inline with theme names (contextual). Avoids floating buttons that might obscure content.
+- **SSR safety:** All Marvin UI components handle hydration correctly. No localStorage access during server render.
+
+**Sanitization applied:**
+- Integration log template includes full sanitization rules from team decisions
+- Mock names, generic tool names, "Acme Platform" instead of real project names
+- Attribution data should follow same rules when populated
+
+**Verification:**
+- `npm run build` ✅ passes
+- Toggle renders correctly (tested with empty attribution array)
+- Badge components compile and handle empty data gracefully
+- No hydration warnings
+
+## Learnings
+
+- **Attribution tracking pattern:** This "show AI contributions" pattern is reusable. Could extend to other pages (exec summary, hypotheses, opportunities) by adding MarvinBadge components and checking `targetType` + `targetId`.
+- **Toggle placement:** Header placement works well for global toggles. Floating buttons or sidebar toggles would be more intrusive and harder to discover.
+- **localStorage + SSR:** Always gate localStorage access with `useEffect` and a `mounted` state check. Return loading/placeholder UI until hydration completes to avoid content shift.
+- **Empty state handling:** When building infrastructure before data arrives, include example entries (commented out) to document the data format. Makes integration easier later.
+- **Color semantics:** Green (new), Blue (confirmed), Purple (enhanced), Orange (challenged) creates intuitive visual language for attribution types.
+- **Component architecture:** Split into 3 pieces (toggle UI, badge component, state hook) allows flexibility. Other pages can import just the badge, or just the hook, without pulling in the full toggle UI.
+- **Integration log as contract:** The markdown log serves as both documentation and contract. Forces integration process to be documented, traceable, and validated before deployment.
+

@@ -598,3 +598,80 @@ The old dedup rule kept each quote only in the theme with fewest participants (m
 ## Learnings (2025-07-15)
 
 - **Chip's preference: evidence-only data in heatmap, no keyword inference.** Inferred cells (keyword-matched only, no direct quotes) were removed entirely — they added noise. The heatmap now only shows cells backed by direct verbatim quotes. The `inferenceEvidence` computation, `SEVERITY_COLORS_INFERRED`, the Inferred Themes accordion, and all related filter/rendering logic were removed from both `page.tsx` and `heatmap-client.tsx`. The extraction pipeline in `interviews.ts` was left untouched — filtering happens at the component level.
+
+---
+
+## 📌 Marvin Inline Integration Analysis (2026-03-03)
+
+**Task:** Analyze impact of Chip adding Marvin AI summary notes directly to participant interview files (new pattern: `# Marvin summary` section at end of interview files).
+
+**Context:** Elsie Nallipogu's interview file was the first to receive inline Marvin notes. Previously, Marvin data lived in `interviews/marvin/` as separate files. This new pattern enriches each participant's interview with Marvin's analysis of that specific conversation.
+
+### Findings
+
+**Impact: ZERO quote extraction pollution ✅**
+
+The Marvin summary section **does not affect theme extraction** because:
+
+1. **No blockquotes in Marvin section:** The extraction pipeline's PRIMARY quote source is lines starting with `>` (blockquotes). Marvin summaries use prose bullets and headings, not `>` formatted quotes.
+   - Elsie's file: 21 total blockquotes, **0 in Marvin section**
+   - All 21 blockquotes are in the interview proper (Q&A sections)
+
+2. **Inline quote fallback won't trigger:** The pipeline has fallback patterns for `"quoted text"` (≥20 chars), but Marvin's prose doesn't contain properly-formatted inline quotes that meet the length threshold.
+
+3. **Keywords present but irrelevant:** The Marvin section contains theme keywords (GPU, usability, fragile, broken, months) which could theoretically strengthen keyword-match scoring, BUT since there are no quotes to extract, the keywords have no effect.
+
+4. **Section stripping is surgical:** The pipeline only strips specific structural sections (JTBD, Recurring Themes, Behavioral Observations, Validation Checklist). The Marvin section is NOT stripped, but since it contains no blockquotes, it's effectively inert for quote extraction.
+
+### Build Verification
+
+- ✅ `npm run build` passes cleanly
+- ✅ Elsie's interview loads successfully (visible in SSG routes)
+- ✅ All 21 blockquotes extracted from interview proper, 0 from Marvin section
+- ✅ No quote duplication or noise introduced
+
+### Design Decision: No Pipeline Changes Needed
+
+**Recommendation: Keep current extraction logic as-is.**
+
+The Marvin inline pattern is SAFE because:
+- It's self-documenting (clearly marked with `# Marvin summary` heading)
+- It doesn't interfere with quote extraction (no blockquotes)
+- It preserves the participant's actual voice in the interview body
+- It adds AI analysis as appendix without polluting the evidence base
+
+**If future Marvin sections contain blockquoted material**, we would need to add explicit section stripping:
+
+```typescript
+// Future safeguard (not needed yet):
+const stripped = content
+  .replace(/# Marvin summary[\s\S]*$/gi, "")  // Strip Marvin section
+  .replace(/## Jobs to Be Done[\s\S]*?(?=\n## (?!Jobs)|$)/gi, "")
+  // ... rest of existing strips
+```
+
+But currently this is NOT needed and would be premature optimization.
+
+### What Chip Will See
+
+**Dashboard behavior with Elsie's updated file:**
+- Theme heatmap: Same as before (Elsie's 21 original quotes drive theme attribution)
+- Evidence explorer: No new quotes from Marvin section
+- Exec summary: No changes to Elsie's attribution
+- Fragmentation timeline: Elsie's scenario unchanged
+
+**The Marvin content is visible in:**
+- Individual interview page (`/interviews/Elsie%20Nallipogu.md`) — shows full file including Marvin section
+- Raw interview files — researchers can read Marvin's analysis alongside participant verbatims
+
+This is the ideal outcome: **Marvin adds value as supplementary analysis without polluting the evidence base or changing theme extraction.**
+
+## Learnings
+
+- **Marvin inline pattern is extraction-safe:** Prose summaries without blockquotes (`>`) don't trigger quote extraction, even when containing theme keywords.
+- **Section stripping is surgical:** Pipeline only strips JTBD, Recurring Themes, Behavioral Observations, Validation Checklist. New sections like `# Marvin summary` pass through but are inert if they lack blockquotes.
+- **Blockquote-first architecture is robust:** By making `>` blockquotes the PRIMARY extraction source (with inline quotes as fallback), the pipeline naturally filters out AI summaries, structural prose, and metadata.
+- **Keywords without quotes = no impact:** Theme keyword matching only matters when there are quotes to attach to themes. Marvin keywords in prose strengthen context but don't create spurious theme associations.
+- **Inline Marvin is self-documenting:** The `# Marvin summary` heading clearly marks AI-generated content, making it easy for researchers to distinguish participant voice from AI analysis.
+- **No premature optimization needed:** While we COULD add explicit Marvin section stripping, it's unnecessary until Marvin sections contain blockquoted material. Trust the architecture.
+

@@ -277,3 +277,29 @@ Next steps: validate workflows with Vu/Shubham/Elsie; build Phase 1 component.
 
 📌 **Team update (2026-03-03):** Switch built Marvin Attribution Framework — data model, UI toggle, and integration log template to track where Marvin (external AI analyst) contributed to dashboard insights. Enables transparency on AI-assisted analysis with opt-in visibility. Framework ready before Marvin data arrives. — decided by Switch
 📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten
+
+---
+
+## 📌 Learning: Per-Participant Marvin Notes Format (2026-03-04)
+
+**Insight:** Chip has introduced a new data collection pattern—embedding Marvin (external AI analyst) summaries directly into participant interview files, rather than keeping them in a separate aggregate file. Cross-reference analysis of Elsie Nallipogu's per-participant Marvin section reveals this approach is **high-value but requires different reading patterns**.
+
+**What per-participant Marvin notes provide (that aggregate files don't):**
+1. **Systemic diagnosis of participant's role constraints** — Marvin's analysis of Elsie identifies that she bears escalation burden; GPU allocation issues hit her team hardest because she's the research lead
+2. **Specific technical mechanisms** — e.g., "permission transfer friction" explains *why* a 6-hour GPU window is lost (not just that it's lost)
+3. **Named escalation contacts + process names** — Eric, Naveen for GPU SLA; Peashooter, Lemon, Trellis as concrete handles for platform brief
+4. **Production-ready recommendations** — Marvin's "Actions & Coordination" section is leadership-grade and directly addresses participant pain
+
+**What per-participant Marvin notes do NOT replace:**
+- Aggregate cross-interview synthesis (still needed to identify modal pain points across all participants)
+- Interview verbatim validation (per-participant Marvin is trustworthy *because* it cites verbatims correctly)
+
+**For future cross-references of per-participant Marvin sections:**
+- Validate that Marvin's diagnosis doesn't contradict verbatims (none found for Elsie ✓)
+- Search aggregate file to identify what's NEW vs. what's already known (strengthened vs. redundant)
+- Extract actionable items (names, process names, SLA targets) for leadership briefs
+- Note if participant's role (e.g., research lead, escalation contact) explains why their pain points are systemic, not anecdotal
+
+**Pattern:** Per-participant Marvin notes work best when Marvin has **named the participant's role burden** (Elsie = escalation bottleneck) and provided **specific technical remediation** (permission transfer SLA, production recipe tests). These shift the narrative from "the platform is hard" to "the platform requires heroic work from key people."
+
+— Apoc · Cross-Reference Analyst · 2026-03-04

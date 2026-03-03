@@ -1751,6 +1751,84 @@ The fragmentation cost visualization turns an abstract theme ("Flying Blind With
 
 *Design by Switch · Data Visualizer · Project Orange*
 
+---
+
+## 📌 Decision: Marvin Inline Integration Pattern
+
+**Date:** 2026-03-03  
+**Decided by:** Switch (Data Visualizer)  
+**Status:** ✅ Approved (No Action Required)
+
+### Context
+Chip is evolving the Marvin integration pattern: instead of separate files in `interviews/marvin/`, he's now adding `# Marvin summary` sections directly to the end of participant interview files. Elsie Nallipogu's interview was the first to receive this treatment.
+
+### Analysis
+Tested with Elsie's updated file. The extraction pipeline (`dashboard/src/lib/interviews.ts`) uses blockquote-first hierarchy:
+1. PRIMARY: Blockquotes (lines starting with `>`)
+2. Fallback: Bullet-dash verbatims (`- "quote" [timestamp] — Speaker`)
+3. Last resort: Inline quoted text (`"text"` ≥20 chars)
+
+**Result:** Zero quotes extracted from Marvin section. All 21 of Elsie's quotes came from interview Q&A sections with blockquotes. Marvin section contains no blockquotes, so keywords have no effect on theme extraction.
+
+### Decision
+**KEEP CURRENT EXTRACTION LOGIC AS-IS. NO CHANGES NEEDED.**
+
+The Marvin inline pattern is safe because:
+- No blockquotes in Marvin section (primary extraction trigger)
+- Keywords without quotes have no effect on theme extraction
+- Architecture naturally filters out AI prose while preserving participant voice
+
+### Validation
+- ✅ Build passes (`npm run build`)
+- ✅ 0 quotes extracted from Marvin section
+- ✅ 21 quotes extracted from interview proper
+- ✅ No theme attribution changes
+
+**Conclusion:** The blockquote-first extraction architecture is robust. Marvin inline summaries add value without polluting the evidence base. No action required. Continue pattern with future interviews.
+
+---
+
+## 📌 Decision: Marvin Per-Participant Analysis Deepens Elsie Insights
+
+**Date:** 2026-03-04  
+**Analyst:** Apoc (Cross-Reference Analyst)
+
+### Key Finding
+Marvin's per-participant analysis provides **strategic deepening** of existing themes rather than wholesale new insights. The per-participant notes contextualize GPU allocation pain within Elsie's role as research lead, clarify feature reliability gaps, and name specific escalation contacts (Eric, Naveen) for remediation.
+
+**Critical:** The new Marvin section does NOT contradict Elsie's verbatim statements. It strengthens them with systems-level diagnosis.
+
+### Strengthened Insights
+1. **GPU Allocation → Permission Friction** — Marvin reveals the root mechanism: GPUs require manual per-user permission changes even after allocation, explaining why the 6-hour window is lost
+2. **Feature Reliability → Concrete Business Impact** — Marvin quantifies: 4.1 mini fine-tuning outage delayed competitive model by 3 months
+3. **Support Burden on Elsie** — Marvin diagnoses: team relies on her personal escalation; support modality mismatch (async docs vs. desired high-touch sessions)
+
+### New Insights
+1. **Peashooter Opacity** — Named target for documentation
+2. **Lemon/Trellis/OpenAI Codebase Sync Gaps** — Specific technical diagnosis: docs lag behind external code changes
+3. **Escalation Contacts** — Eric/Naveen for GPU transfer SLA + runbook ownership
+
+### Actionable Recommendations (Leadership-Grade)
+| Recommendation | Priority | Owner |
+|---|---|---|
+| Publish runbook with GPU transfer SLA, Peashooter semantics | Immediate | Platform PMs + Eric/Naveen |
+| Import GitHub's production recipes into regression tests | Short-term | Platform engineering |
+| Schedule embedded observation sessions (Wen, Avi, Julia, Fuhui, Yifan) | Ongoing | Embedded engineer |
+| Run recurring office hours (biweekly) | Ongoing | Community ops |
+| Fund high-touch onboarding cadence (daily/weekly standups) | Immediate | OE program |
+
+### Cross-Interview Convergence
+Elsie experiences **modal failure mode** across GPU, features, support, onboarding. Not an outlier—her research lead role makes her both power user and escalation contact, concentrating pain.
+
+### Validation
+- Zero contradictions between Marvin analysis and Elsie's verbatim
+- All Marvin claims either directly quote Elsie, systematize her complaints, or add diagnostic detail
+- High confidence (85% of analysis): specific, testable diagnoses; concrete handles (tool names, contact names)
+
+**Recommendation:** Per-participant Marvin format works well. Provides diagnostic depth aggregate file alone cannot. Continue collecting—most valuable when role-specific context acknowledged.
+
+---
+
 # Decision: Dashboard Simplification + Fragmentation Cost Page
 
 **Date:** 2026-03-02

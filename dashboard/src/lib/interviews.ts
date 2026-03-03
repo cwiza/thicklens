@@ -29,17 +29,29 @@ export interface PainTheme {
 const INTERVIEWS_DIR = path.join(process.cwd(), "..", "interviews");
 
 function extractParticipant(filename: string, content: string): string {
-  // Try "Interviewee: Name" — strip trailing parens
-  const intervieweeMatch = content.match(/Interviewee[:\s]*\**\s*([A-Z][a-z]+(?: [A-Z][a-z]+)+)/i);
-  if (intervieweeMatch) return intervieweeMatch[1].trim();
+  // Try "Participant Name:" from metadata section (with - ** prefix)
+  // Format: - **Participant Name:** Value
+  const participantNameMeta = content.match(/-\s*\*\*Participant\s+Name:\*\*\s*(.+)/i);
+  if (participantNameMeta) {
+    const cleaned = participantNameMeta[1].replace(/\*+/g, '').replace(/[[\]()]/g, '').trim();
+    if (cleaned && cleaned.length > 0) return cleaned;
+  }
 
-  // Try "Interview ID:" field  
-  const idMatch = content.match(/Interview\s+ID[:\s]*\**\s*([A-Za-z]+(?:\s[A-Za-z]+)*)/i);
-  if (idMatch) return idMatch[1].trim();
+  // Try "Interviewee:" from metadata
+  // Format: - **Interviewee:** Value
+  const intervieweeMeta = content.match(/-\s*\*\*Interviewee:\*\*\s*(.+)/i);
+  if (intervieweeMeta) {
+    const cleaned = intervieweeMeta[1].replace(/\*+/g, '').replace(/[[\]()]/g, '').trim();
+    if (cleaned && cleaned.length > 0) return cleaned;
+  }
 
-  // Try "Participant:" but not "Participant Role:"
-  const participantMatch = content.match(/(?:^|\n)\s*\**\s*Participant\s*\**[:\s]*(?!Role)([A-Z].+)/i);
-  if (participantMatch) return participantMatch[1].trim().replace(/\*+/g, "").replace(/[()]/g, "");
+  // Try "Interview ID:" field from metadata
+  // Format: - **Interview ID:** Value
+  const idMatch = content.match(/-\s*\*\*Interview\s+ID:\*\*\s*(.+)/i);
+  if (idMatch) {
+    const cleaned = idMatch[1].replace(/\*+/g, '').trim();
+    if (cleaned && cleaned.length > 0) return cleaned;
+  }
 
   // Try name in title parens on first heading only: "# ... (First Last)"
   const firstHeading = content.match(/^#\s+.+$/m);

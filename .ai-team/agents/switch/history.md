@@ -675,3 +675,28 @@ This is the ideal outcome: **Marvin adds value as supplementary analysis without
 - **Inline Marvin is self-documenting:** The `# Marvin summary` heading clearly marks AI-generated content, making it easy for researchers to distinguish participant voice from AI analysis.
 - **No premature optimization needed:** While we COULD add explicit Marvin section stripping, it's unnecessary until Marvin sections contain blockquoted material. Trust the architecture.
 
+
+## 2026-03-03 — Fixed Spurious "described" Column in Heatmap
+
+**Problem:** Heatmap displayed a column called "described" that didn't map to a real participant.
+
+**Root Cause:** The `extractParticipant()` function in `interviews.ts` was matching prose text instead of metadata fields:
+- Pattern `/Interviewee[:\s]*\**\s*([A-Z]...)/i` matched "The interviewee walked" from prose
+- Pattern `/Participant\s*\**[:\s]*(?!Role)([A-Z]...)/i` matched "The participant describes" from response summaries
+- Both patterns allowed zero colons (`[:\s]*`), making them match non-metadata prose
+
+**Solution:** Made extraction patterns strict and metadata-specific:
+1. Changed patterns to require the exact markdown metadata format: `- **Field Name:** Value`
+2. Colon must be INSIDE the bold markers: `**Name:**` not `**Name**:`
+3. Extraction priority: Participant Name → Interviewee → Interview ID → Title parens → Filename
+
+**Files Changed:**
+- `dashboard/src/lib/interviews.ts` — Fixed `extractParticipant()` regex patterns
+
+**Result:** 
+- All participants now correctly extracted from metadata fields
+- Heatmap columns display proper participant names (Avi Arora, Shengjie Ma, etc.)
+- No spurious "described", "walked", or other prose-derived columns
+- Build passes with all 25 pages generated successfully
+
+**Technical Note:** The markdown format uses `**Field Name:**` (colon inside bold), not `**Field Name**:` (colon outside). Regex must match this exact format to avoid false positives from prose.

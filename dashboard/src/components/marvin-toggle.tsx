@@ -157,11 +157,11 @@ export function MarvinBadge({ targetType, targetId, showImpact }: MarvinBadgePro
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-full ${colorClass}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold border rounded-full shadow-sm ${colorClass}`}
       title={`Marvin: ${label} — ${primary.description}`}
     >
-      <span>🤖</span>
-      <span>M</span>
+      <span className="text-sm">🤖</span>
+      <span>{label}</span>
       {attributions.length > 1 && (
         <span className="text-[10px] opacity-75">+{attributions.length - 1}</span>
       )}

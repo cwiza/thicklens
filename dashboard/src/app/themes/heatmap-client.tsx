@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMarvinImpactState, MarvinBadge } from "@/components/marvin-toggle";
+import { marvinAttributions, getAttributionStats, type MarvinAttributionType } from "@/data/marvin-attributions";
 
 interface ThemeData {
   theme: string;
@@ -100,6 +101,29 @@ export default function HeatmapClient({
   
   // Track Marvin impact visibility
   const { showMarvinImpact, mounted } = useMarvinImpactState();
+
+  // Marvin attribution helpers
+  const marvinStats = getAttributionStats();
+
+  function getMarvinThemeType(themeId: string): MarvinAttributionType | null {
+    const attrs = marvinAttributions.filter(
+      (a) => a.targetType === "theme" && a.targetId === themeId
+    );
+    if (attrs.length === 0) return null;
+    // Priority: new_insight > challenged > enriched > corroborated
+    const priority: MarvinAttributionType[] = ["new_insight", "challenged", "enriched", "corroborated"];
+    for (const t of priority) {
+      if (attrs.some((a) => a.attributionType === t)) return t;
+    }
+    return attrs[0].attributionType;
+  }
+
+  const MARVIN_ROW_STYLES: Record<MarvinAttributionType, string> = {
+    corroborated: "border-l-4 border-l-blue-400 bg-blue-50/40",
+    enriched: "border-l-4 border-l-purple-400 bg-purple-50/40",
+    new_insight: "border-l-4 border-l-green-400 bg-green-50/40",
+    challenged: "border-l-4 border-l-orange-400 bg-orange-50/40",
+  };
 
   function getEffectiveSeverity(theme: ThemeData): EffectiveSeverity {
     const override = themeSeverityOverrides[theme.theme] as EffectiveSeverity | undefined;
@@ -253,6 +277,47 @@ export default function HeatmapClient({
         </div>
       </div>
 
+      {/* Marvin Impact Summary Panel */}
+      {mounted && showMarvinImpact && marvinStats.total > 0 && (
+        <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 via-purple-50 to-green-50 border border-blue-200 rounded-lg">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl" role="img" aria-label="AI analyst">🤖</span>
+            <div className="flex-1">
+              <h3 className="text-sm font-semibold text-gray-800 mb-1">Marvin AI Analysis Impact</h3>
+              <p className="text-sm text-gray-700">
+                Marvin
+                {marvinStats.byType.corroborated > 0 && <> corroborated <span className="font-semibold text-blue-700">{marvinStats.byType.corroborated}</span> themes</>}
+                {marvinStats.byType.enriched > 0 && <>, enriched <span className="font-semibold text-purple-700">{marvinStats.byType.enriched}</span></>}
+                {marvinStats.byType.new_insight > 0 && <>, found <span className="font-semibold text-green-700">{marvinStats.byType.new_insight}</span> new insights</>}
+                {marvinStats.byType.challenged > 0 && <>, challenged <span className="font-semibold text-orange-700">{marvinStats.byType.challenged}</span></>}
+                . Highlighted rows below show Marvin&apos;s contribution type.
+              </p>
+              {marvinStats.byType.new_insight > 0 && (
+                <div className="mt-2 pt-2 border-t border-green-200">
+                  <span className="text-xs font-medium text-green-700 uppercase tracking-wide">New insights from Marvin:</span>
+                  <ul className="mt-1 space-y-0.5">
+                    {marvinAttributions
+                      .filter((a) => a.attributionType === "new_insight")
+                      .map((a) => (
+                        <li key={a.id} className="text-xs text-gray-600 flex items-start gap-1.5">
+                          <span className="text-green-500 mt-0.5 shrink-0">●</span>
+                          <span>{a.targetLabel}</span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
+              <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-gray-500">
+                <span className="flex items-center gap-1"><span className="w-3 h-1 rounded bg-blue-400 inline-block" /> Corroborated</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-1 rounded bg-purple-400 inline-block" /> Enriched</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-1 rounded bg-green-400 inline-block" /> New insight</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-1 rounded bg-orange-400 inline-block" /> Challenged</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -280,10 +345,14 @@ export default function HeatmapClient({
             </tr>
           </thead>
           <tbody>
-            {sorted.map((theme) => (
+            {sorted.map((theme) => {
+              const marvinType = showMarvinImpact ? getMarvinThemeType(theme.theme) : null;
+              return (
               <tr
                 key={theme.theme}
-                className="border-b border-gray-100 hover:bg-gray-50"
+                className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
+                  marvinType ? MARVIN_ROW_STYLES[marvinType] : ""
+                }`}
               >
                 <td className="px-4 py-3 font-medium text-gray-900">
                   <div className="flex items-center gap-2">
@@ -389,7 +458,8 @@ export default function HeatmapClient({
                   })()}
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

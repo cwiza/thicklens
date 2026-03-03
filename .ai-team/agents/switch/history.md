@@ -276,3 +276,66 @@ The old dedup rule kept each quote only in the theme with fewest participants (m
 - **Dedup strategy:** "Fewest participants" is wrong for cross-theme dedup. Use keyword overlap to determine which themes are genuinely redundant, then keep quotes in the most broadly relevant theme.
 - **Curated quotes key alignment:** `theme-quotes.ts` keys must exactly match pipeline-generated theme names. Renaming themes in interviews breaks the merge.
 - **Files modified:** `dashboard/src/lib/interviews.ts` (3 changes: PAIN_SIGNALS, context matching, dedup logic), `dashboard/src/data/theme-quotes.ts` (key rename)
+
+---
+
+## 2026-03-03: Community Signal Refresh (WorkIQ)
+
+**Task:** Replace stale community themes in `dashboard/src/app/themes/page.tsx` with fresh WorkIQ data from Project Orange community Teams channel (last ~2 months).
+
+**What changed:**
+- **Old:** 12 themes from earlier Teams channel snapshot (GPU allocation visibility, onboarding friction, tool fragmentation, brix-git sync issues, cluster upgrades, CaaS limits, model deployment, governance)
+- **New:** 11 themes from WorkIQ fresh query (GPU priority management tool broken, access propagation delays, role assignment confusion, 4-way environment confusion, CloudDev as universal workaround, docs actively misleading, platform reliability, tribal knowledge over docs, unexpected resource exhaustion, RepoSync creation failures, logging infrastructure failures)
+
+**Key signal shifts:**
+1. **GPU Priority Management Tool Broken** (NEW) — BuildCLI client outdated, cannot reprioritize jobs, known issue with no upgrade timeline. HIGH volume (8-12 threads).
+2. **Access Propagation Delays** (NEW) — IdentitySync delays block researchers for days after approval. HIGH volume (6-8 threads).
+3. **Role Assignment Confusion** (NEW) — Reader vs User role invisible, blocks operations silently. MEDIUM volume.
+4. **Environment Path Confusion (4-way)** (EVOLVED) — Was 2-way (CLI vs web), now 4-way (BuildCLI vs CloudDev vs WSL vs VS Code). Each behaves differently.
+5. **CloudDev as Universal Workaround** (NEW) — Pattern of CloudDev recommended for every issue type. Workaround becomes the product.
+6. **Documentation Actively Misleading** (EVOLVED) — Was "gaps & discoverability," now emphasis on docs being outdated and actively wrong. HIGH volume.
+7. **Platform Reliability & Infra Instability** (NEW standalone theme) — RepoSync loops, CloudDev creation hangs, LogCollector crashes, cluster health failures. Was buried in GPU issues, now standalone.
+8. **Tribal Knowledge Over Docs** (REINFORCED) — Teams channel is de facto support/docs/knowledge base. Cross-cutting pattern.
+9. **Unexpected Resource Exhaustion** (NEW) — CPU exhaustion surprises researchers even with GPU quota. LOW volume but new signal.
+10. **RepoSync Creation Failures** (GRANULAR) — Broke out from general reliability theme. MEDIUM volume (3-5 threads).
+11. **Logging Infrastructure Failures** (GRANULAR) — LogCollector crashes compound observability issues. LOW volume.
+
+**Sanitization applied:**
+- `brix` → `BuildCLI`
+- `brix-git` → `RepoSync`
+- `devbox` → `CloudDev`
+- `CoreIdentity` → `IdentitySync`
+- `CaaS` → `ComputeService` (referenced in removed themes, not present in new data)
+- `Fluent Bit` → `LogCollector`
+- `cresco-penny` → `access-group`
+
+**Overlap mapping:**
+- GPU priority management → GPU Resource Contention, GPU Allocation Anxiety
+- Access propagation delays → Onboarding Overwhelm
+- Role assignment confusion → Onboarding Overwhelm
+- Environment confusion → Undocumented Complexity, Tool Fragmentation & Context Switching
+- CloudDev workaround → Forced Role Expansion
+- Docs misleading → Documentation Gaps
+- Platform reliability → Environment Instability
+- Tribal knowledge → Informal Knowledge Networks, Ad-hoc Knowledge Sharing
+- Resource exhaustion → GPU Resource Contention
+- RepoSync failures → Environment Instability
+- Logging failures → Flying Blind Without Observability
+
+**Learnings:**
+- **WorkIQ data is more granular than prior snapshot** — Broke GPU issues into priority management vs allocation vs reliability. Broke onboarding into access propagation vs role assignment vs general friction.
+- **Environment confusion now 4-way** — Was BuildCLI vs CloudDev; now BuildCLI vs CloudDev vs WSL vs VS Code. Each has different capabilities, auth, UI.
+- **CloudDev as workaround is its own pattern** — Not just an environment option, now functions as universal escape hatch for broken CLI workflows.
+- **Platform reliability is standalone theme** — RepoSync loops, CloudDev hangs, logging crashes. Was previously buried in GPU or environment themes. Now worthy of standalone signal.
+- **Tribal knowledge cross-cutting** — Teams channel is not just knowledge sharing, it's de facto support, documentation, and escalation path. High cognitive load.
+- **Volume levels based on thread counts** — HIGH = 6+ threads, MEDIUM = 3-5 threads, LOW = 1-2 threads. More precise than "mentioned multiple times."
+- **Community signal count flexibility** — Went from 12 → 11 themes. The goal is accuracy, not hitting a specific count. WorkIQ data supported 11 distinct signals.
+
+**Files modified:**
+- `dashboard/src/app/themes/page.tsx` — lines 41 (comment updated to "11 distinct themes"), lines 53-174 (communityThemes array replaced)
+
+**Verification:**
+- `npm run build` ✅ passes
+- 11 community themes with accurate WorkIQ data
+- All sanitization applied (no real tool names)
+- Overlap mappings connect to existing interview themes

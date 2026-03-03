@@ -38,7 +38,7 @@ const themeDefinitions: Record<string, string> = {
 
 // --- Community Signal: static data from Teams channel analysis ---
 // These are NOT extracted from interview markdown — they come from a separate
-// query of the Acme Platform community Teams channel (12 distinct themes).
+// query of the Acme Platform community Teams channel (11 distinct themes).
 export interface CommunityTheme {
   name: string;
   volume: "HIGH" | "MEDIUM" | "LOW";
@@ -52,123 +52,113 @@ export interface CommunityTheme {
 
 const communityThemes: CommunityTheme[] = [
   { 
-    name: "GPU Allocation & Job Window Visibility", 
+    name: "GPU Priority Management Tool Broken", 
     volume: "HIGH", 
     source: "Teams Channel", 
-    overlapsWith: ["GPU Scarcity & Unpredictability", "GPU Allocation Anxiety"],
-    description: "Researchers cannot predict when their GPU jobs will run or their position in the queue.",
+    overlapsWith: ["GPU Resource Contention", "GPU Allocation Anxiety"],
+    description: "Researchers cannot reprioritize GPU jobs via CLI due to outdated BuildCLI client — jobs remain blocked.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Multiple researchers reported GPU allocation confusion during peak hours. Threads describe uncertainty about job window estimates, no visibility into queue position, and inability to plan work around unpredictable wait times ranging from minutes to days for similar requests.",
-    volumeContext: "Discussed in 8+ distinct threads over the past month"
+    discussionSummary: "Multiple threads report 'unknown command change-priority for BuildCLI' errors when attempting to reprioritize allocated GPU jobs. Users resort to web CloudDev workarounds instead of standard CLI. Known issue acknowledged by platform team, but no upgrade timeline communicated. GPU jobs remain stuck without ability to adjust priority, forcing researchers to cancel and resubmit.",
+    volumeContext: "Discussed in 8-12 distinct threads over the past 2 months"
   },
   { 
-    name: "GPU Reliability vs Allocation Confusion", 
-    volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["GPU Scarcity & Unpredictability"],
-    description: "Users conflate GPU hardware reliability issues with allocation and availability problems.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Several threads show confusion between broken/faulty GPUs versus unavailable GPUs. Researchers unsure whether failures are hardware issues or simply no capacity, leading to unclear escalation paths and wasted debugging time.",
-    volumeContext: "Mentioned in 3-5 distinct threads"
-  },
-  { 
-    name: "Job Management & Lost Work", 
-    volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["GPU Resource Contention"],
-    description: "Jobs fail silently or are preempted without warning, causing researchers to lose work in progress.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Threads report jobs disappearing from queues without notification, experiments terminated mid-run with no checkpoint recovery, and work lost due to preemption policies that aren't communicated clearly to users.",
-    volumeContext: "Mentioned in 3-5 distinct threads"
-  },
-  { 
-    name: "Onboarding Friction", 
+    name: "Access Propagation Delays", 
     volume: "HIGH", 
     source: "Teams Channel", 
     overlapsWith: ["Onboarding Overwhelm"],
-    description: "New team members spend weeks figuring out basic workflows due to scattered documentation and manual access requests.",
+    description: "Approved access takes days to propagate through IdentitySync — researchers cannot start work despite approval.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "New researchers repeatedly ask foundational questions about setup, access, and basic workflows. Threads show onboarding taking weeks instead of days, with multiple manual steps, unclear prerequisites, and no guided path through the platform's capabilities.",
-    volumeContext: "Discussed in 8+ distinct threads over the past month"
+    discussionSummary: "6-8 threads describe researchers with approved access waiting days for clusters to appear in their config files. IdentitySync delays are invisible to users — they follow official docs, access shows as approved, but clusters remain inaccessible. Some users discover they were assigned Reader role instead of User role without notification, further delaying actual access.",
+    volumeContext: "Discussed in 6-8 distinct threads over the past 2 months"
   },
   { 
-    name: "Documentation Gaps & Discoverability", 
+    name: "Role Assignment Confusion", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["Onboarding Overwhelm"],
+    description: "Users granted wrong roles (Reader vs User) without realizing, blocking basic operations.",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Threads reveal confusion over Reader vs User roles and uncertainty about whether access-group membership is still required. Even experienced users and infra responders debate current access model. Role assignment is invisible to end users until they attempt operations and fail with cryptic errors.",
+    volumeContext: "Mentioned in 3-5 distinct threads"
+  },
+  { 
+    name: "Environment Path Confusion (4-way)", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["Undocumented Complexity", "Tool Fragmentation & Context Switching"],
+    description: "BuildCLI vs web CloudDev vs WSL vs VS Code — researchers unsure which environment is canonical.",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "4-6 threads show confusion over which development environment to use. Each path has different auth, different UI, different capabilities (storage persistence, GPU access, CPU-only limitations). No official guidance on canonical workflow. Different environments behave differently for the same operations, forcing researchers to experiment or ask in channel.",
+    volumeContext: "Mentioned in 4-6 distinct threads"
+  },
+  { 
+    name: "CloudDev as Universal Workaround", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["Forced Role Expansion"],
+    description: "CloudDev increasingly used as catch-all fix regardless of original issue — workaround becomes the product.",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Pattern emerging where CloudDev is recommended for GPU priority issues, access problems, CLI failures, and environment questions. Originally designed for development, now functions as universal escape hatch. Researchers default to CloudDev even when not appropriate, because it bypasses broken CLI workflows.",
+    volumeContext: "Mentioned in 4-6 distinct threads"
+  },
+  { 
+    name: "Documentation Actively Misleading", 
     volume: "HIGH", 
     source: "Teams Channel", 
     overlapsWith: ["Documentation Gaps"],
-    description: "Critical how-tos are buried in old wiki pages, Teams threads, or exist only as tribal knowledge.",
+    description: "Docs don't reflect fast-moving platform changes — following instructions leads to failures.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Researchers frequently ask questions that have answers somewhere but are impossible to find. Threads reveal documentation spread across wikis, archived Teams messages, and informal knowledge networks. Even experienced users struggle to locate up-to-date instructions.",
-    volumeContext: "Discussed in 8+ distinct threads over the past month"
+    discussionSummary: "6-8 threads follow the pattern 'followed the doc, still broken.' Getting Started guides have branching paths that confuse. Critical info (like BuildCLI version requirements, IdentitySync delays, access-group membership) discovered socially in Teams channel, not through documentation. Docs are not just incomplete — they're outdated and actively mislead users.",
+    volumeContext: "Discussed in 6-8 distinct threads over the past 2 months"
   },
   { 
-    name: "Tool Fragmentation & Context Switching", 
+    name: "Platform Reliability & Infra Instability", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Undocumented Complexity"],
-    description: "Researchers must juggle 5+ separate tools and dashboards with no unified workflow.",
+    overlapsWith: ["Environment Instability"],
+    description: "RepoSync, CloudDev creation, and cluster health fail unpredictably — blocking daily workflows.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Multiple complaints about switching between portals, CLIs, web dashboards, and custom scripts to accomplish basic tasks. No single pane of glass for monitoring, job submission, or environment management. Each tool requires separate auth and has different UI patterns.",
-    volumeContext: "Mentioned in 3-5 distinct threads"
+    discussionSummary: "5-8 threads report RepoSync stuck in creation loops for hours, CloudDev creation hanging indefinitely, CrashLoopBackOffs in logging components (LogCollector), clusters reporting unhealthy nodes unexpectedly. Resource exhaustion (CPUs) even when GPUs available surprises users. Reliability is now its own standalone theme, not just a subset of GPU issues.",
+    volumeContext: "Mentioned in 5-8 distinct threads"
   },
   { 
-    name: "Community Channel as \"Black Hole\"", 
+    name: "Tribal Knowledge Over Docs", 
+    volume: "HIGH", 
+    source: "Teams Channel", 
+    overlapsWith: ["Informal Knowledge Networks", "Ad-hoc Knowledge Sharing"],
+    description: "Critical platform knowledge exists only in Teams channel history and informal conversations.",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Teams channel functions as de facto support, documentation, and knowledge base. Critical info not in official docs — BuildCLI upgrade workarounds, IdentitySync delay timelines, role assignment rules, CloudDev use cases. High cognitive load for researchers forced into infra debugging. Success depends on who you know and whether you can find the right Teams thread.",
+    volumeContext: "Cross-cutting pattern across most threads"
+  },
+  { 
+    name: "Unexpected Resource Exhaustion", 
     volume: "LOW", 
-    source: "Teams Channel", 
-    overlapsWith: ["Informal Knowledge Networks"],
-    description: "Questions posted to the community channel go unanswered for days, and signal gets lost in noise.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "A few threads mention questions going unanswered or taking days for a response. Researchers unclear on who monitors the channel or whether it's the right escalation path for their issues.",
-    volumeContext: "Raised in 1-2 distinct threads"
-  },
-  { 
-    name: "brix-git & Repo Sync", 
-    volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: [],
-    description: "Performance issues and sync failures with internal git tooling disrupt development workflows.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Threads report slow clones, failed syncs, and timeouts when working with large repositories using the internal brix-git tool. These issues block daily development and force workarounds or manual interventions.",
-    volumeContext: "Mentioned in 3-5 distinct threads"
-  },
-  { 
-    name: "Cluster Availability & Upgrades", 
-    volume: "MEDIUM", 
     source: "Teams Channel", 
     overlapsWith: ["GPU Resource Contention"],
-    description: "Unannounced cluster maintenance windows cause unexpected downtime and job failures.",
+    description: "CPUs exhausted even when GPUs available — surprises researchers planning experiments.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Several threads report surprise downtime during cluster upgrades or maintenance. Researchers lose running jobs with no advance warning or migration path. Lack of maintenance schedule visibility makes planning impossible.",
+    discussionSummary: "A few threads report CPU exhaustion blocking job submission despite GPU quota remaining. Researchers don't expect CPU to be the bottleneck when requesting GPU resources. Lack of visibility into multi-dimensional resource limits (GPU + CPU + memory) makes capacity planning impossible.",
+    volumeContext: "Raised in 2-3 distinct threads"
+  },
+  { 
+    name: "RepoSync Creation Failures", 
+    volume: "MEDIUM", 
+    source: "Teams Channel", 
+    overlapsWith: ["Environment Instability"],
+    description: "RepoSync repositories stuck in creation loops for hours, blocking development workflows.",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
+    discussionSummary: "Threads report RepoSync failing to complete creation, stuck in loops, or timing out. Blocks daily development — researchers cannot clone repos or sync changes. Requires manual intervention or waiting for eventual success. No clear troubleshooting path or status visibility.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
   { 
-    name: "CaaS Usage & Limits", 
+    name: "Logging Infrastructure Failures", 
     volume: "LOW", 
     source: "Teams Channel", 
-    overlapsWith: [],
-    description: "Confusion about compute-as-a-service quotas, limits, and authentication failures.",
+    overlapsWith: ["Flying Blind Without Observability"],
+    description: "LogCollector CrashLoopBackOffs and logging infrastructure issues reduce observability.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "A couple of threads mention hitting unexplained CaaS quota limits or auth errors when trying to access compute services. Documentation on quotas and troubleshooting is unclear or outdated.",
-    volumeContext: "Raised in 1-2 distinct threads"
-  },
-  { 
-    name: "Model Deployment & Encryption", 
-    volume: "LOW", 
-    source: "Teams Channel", 
-    overlapsWith: [],
-    description: "Unclear requirements around model encryption and deployment pipelines create compliance uncertainty.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "One or two threads ask about model encryption requirements for deployment and whether certain deployment paths are compliant with security policies. No clear documentation or examples provided.",
-    volumeContext: "Raised in 1-2 distinct threads"
-  },
-  { 
-    name: "Governance & Naming", 
-    volume: "LOW", 
-    source: "Teams Channel", 
-    overlapsWith: [],
-    description: "Inconsistent naming conventions and governance processes create confusion around resource management.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "A few mentions of confusion over naming standards for projects, resources, or permissions. Governance process unclear when requesting new resources or changing team structures.",
+    discussionSummary: "Threads mention LogCollector components in CrashLoopBackOff state, reducing logging coverage and observability. Researchers attempting to debug other issues discover logging infrastructure itself is failing, compounding 'flying blind' problem.",
     volumeContext: "Raised in 1-2 distinct threads"
   },
 ];

@@ -345,3 +345,4 @@ Now dashboard can surface evidence richness, scope, and adoption signals automat
 
 **Counter-Analyst | 2026-02-27**
 
+📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten

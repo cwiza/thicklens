@@ -276,3 +276,4 @@ Next steps: validate workflows with Vu/Shubham/Elsie; build Phase 1 component.
 ---
 
 📌 **Team update (2026-03-03):** Switch built Marvin Attribution Framework — data model, UI toggle, and integration log template to track where Marvin (external AI analyst) contributed to dashboard insights. Enables transparency on AI-assisted analysis with opt-in visibility. Framework ready before Marvin data arrives. — decided by Switch
+📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten

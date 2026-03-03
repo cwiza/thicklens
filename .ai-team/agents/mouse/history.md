@@ -131,3 +131,4 @@ The rewritten `interviews/marvin/follow-up-questions-for-marvin.md` now targets:
 - Use Marvin's quantification to de-risk strategic bets (e.g., "Is GPU the #1 priority?" — Marvin's data + interviews say yes)
 - Flag when Marvin's silence is suspicious (e.g., emotional cost, retention) and probe harder
 - Integrate Marvin's findings into executive summaries *with* Mouse's narrative framing (not as separate data streams)
+📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten

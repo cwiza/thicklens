@@ -30,3 +30,4 @@
 **Recommendation:** Create revised interview guide (18→25 questions) with targeted additions for framework customization, doc quality, GPU timing semantics, observability cascade, onboarding preconditions, team collaboration, and comparative context.
 
 **Impact:** Revised guide will increase insight yield by ~15–20% per interview while maintaining strong structural logic and bias avoidance.
+📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten

@@ -131,3 +131,4 @@ Fragmentation costs are **visualizable as:**
 "2 roles" quote unlocks why this matters: Research platforms fail when scientists spend 30-70% of time on infrastructure. Fragmentation isn't just a UX paper cut—it's a **role expansion that converts scientists into ops engineers**.
 
 **Deliverable:** `/fragmentation-cost-map.md` (38k comprehensive analysis for dashboard developers)
+📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten

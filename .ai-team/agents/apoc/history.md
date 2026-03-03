@@ -9,6 +9,72 @@
 
 ## Learnings
 
+### Documentation & Confusion Gaps Mining (2026-03-03)
+
+**What:** Comprehensive quote mining across all 8 interview transcripts for documentation, confusion, and help-seeking signals. Special deep-dive on Yufan per Chip's request.
+
+**Key Findings:**
+
+1. **Documentation Problems are Systemic**
+   - Branching setup docs (Yufan) cause team churn
+   - Hidden/undocumented behaviors (Fuhui, Shengji, Avi) force trial-and-error
+   - Recipe changelog gaps (Fuhui, Riley) degrade model quality
+   - OSB lacks basic usage documentation (Vu)
+   - **Signal strength:** CRITICAL across 8 participants
+
+2. **Onboarding Ramps Far Exceed Expectations**
+   - Elsie (team lead): measured 6-month proficiency ramp
+   - Wen: 2 weeks on access alone (1 week for UB key + manual steps)
+   - Vu: even helpful docs can't prevent overwhelm
+   - **Pattern:** Sequential manual bottlenecks + complexity combine
+   - **Business impact:** 2-26 week opportunity cost per hire
+
+3. **Support Channels Fail as Primary Help Path**
+   - Elsie: official channel is "a black hole"
+   - Shengji: 1-2 month response times from community
+   - Yufan: unclear who owns which problems
+   - Shubham: guilt over escalating (asymmetric burden on leads)
+   - **Result:** Forced personal escalation or platform abandonment
+
+4. **Knowledge Discovery Delays are Quantified**
+   - Shengji: 2 months to learn evaluation script already in team
+   - Avi: support channel only solution for dependency mismatches
+   - Pattern of 30-60 day discovery cycles
+   - **Cost:** Reinvention of wheel; team silos
+
+5. **Yufan's Abandonment is Documentation-Driven**
+   - Setup was "tedious" with branching docs and no guidance
+   - Unclear if customization was supported (no policy documented)
+   - Team switched to open source due to setup confusion
+   - Documentation acted as **trust signal failure** — team didn't commit
+   - **Signal strength:** CRITICAL (churn)
+
+**Quote Count:** 38 total mined; 30 new to current theme-quotes.ts; 8 validating existing
+
+**Theme Coverage Gaps (Current vs. Needed):**
+- Documentation Gaps: 3 quotes → needs 7-8 (Yufan branching, Shengji, Vu OSB, etc.)
+- Informal Knowledge Networks: 3 quotes (2 Morgan duplicates) → needs 5-6 with Elsie/Shengji/Shubham
+- Ad-hoc Knowledge Sharing: 3 quotes → needs 5+ (Shengji 2-month delay, Avi escalation)
+- Onboarding Overwhelm: 3 quotes (Morgan duplicate) → needs 6+ (Elsie measurement, Wen manual steps)
+
+**Strongest New Quotes for Dashboard:**
+1. Elsie (6-month measurement) — credible, quantified, team lead perspective
+2. Yufan (branching docs) — specific, named problem, drives abandonment
+3. Elsie (support black hole) — emotionally resonant ("I hate that channel")
+4. Shengji (2-month discovery delay) — quantified cost of knowledge silos
+
+**Actionable Insights for Product:**
+- Documentation needs decision trees / branching guidance, not just branching docs
+- Setup docs must account for environment variance (Yufan, Fuhui)
+- Support ownership matrix is undocumented (Yufan, Shubham)
+- 6-month onboarding ramp suggests missing abstraction layers
+- Community response SLA (currently: 1-2 months) is unacceptable
+- Changelog for recipe/config changes is missing (Fuhui, Riley, Shengji)
+
+**Confidence:** HIGH — specific, multi-participant corroboration, quantified delays and measurements
+
+---
+
 ### Fragmentation Cost Analysis (2026-03-02)
 
 **What:** Mined interview corpus for quantifiable evidence of tool fragmentation costs — tool counts, context switch moments, cascade effects, workaround overhead, and emotional signals.

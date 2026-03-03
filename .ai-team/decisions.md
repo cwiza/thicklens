@@ -1770,3 +1770,4 @@ Day-in-the-Life timeline visualization showing real researcher workflows with to
 **By:** Chip Baker (via Copilot)
 **What:** People like the heatmap. Keep it when simplifying the dashboard. Heatmap is a must-keep.
 **Why:** User request — captured for team memory
+

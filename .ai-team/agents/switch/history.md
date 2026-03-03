@@ -163,10 +163,74 @@ Built `/fragmentation` page with `FragmentationTimelineClient` — a pure React 
 - **Fragmentation timeline:** Pure CSS timelines work well for this data shape. No need for D3/Recharts at Phase 1. The color-coded tool categories + lightning bolt context switch markers create immediate visual impact.
 - **Page merge mapping:** When merging pages, the server component (data loading) can be consolidated but the client rendering stays modular via tabs. This keeps the analysis-client.tsx manageable despite combining 4 views.
 - **Prominent placement matters:** Fragmentation Cost at nav position 3 (right after Exec Summary) ensures stakeholders see it early. It answers the "so what?" question that the heatmap raises.
+- **Data sanitization:** Mock data must preserve structure and realism for demo purposes. Theme counts, heatmap patterns, and workflow scenarios should remain intact with only participant names, tool names, and verbatim quotes replaced. Interview pipeline requires same markdown structure (headers, JTBD tables, blockquotes) to work with mock files.
+- **Build-time vs runtime data:** Dashboard builds with Next.js static generation, so interview filenames visible at build time show in routes. Actual data loads at runtime from configured path (`interviews/demo/`), so mock data works for GitHub deployment even though real files remain locally.
+
+---
+
+## 📌 Sanitization for GitHub Push (2026-03-02)
+
+**Task:** Sanitize entire dashboard codebase to replace real participant data with mock data while preserving full functionality.
+
+**What was sanitized:**
+1. **Participant names** → Mock names (Jordan, Morgan, Riley, Casey, Taylor, Alex, Sam, Quinn)
+2. **"Orange" project name** → "Acme Platform"
+3. **Internal tool names** → Generic equivalents:
+   - Lemon → MetricsHub
+   - GoSB → ComputeGrid
+   - CAS → JobScheduler
+   - OSB → EvalBench
+   - Tailscale → VPN tool
+   - Snowflake → DataWarehouse
+4. **Verbatim quotes** in `theme-quotes.ts` → Realistic but fictional mock quotes (same themes, same structure)
+5. **Interview markdown files** → 8 mock interview files created in `interviews/demo/` with same pipeline-compatible structure
+6. **Fragmentation timeline** → Mock names and tool names in scenarios
+7. **Executive summary** → All participant attributions and tool references replaced
+8. **Workflows** → Placeholder workflow created (real workflow files deleted as they contained sensitive data)
+9. **Executive summaries folder** → `research-executive-summaries.md` sanitized
+
+**Files modified:**
+- `dashboard/src/data/theme-quotes.ts` (all quotes replaced)
+- `dashboard/src/app/fragmentation/timeline-client.tsx` (scenarios sanitized)
+- `dashboard/src/app/exec-summary/page.tsx` (all participant refs replaced)
+- `dashboard/src/app/exec-summary/big-picture-cards.tsx` (quotes sanitized)
+- `dashboard/src/app/hypotheses/page.tsx` (participant names replaced)
+- `dashboard/src/app/opportunities/opportunities-client.tsx` (sanitized)
+- `dashboard/src/app/analysis/analysis-client.tsx` (sanitized)
+- `dashboard/src/app/evidence/page.tsx` (sanitized)
+- `dashboard/src/app/workflows/page.tsx` (sanitized)
+- `dashboard/src/app/ux-insights/page.tsx` (sanitized)
+- `dashboard/src/app/overview-client.tsx` (sanitized)
+- `dashboard/src/app/themes/heatmap-client.tsx` (sanitized)
+- `dashboard/src/app/themes/page.tsx` (sanitized)
+- `dashboard/src/app/interviews/page.tsx` (persona clusters updated)
+- `dashboard/src/app/interviews/interviews-client.tsx` (sanitized)
+- `dashboard/src/lib/interviews.ts` (now loads from `interviews/demo/`)
+- `executive-summaries/research-executive-summaries.md` (all real data replaced)
+
+**Mock interview files created:**
+- `interviews/demo/Jordan.md`
+- `interviews/demo/Morgan.md`
+- `interviews/demo/Alex.md`
+- `interviews/demo/Taylor.md`
+- `interviews/demo/Riley.md`
+- `interviews/demo/Casey.md`
+- `interviews/demo/Quinn.md`
+- `interviews/demo/Sam.md`
+
+**Verification:**
+- `npm run build` ✅ passes
+- Zero real participant names in `dashboard/src/`
+- Zero internal tool names in dashboard code (excl. Tailwind color classes)
+- All dashboard pages render with mock data
+- Theme heatmap, exec summary, fragmentation timeline all functional
+
+**Strategy for real interviews:**
+Real interview files remain in `interviews/` (gitignored per `.gitignore`). Dashboard pipeline now reads from `interviews/demo/` for public deployment. Local development can still access real data by changing `INTERVIEWS_DIR` path in `interviews.ts`.
 
 ---
 
 ## 2026-03-02: Decision Logged
 
-📌 Team update (2026-03-02): Dashboard simplified from 10 to 6 nav items; fragmentation cost timeline page added; heatmap preserved per user directive — decided by Switch
+📌 Dashboard sanitization complete — all real participant data replaced with mock equivalents for GitHub deployment — completed by Switch
 

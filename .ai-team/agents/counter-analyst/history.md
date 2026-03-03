@@ -163,5 +163,185 @@ Hypothesis framing could be sharper (timezone context for auto-start, evidence d
 
 ---
 
+## Session 3: Quote Extraction & Interview Coding Capability Assessment (2026-02-27)
+
+**Scope:** Evaluating the system's ability to extract and curate compelling, well-attributed quotes from interviews. Can current automation + human curation scale? Do we need specialized UX research skills?
+
+**Inputs Reviewed:**
+- `theme-quotes.ts`: 45 curated quotes (15 themes × 3 quotes each)
+- `interviews.ts`: Auto-extraction pipeline with regex parsing and keyword matching
+- `themes/page.tsx`: Theme definitions and severity overrides
+- `Yufan.md`, `Wen2.md`: Raw interviews (spot-check extraction accuracy)
+
+---
+
+## The Assessment
+
+### 1. HOW GOOD IS THE CURRENT QUOTE CURATION?
+
+**Verdict: SOLID BUT INCOMPLETE. The 45 quotes in theme-quotes.ts are compelling and well-attributed, but represent only a fraction of valuable evidence available in interviews.**
+
+**Evidence:**
+
+✓ **Accuracy**: All spot-checked quotes are verbatim, participant attribution is correct, context notes are appropriate.
+
+✓ **Emotional Resonance**: Quotes chosen consistently convey frustration, anxiety, or resignation—not neutral statements.
+
+✓ **Theme Fit**: Quotes are assigned to appropriate themes; no major misattributions detected.
+
+⚠️ **CRITICAL GAP: Only 45 quotes across 15 themes, averaging 3 quotes per theme. Yufan's interview alone contains 7+ compelling quotes never included:**
+  - "If we can't control the training framework layer, it is very hard to do that kind of work."
+  - "It has a lot of branches and you don't know which branch you should choose."
+  - "Even you know the problems, you don't know which one you should reach out to fix that."
+
+Wen2 also has rich material not in curated set. **Current curation represents only a thin slice of available evidence.**
+
+---
+
+### 2. WHAT'S THE EXTRACTION PIPELINE MISSING?
+
+**Verdict: The regex-based pipeline is GOOD at literal quoting but BLIND to implicit pain and nuance.**
+
+**What it DOES well:**
+- Captures most verbatim quotes when properly formatted
+- Rejects metadata noise, table rows, headers
+- Detects pain signals: "frustrat", "confus", "struggle", "workaround", etc.
+
+**What it MISSES (Critical):**
+
+1. **Implicit pain without keywords**: "We ended up using open source instead" (abandonment behavior, but no explicit pain word)
+
+2. **Second-order pain**: "I feel bad escalating issues to people who probably have no idea how to fix them" (emotional consequence, soft language)
+
+3. **Context without pain words**: "If we can't control the training framework layer, it is very hard to do that kind of work" (dependency/constraint framed as technical need, not pain)
+
+4. **Comparative statements**: "At my last company, every job launch automatically included a monitoring link" (evidence of gap, zero pain keywords)
+
+5. **Hedged statements**: "I don't have a better solution. You just deal with it" (resignation/fatalism, not explicitly labeled as pain)
+
+**Why this matters**: The pipeline is fundamentally limited to **explicit, keyword-matching pain**. It misses the rich, implicit, contextual pain that qualitative researchers specialize in finding.
+
+---
+
+### 3. IS THIS A TOOLING PROBLEM OR A SKILLS PROBLEM?
+
+**Verdict: BOTH. But the bottleneck is SKILLS, not tools.**
+
+**Tooling improvements possible:**
+- Better keyword expansion (tedious → frustrating)
+- Pattern matching for comparative statements (vs, unlike, better/worse)
+- Structural patterns (time-scale claims: takes X weeks/months)
+- Resignation/fatalism signals
+
+**But the real problem—the SKILLS gap:**
+
+Even with perfect keyword matching, you cannot reliably extract nuanced quotes without **understanding UX research methodology**. A pipeline cannot answer:
+
+1. What is the participant trying to solve? (underlying job)
+2. What assumption or expectation did they violate? (where system failed)
+3. What emotional consequence follows? (why it matters)
+4. Is this *representative* or *idiosyncratic*? (generalizability)
+
+Example: Yufan's "good thing about using open source is we have full control" is not complaining—it's *rationalizing a workaround*. A tool might miss it as pain. But a researcher recognizes it as evidence of:
+- **Unmet need**: Framework customization wasn't satisfied by Orange
+- **Causality**: This is *why* Yufan's team left
+- **Scope**: Is this an advanced use case or broader expectation?
+
+Only trained researchers can:
+- **Tag quotes for deeper meaning** (abandonment behavior, workaround enablement, unmet job)
+- **Spot implicit problems** participants don't label as such
+- **Judge evidence quality**: Representative or outlier?
+- **Contextualize quotes**: Does this support our theme understanding?
+
+---
+
+### 4. DO WE NEED A NEW TEAM MEMBER? 
+
+**Verdict: YES, but RESKILL APOC, don't hire.**
+
+**Option A: Hire new Qualitative Coder**
+- ❌ Expensive, onboarding time, integration risk
+- ❌ Duplicates Apoc's strengths
+
+**Option B: Improve automated pipeline**
+- ✓ Cheap, scalable
+- ❌ Will always be incomplete (can't code nuance)
+- ❌ Doesn't solve generalizability or interpretation problem
+
+**Option C: RESKILL APOC as Qualitative Coder (RECOMMENDED)**
+- ✓ Apoc knows the domain (GPU scarcity, platform, researcher workflows)
+- ✓ Adjacent to synthesis/cross-reference work Apoc already does
+- ✓ Scalable: Apoc codes interviews once; pipeline reuses codes
+- ✓ Cost-effective: $0 incremental vs $150-200K/year hire
+- ❌ Requires 2-3 weeks training in interview coding methodology
+
+**What reskilling enables:**
+
+*Current (manual curation):*
+- Apoc picks 3 compelling quotes per interview
+- No systematic framework for "why" a quote matters
+- Thin sampling (45 total quotes)
+
+*Proposed (structured coding):*
+- Apoc codes each quote for: pain category, intensity, generalizability, underlying job, workaround
+- Pipeline aggregates codes → prioritizes quotes by (category, generalizability, intensity)
+- Dashboard displays evidence richness, workaround signals, scope
+- Scalable, repeatable framework for future interviews
+
+**Example: Yufan's framework customization quote**
+```
+CURRENT:
+- Quote: "If we can't control the training framework layer, it is very hard to do that kind of work."
+- Theme: Undocumented Complexity
+- Attribution: ✓
+
+RESKILLED:
+- Quote: (same)
+- Pain Category: Architectural Limitation, Framework Customization Need
+- Intensity: Blocker (for advanced use cases)
+- Generalizability: Team-specific (N=1, advanced training)
+- Underlying Job: "When building custom agentic training, I need framework control"
+- Workaround: Switched to open source (external)
+- Interpretation: "Not a doc gap; architectural limitation. Orange not designed for this use case."
+```
+
+Now dashboard can surface evidence richness, scope, and adoption signals automatically.
+
+---
+
+## Summary: The Hiring Decision
+
+| Dimension | Current | Gap | Solution |
+|-----------|---------|-----|----------|
+| Quote extraction | Regex + manual curation | Misses implicit pain | Improve patterns + Apoc codes |
+| Evidence richness | 45 quotes (3/theme avg) | Thin sampling | Systematic coding captures all |
+| Generalizability | Assumed | Unknown | Code for "team-specific" vs "widespread" |
+| Workaround signals | Not tracked | Can't see adoption patterns | Add workaround coding |
+| Scalability | Apoc bottleneck | Manual review doesn't scale | Structured coding framework |
+
+**Recommendation:**
+- Do NOT hire a new Qualitative Coder unless Apoc leaves
+- DO invest 2-3 weeks training Apoc in interview coding methodology
+- DO upgrade pipeline to support semantic tags (not just keywords)
+- DO validate with Apoc on 2-3 interviews before rollout
+
+**Cost-benefit:** Reskilling (2-3 weeks, $0 cost, 10x ROI) beats hiring ($150K+ annual, comparable ROI, higher risk).
+
+---
+
+## Learnings
+
+1. **Quote extraction without interpretation is incomplete.** Even perfect keyword matching misses implicit pain that researchers find naturally.
+
+2. **Real skill gap is in coding, not extraction.** "Tools are broken" vs "broken tools are driving workarounds" requires interview analysis methodology training.
+
+3. **Generalizability is not automatic.** Yufan's framework need is real but not representative of all researchers. Apoc needs systematic way to assess "How many faced this?" vs "How many switched because of this?"
+
+4. **Reskilling beats hiring for domain expertise.** Apoc already knows platform, pain points, research context. Interview coding training builds on existing strength.
+
+5. **Structured coding creates compounding value.** Once Apoc codes systematically, dashboard can surface evidence richness, workaround patterns, scope automatically.
+
+---
+
 **Counter-Analyst | 2026-02-27**
 

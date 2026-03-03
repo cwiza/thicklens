@@ -1,6 +1,7 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
 import { themeQuotes } from "@/data/theme-quotes";
 import HeatmapClient from "./heatmap-client";
+import { MarvinToggle } from "@/components/marvin-toggle";
 
 // Stakeholder-readable theme definitions (from Mouse + Counter-Analyst)
 const themeDefinitions: Record<string, string> = {
@@ -338,11 +339,16 @@ export default function ThemesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2 text-gray-900">Theme Heatmap</h1>
-      <p className="text-gray-600 mb-8">
-        Pain points across participants. Click any colored square to see quotes
-        and evidence.
-      </p>
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold mb-2 text-gray-900">Theme Heatmap</h1>
+          <p className="text-gray-600">
+            Pain points across participants. Click any colored square to see quotes
+            and evidence.
+          </p>
+        </div>
+        <MarvinToggle />
+      </div>
 
       <HeatmapClient
         directThemes={directThemes}

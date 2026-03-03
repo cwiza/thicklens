@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMarvinImpactState, MarvinBadge } from "@/components/marvin-toggle";
 
 interface ThemeData {
   theme: string;
@@ -96,6 +97,9 @@ export default function HeatmapClient({
   const [inferredExpanded, setInferredExpanded] = useState(false);
   const [communityExpanded, setCommunityExpanded] = useState(false);
   const [expandedCommunityTheme, setExpandedCommunityTheme] = useState<string | null>(null);
+  
+  // Track Marvin impact visibility
+  const { showMarvinImpact, mounted } = useMarvinImpactState();
 
   function getEffectiveSeverity(theme: ThemeData): EffectiveSeverity {
     const override = themeSeverityOverrides[theme.theme] as EffectiveSeverity | undefined;
@@ -290,6 +294,13 @@ export default function HeatmapClient({
                     >
                       {theme.theme}
                     </button>
+                    {mounted && (
+                      <MarvinBadge 
+                        targetType="theme" 
+                        targetId={theme.theme} 
+                        showImpact={showMarvinImpact} 
+                      />
+                    )}
                     {themeSignals[theme.theme]?.quality === 'strong' && (
                       <span className="inline-flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-green-50 text-green-700 border border-green-200" title={`${themeSignals[theme.theme].directQuoteParticipants} participants with direct quotes`}>
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500" />

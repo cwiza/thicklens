@@ -9,6 +9,53 @@
 
 ## Learnings
 
+### Marvin External Analysis Cross-Reference (2026-03-03)
+
+**What:** Cross-referenced 9 insight sections from Marvin's external AI analysis (140 citations) against 15 dashboard themes + 11 community signal themes. Mapped corroboration, enrichment, contradictions, and novel discoveries.
+
+**Key Findings:**
+
+1. **High Convergence with Prior Analysis (8/8 validation points):**
+   - GPU midnight trap (Marvin: exact match on 6-hour window detail)
+   - 6-month proficiency ramp (Marvin: independently validates Elsie's measurement)
+   - Support "black hole" (Marvin: exact phrase match with Elsie's feedback)
+   - Workaround overhead (Marvin: "hacks rather than solutions" aligns with dummy scripts analysis)
+   - Fragmentation cognitive load (Marvin: "many windows, losing track" validates 9-tool analysis)
+   - Role expansion burden (Marvin: "researchers become infra engineers" matches Vu signal)
+   - Documentation gaps (Marvin: "fragmented, outdated, insufficient")
+   - Informal networks (Marvin: "teams maintain own notes, not central KB")
+
+2. **Corroborated Themes (11/15):**
+   All major themes independently validated by external Marvin analysis. Strongest signals: GPU scarcity, allocation anxiety, documentation gaps, onboarding overwhelm, flying blind, forced role expansion, emotional cost.
+
+3. **Enriched Themes (6 themes with operational nuance):**
+   - GPU Allocation Anxiety: added temporal distribution (midnight), SLA failure (6-hour window), behavioral response (obsessive monitoring)
+   - Flying Blind: identified notification system absence as distinct from tool availability; UI/UX specifics (slow OSB, subsampling failure); debugging bot adoption gap (Taylor Bot vs. Oak)
+   - Environment Instability: explicit drivers (rapid evolution, breaking changes); quantified silent failure (10% GPU failure rate)
+   - Forced Role Expansion: game-theoretic failure of queue system (priority inflation mechanism)
+   - Onboarding Overwhelm: environment conflict analysis (clean vs. existing setups)
+   - Undocumented Complexity: advanced workflow documentation gap distinct from basic onboarding
+
+4. **Challenged Signal (1 theme):**
+   - "Slowness during execution and monitoring" has weak Marvin corroboration. May be secondary signal (monitoring feels slow because fragmented, not inherently slow). Recommend re-scoping to "Tool UI Performance" vs. broad execution slowness.
+
+5. **Novel Discoveries (3 major):**
+   - **Expectation Gap:** Teams expect product-level reliability/stability, but Orange positions as research platform. Creates frustration when features fail in production-like scenarios. Strategic positioning mismatch, not just technical debt.
+   - **Recipe/Branch Switching Destructive Reprovisioning:** Switching branches requires dev box deletion/recreation with risk of local work loss. Undocumented best practices. Teams invent ad hoc solutions. Distinct workflow UX failure.
+   - **Multi-Cluster Resource Management:** Teams spread across clusters/regions; cross-region transfers slow + trigger security alerts; new cluster access takes days; permission grants one-by-one. Cross-cutting with GPU + Data Sharing friction. Hidden infrastructure coordination cost.
+
+6. **Community Themes Convergence:**
+   Marvin strongly validates 6/11 community signal themes: GPU Priority Management (HIGH), Documentation Actively Misleading (HIGH), Tribal Knowledge Over Docs (HIGH), Platform Reliability (HIGH), Access Propagation (MEDIUM), CloudDev Workaround (MEDIUM).
+
+**Attribution Mechanism:**
+Identified framework for marvin-attributions.ts entries: marvinSection, marvinLines, evidenceType, dashboardTheme, attributionType (corroborated/enriched/challenged/new), confidence, citations, description, quotedEvidence.
+
+**Confidence:** HIGH — 11/15 corroborated, 6 enriched, strong convergence with Apoc's fragmentation + quote analysis. Marvin provides independent external validation signal. Use as validation layer, not primary data source.
+
+**Limitations:** Marvin is anonymous (no participant attribution). Citation numbers opaque (original videos not provided). Possible selection bias. Advanced workflow gap mentioned briefly (needs triangulation).
+
+---
+
 ### Quote Coverage & Theme-Participant Cross-Reference Analysis (2026-03-03)
 
 **What:** Deep audit of dashboard quote extraction and theme-to-quote mapping. Verified all 126 real verbatim quotes extracted from 8 interview transcripts. Mapped quotes to themes and identified critical gaps.

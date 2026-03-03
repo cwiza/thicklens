@@ -77,3 +77,57 @@ Created slide-ready executive summaries in `interviews/executive-summaries/resea
 - **Three Independent Blockers slide:** Reframes roadmap from sequential (fix GPU → everything else follows) to parallel (GPU + docs + observability are co-equal)
 
 📌 Team update (2026-03-02): Executive Summary Structure and Slide Selection — decided by Mouse. 11 slides created for Dev LT presentation: 5 required (Early Picture, Documentation, GPU Scarcity, Manual Steps, Suggestions) + 6 Mouse-selected (Emotional Cost, OpenAI Gap, Community Corroboration, Agentic Training, OSB Bottleneck, Three Independent Blockers). All slides ~200-250 words, evidence-based with participant quotes.
+
+### Leveraging External AI Analysis: Marvin Integration Strategy (2026-03-04)
+
+**What Marvin's 9-section analysis covers vs. what our interviews revealed:**
+
+Marvin's aggregate analysis (from anonymous data sources: surveys, telemetry, support tickets, Teams channels) provides complementary coverage to our 8-participant interview sample. Key alignment and gaps:
+
+**Strong Alignment:**
+- GPU allocation as #1 pain point ✓ (confirmed: 8/8 participants in interviews)
+- Midnight allocation pattern ✓ (Marvin names it explicitly; we have 1 concrete example from Shengjie)
+- Documentation fragmentation ✓ (Marvin confirms; we measure 6-month ramp)
+- Tool fragmentation (OSB, Lemon, etc.) ✓ (Marvin details specific tools; we measure 7.1 tools/person)
+- Community reliance for unblocking ✓ (Marvin confirms; we see Teams chats as primary support channel)
+
+**Gaps in Marvin's 9 Sections (Missing or Light):**
+1. **Emotional Cost / Burnout Risk** — Marvin mentions "frustration" but doesn't explicitly discuss retention risk or emotional toll. Our interviews surface this (Elsie: "we feel like testers," Avi: "terrible feeling"). This is a *retention signal*, not just usability friction.
+2. **Forced Role Expansion** — Marvin says researchers need to "understand infrastructure" and "debug," but doesn't frame it as **researchers becoming ops engineers**. Our interviews name this explicitly (Vu: "I'm two roles"). 
+3. **Data Sharing and Collaboration** — Marvin has a whole section on this (versioning, cross-region transfers). Our interview sample is thin on this (1-2 mentions). Marvin's aggregate signal suggests this might be broader than our sample captured.
+
+**Strategic Implications for Leveraging Marvin's Analysis:**
+
+1. **Use Marvin for quantification, not exploration** — Marvin's aggregate view should answer "how many?" and "how often?" not "why?" Our interviews answer the "why" questions deeper.
+   - Example: Marvin can quantify "% of allocations during off-hours," "% of teams using workarounds," "median onboarding time." We can explain *why* midnight allocations are painful (timezone trap, loss of window, chronic stress).
+
+2. **Probe Marvin's gaps strategically** — Marvin's silence on emotional cost doesn't mean it's not real; it means Marvin's data sources (surveys, tickets, telemetry) don't capture it well. Interviews do. This is a **Mouse strength** (narrative, emotional signal).
+
+3. **Use Marvin to validate outliers vs. patterns** — Our 8-participant sample has outliers (Avi's 60-day wait, Yufan's agentic training blocker). Marvin's aggregate data can tell us: "Is Avi an extreme outlier or a 10th percentile user?" This is critical for roadmap prioritization.
+
+4. **Data Sharing might be underweighted** — Marvin flags data sharing as a distinct friction point with evidence. Our interviews didn't surface this heavily. Worth a focused audit: is this a real blocker for some teams, or noise?
+
+5. **Oak chatbot is unknown to us** — Marvin mentions Oak as Orange's answer to OpenAI's Taylor Bot. We haven't heard of this in interviews. Follow-up: Is Oak low-adoption, new, not well-publicized, or only available to certain teams? This might be a gap in our discovery.
+
+**Follow-Up Questions Designed to Extract Maximum Value:**
+
+The rewritten `interviews/marvin/follow-up-questions-for-marvin.md` now targets:
+- **Gaps:** Ask Marvin for explicit evidence on emotional cost, forced role expansion, cross-cluster friction (what we know from interviews but want aggregate validation)
+- **Depth:** Ask Marvin to quantify surface-level mentions (midnight % , 10% unusable GPUs, OSB bypass rate)
+- **Contradictions:** Ask about "smooth onboarding" cases (Marvin says some were smooth; we measure 6-month ramp — what's the Δ?)
+- **New threads:** Ask about data sharing prevalence, agentic training adoption, teams moving to open-source (Marvin mentions these; need to know scale)
+- **Quantification:** Specific asks for GPU wait distribution, onboarding timeline, support resolution time, workaround prevalence, churn rate
+
+**Why This Matters for Product Decisions:**
+
+- **Emotional Cost as retention risk** — If Marvin's aggregate data shows that "frustrated researchers" are churning, this changes the narrative from "nice-to-have UX improvement" to "critical retention lever."
+- **Forced role expansion scale** — If 30% of researchers are spending significant time on infra debugging, that's a strategic drain on research velocity. If it's 5%, it's a persona-specific issue.
+- **Data sharing as blocker vs. inconvenience** — If teams are *moving away* because of data sharing friction, it's a blocker. If it's just slow, it's less urgent.
+- **GPU quantification for roadmap** — Knowing the 90th percentile wait time, % of off-hours allocations, % of teams with workarounds tells us whether GPU infrastructure is a "Phase 1 must-fix" or "Phase 2 optimize."
+
+**Mouse Role Going Forward:**
+
+- Keep narratives emotional and participant-specific (Marvin can't do this; aggregate data removes names and voices)
+- Use Marvin's quantification to de-risk strategic bets (e.g., "Is GPU the #1 priority?" — Marvin's data + interviews say yes)
+- Flag when Marvin's silence is suspicious (e.g., emotional cost, retention) and probe harder
+- Integrate Marvin's findings into executive summaries *with* Mouse's narrative framing (not as separate data streams)

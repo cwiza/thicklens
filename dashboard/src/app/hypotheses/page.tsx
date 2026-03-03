@@ -78,7 +78,7 @@ export default function HypothesesPage() {
       id: "production-testing",
       title: "Real-World Testing Will Prevent Multi-Month Delays",
       statement:
-        "We believe that testing new features against production training scenarios before release will prevent teams from being blocked by broken features for months. ⚠️ Evidence is strongest from Elsie ('we feel like the testers of the platform') — additional participants needed to validate breadth. We'll know this is true when post-release blocking bugs drop to near zero.",
+        "We believe that testing new features against production training scenarios before release will prevent teams from being blocked by broken features for months. ⚠️ Evidence is strongest from Morgan ('we feel like the testers of the platform') — additional participants needed to validate breadth. We'll know this is true when post-release blocking bugs drop to near zero.",
       status: "partially-supported",
       themes: ["Feeling Like Unpaid Testers", "Mismatch Between Claims and Reality"],
       jtbds: jtbds.filter(
@@ -144,7 +144,7 @@ export default function HypothesesPage() {
       id: "framework-customization",
       title: "Framework Customization Will Prevent Strategic Churn",
       statement:
-        "We believe that supporting custom training frameworks (beyond standard SFT/RL) will retain advanced teams building agentic training workflows. ⚠️ Evidence is N=1 (Yufan), but represents an emerging strategic risk — agentic training is the frontier, and Shubham also noticed the capability gap. This is a strategic decision, not a roadmap item. We'll know this is true when advanced teams choose to stay on the platform instead of building custom solutions.",
+        "We believe that supporting custom training frameworks (beyond standard SFT/RL) will retain advanced teams building agentic training workflows. ⚠️ Evidence is N=1 (Quinn), but represents an emerging strategic risk — agentic training is the frontier, and Taylor also noticed the capability gap. This is a strategic decision, not a roadmap item. We'll know this is true when advanced teams choose to stay on the platform instead of building custom solutions.",
       status: "partially-supported",
       themes: ["Undocumented Complexity"],
       jtbds: jtbds.filter(

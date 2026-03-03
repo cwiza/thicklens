@@ -234,3 +234,45 @@ Real interview files remain in `interviews/` (gitignored per `.gitignore`). Dash
 
 📌 Dashboard sanitization complete — all real participant data replaced with mock equivalents for GitHub deployment — completed by Switch
 
+
+---
+
+## 📌 Quote Extraction Pipeline Fix (2026-07-09)
+
+**Problem:** Only 19 of 145 extracted quotes were reaching themes. 15 of 24 themes had zero quotes. Stakeholders clicking heatmap cells saw empty evidence.
+
+**Root causes found and fixed:**
+
+### Bug 1: PAIN_SIGNALS regex had trailing `\b` (word boundary)
+The pain signal regex used stem patterns like `frustrat`, `confus`, `broke`, `miss` — intended to match "frustrated", "broken", "missed" etc. But the trailing `\b` required a word boundary after the stem, so `\bfrustrat\b` would never match "frustrated" (next char "e" is a word character). This silently dropped ~30% of legitimate pain quotes.
+
+**Fix:** Removed trailing `\b` and added explicit expanded forms for all common pain derivations (broken, missed, missing, frustrated, frustrated, etc.). Also added new pain signals: `rarely`, `never work`, `by accident`, `black hole`, `stop complain`, `get used to`, `ends up`, `ended up`, `0%`, `zero consistency`.
+
+### Bug 2: Quote-keyword matching was text-only
+Quotes were checked for theme keywords only in the quote text itself. A quote from a "GPU Allocation" section that says "I waited 60 days" doesn't contain "gpu" — the GPU context comes from the section heading. So clearly relevant quotes were orphaned.
+
+**Fix:** When an interview explicitly declares a theme (via `### Theme:` headers), the keyword check now also looks at a ±300 char context window around the quote in the source content. This captures section headings and surrounding discussion. Context matching is intentionally restricted to declared-theme interviews to prevent over-matching.
+
+### Bug 3: Cross-theme dedup stole quotes from important themes
+The old dedup rule kept each quote only in the theme with fewest participants (most "specific"). This caused GPU allocation quotes containing the word "broken" to be stolen by "OSB Usability Breakdown" (2 participants) from "GPU Allocation Anxiety" (7 participants), because "broken" matched the OSB keyword family.
+
+**Fix:** Dedup now only applies between themes with >30% keyword overlap (i.e., genuinely related/redundant themes like the 4 GPU themes). Unrelated themes can share quotes. When deduping, quotes are kept in the theme with MORE participants (broader relevance).
+
+### Bug 4: Curated quotes key mismatch
+`theme-quotes.ts` had "Competitor Experience Gap" but the pipeline produces "OpenAI vs Microsoft Experience Gap". The exact-key merge in themes/page.tsx never matched.
+
+**Fix:** Renamed key in `theme-quotes.ts`.
+
+**Results:**
+- Themes with quotes: 5 → 19 (out of 24)
+- Total quotes in themes: 19 → 125
+- All major themes (Documentation Gaps, GPU Scarcity, Environment Instability, etc.) now have 5-20 quotes
+- 5 niche themes remain at 0 quotes (Chatbots as Force Multipliers, Lack of wayfinding, etc.) — covered by curated quotes on heatmap page or correctly classified as "inferred"
+
+## Learnings
+
+- **PAIN_SIGNALS regex:** Never use trailing `\b` with stem patterns. Stems like `frustrat` are designed to match multiple forms. Use explicit expanded alternatives instead.
+- **Context-aware matching:** Quote text alone is insufficient for theme assignment — section headings provide critical thematic context. But context matching must be gated (only for declared themes) to prevent noise.
+- **Dedup strategy:** "Fewest participants" is wrong for cross-theme dedup. Use keyword overlap to determine which themes are genuinely redundant, then keep quotes in the most broadly relevant theme.
+- **Curated quotes key alignment:** `theme-quotes.ts` keys must exactly match pipeline-generated theme names. Renaming themes in interviews breaks the merge.
+- **Files modified:** `dashboard/src/lib/interviews.ts` (3 changes: PAIN_SIGNALS, context matching, dedup logic), `dashboard/src/data/theme-quotes.ts` (key rename)

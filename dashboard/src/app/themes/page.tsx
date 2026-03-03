@@ -1,4 +1,5 @@
 import { loadInterviews, extractThemes } from "@/lib/interviews";
+import { themeQuotes } from "@/data/theme-quotes";
 import HeatmapClient from "./heatmap-client";
 
 // Stakeholder-readable theme definitions (from Mouse + Counter-Analyst)
@@ -20,15 +21,15 @@ const themeDefinitions: Record<string, string> = {
   "Emotional Cost of Tooling":
     "The daily experience of fighting unreliable tools creates frustration, anxiety, and burnout — a direct retention risk for talent who compare to competitors.",
   "Onboarding Overwhelm":
-    "New researchers face scattered docs, manual access requests, and no guided path — Elsie measured a 6-month proficiency ramp instead of days.",
-  "OSB as Primary Bottleneck":
-    "Vu encounters OSB (orchestration/scheduling) as a bottleneck in evaluation workflows. Evidence from 1 of 8 participants — important for Vu but not representative of broader usage.",
+    "New researchers face scattered docs, manual access requests, and no guided path — Morgan measured a 6-month proficiency ramp instead of days.",
+  "EvalBench as Primary Bottleneck":
+    "Alex encounters EvalBench (orchestration/scheduling) as a bottleneck in evaluation workflows. Evidence from 1 of 8 participants — important for Alex but not representative of broader usage.",
   "Ad-hoc Knowledge Sharing":
     "Critical knowledge lives in Teams chats and informal conversations with no structured capture — creating fragile oral traditions that break when key people are unavailable.",
   "Informal Knowledge Networks":
     "Researchers rely on personal networks to learn how the platform works — knowledge transfer depends on who you know, not what's documented.",
   "Undocumented Complexity":
-    "The platform has hidden complexity — undocumented configs, implicit dependencies, and agentic training workflows requiring deep customization. Yufan's team left because of this.",
+    "The platform has hidden complexity — undocumented configs, implicit dependencies, and agentic training workflows requiring deep customization. Quinn's team left because of this.",
   "OpenAI vs Microsoft Experience Gap":
     "Researchers with OpenAI experience describe better integrated tooling, notifications, and chatbot-driven debugging — creating unfavorable comparisons and talent retention risk.",
   "Slowness during execution and monitoring":
@@ -37,7 +38,7 @@ const themeDefinitions: Record<string, string> = {
 
 // --- Community Signal: static data from Teams channel analysis ---
 // These are NOT extracted from interview markdown — they come from a separate
-// query of the Project Orange community Teams channel (12 distinct themes).
+// query of the Acme Platform community Teams channel (12 distinct themes).
 export interface CommunityTheme {
   name: string;
   volume: "HIGH" | "MEDIUM" | "LOW";
@@ -56,7 +57,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["GPU Scarcity & Unpredictability", "GPU Allocation Anxiety"],
     description: "Researchers cannot predict when their GPU jobs will run or their position in the queue.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Multiple researchers reported GPU allocation confusion during peak hours. Threads describe uncertainty about job window estimates, no visibility into queue position, and inability to plan work around unpredictable wait times ranging from minutes to days for similar requests.",
     volumeContext: "Discussed in 8+ distinct threads over the past month"
   },
@@ -66,7 +67,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["GPU Scarcity & Unpredictability"],
     description: "Users conflate GPU hardware reliability issues with allocation and availability problems.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Several threads show confusion between broken/faulty GPUs versus unavailable GPUs. Researchers unsure whether failures are hardware issues or simply no capacity, leading to unclear escalation paths and wasted debugging time.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
@@ -76,7 +77,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["GPU Resource Contention"],
     description: "Jobs fail silently or are preempted without warning, causing researchers to lose work in progress.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Threads report jobs disappearing from queues without notification, experiments terminated mid-run with no checkpoint recovery, and work lost due to preemption policies that aren't communicated clearly to users.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
@@ -86,7 +87,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["Onboarding Overwhelm"],
     description: "New team members spend weeks figuring out basic workflows due to scattered documentation and manual access requests.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "New researchers repeatedly ask foundational questions about setup, access, and basic workflows. Threads show onboarding taking weeks instead of days, with multiple manual steps, unclear prerequisites, and no guided path through the platform's capabilities.",
     volumeContext: "Discussed in 8+ distinct threads over the past month"
   },
@@ -96,7 +97,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["Documentation Gaps"],
     description: "Critical how-tos are buried in old wiki pages, Teams threads, or exist only as tribal knowledge.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Researchers frequently ask questions that have answers somewhere but are impossible to find. Threads reveal documentation spread across wikis, archived Teams messages, and informal knowledge networks. Even experienced users struggle to locate up-to-date instructions.",
     volumeContext: "Discussed in 8+ distinct threads over the past month"
   },
@@ -106,7 +107,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["Undocumented Complexity"],
     description: "Researchers must juggle 5+ separate tools and dashboards with no unified workflow.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Multiple complaints about switching between portals, CLIs, web dashboards, and custom scripts to accomplish basic tasks. No single pane of glass for monitoring, job submission, or environment management. Each tool requires separate auth and has different UI patterns.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
@@ -116,7 +117,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["Informal Knowledge Networks"],
     description: "Questions posted to the community channel go unanswered for days, and signal gets lost in noise.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "A few threads mention questions going unanswered or taking days for a response. Researchers unclear on who monitors the channel or whether it's the right escalation path for their issues.",
     volumeContext: "Raised in 1-2 distinct threads"
   },
@@ -126,7 +127,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: [],
     description: "Performance issues and sync failures with internal git tooling disrupt development workflows.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Threads report slow clones, failed syncs, and timeouts when working with large repositories using the internal brix-git tool. These issues block daily development and force workarounds or manual interventions.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
@@ -136,7 +137,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: ["GPU Resource Contention"],
     description: "Unannounced cluster maintenance windows cause unexpected downtime and job failures.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Several threads report surprise downtime during cluster upgrades or maintenance. Researchers lose running jobs with no advance warning or migration path. Lack of maintenance schedule visibility makes planning impossible.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
@@ -146,7 +147,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: [],
     description: "Confusion about compute-as-a-service quotas, limits, and authentication failures.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "A couple of threads mention hitting unexplained CaaS quota limits or auth errors when trying to access compute services. Documentation on quotas and troubleshooting is unclear or outdated.",
     volumeContext: "Raised in 1-2 distinct threads"
   },
@@ -156,7 +157,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: [],
     description: "Unclear requirements around model encryption and deployment pipelines create compliance uncertainty.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "One or two threads ask about model encryption requirements for deployment and whether certain deployment paths are compliant with security policies. No clear documentation or examples provided.",
     volumeContext: "Raised in 1-2 distinct threads"
   },
@@ -166,7 +167,7 @@ const communityThemes: CommunityTheme[] = [
     source: "Teams Channel", 
     overlapsWith: [],
     description: "Inconsistent naming conventions and governance processes create confusion around resource management.",
-    channelContext: "Project Orange Community Channel — open forum for ML researchers and platform users",
+    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "A few mentions of confusion over naming standards for projects, resources, or permissions. Governance process unclear when requesting new resources or changing team structures.",
     volumeContext: "Raised in 1-2 distinct threads"
   },
@@ -184,7 +185,7 @@ const themeSeverityOverrides: Record<string, string> = {
   "Forced Role Expansion": "critical",
   "Emotional Cost of Tooling": "high",
   "Onboarding Overwhelm": "high",
-  "OSB as Primary Bottleneck": "low",
+  "EvalBench as Primary Bottleneck": "low",
   "Ad-hoc Knowledge Sharing": "moderate",
   "Informal Knowledge Networks": "moderate",
   "Undocumented Complexity": "high",
@@ -257,6 +258,24 @@ export default function ThemesPage() {
           seen.add(m.line);
           return true;
         }).slice(0, 5);
+      }
+    }
+  }
+
+  // Merge curated quotes from Apoc's mining into pipeline-extracted themes
+  for (const theme of themes) {
+    const curated = themeQuotes[theme.theme];
+    if (!curated) continue;
+    for (const cq of curated) {
+      const isDuplicate = theme.quotes.some(
+        (q) =>
+          q.text === cq.quote ||
+          (q.participant === cq.participant &&
+            q.text.length > 20 &&
+            cq.quote.includes(q.text.slice(0, 40)))
+      );
+      if (!isDuplicate) {
+        theme.quotes.push({ text: cq.quote, participant: cq.participant });
       }
     }
   }

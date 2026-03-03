@@ -498,7 +498,7 @@ export default function HeatmapClient({
           {communityExpanded && (
             <div className="px-5 pb-5">
               <p className="text-xs text-indigo-400 mb-4 leading-relaxed">
-                These themes were identified from the Project Orange community Teams channel — a separate signal source from 1:1 interviews.
+                These themes were identified from the Acme Platform community Teams channel — a separate signal source from 1:1 interviews.
                 Overlap tags show where community themes correlate with interview-based findings.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

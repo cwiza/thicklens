@@ -567,7 +567,7 @@ function expandKeywords(keywords: string[]): string[] {
 // Detect whether a quote expresses pain, friction, or frustration rather than
 // being a neutral factual statement. This prevents purely descriptive quotes
 // like "we use framework X for training" from being assigned to pain themes.
-const PAIN_SIGNALS = /\b(pain|hard|difficult|slow|frustrat|confus|overwhelm|problem|issue|broke|break|fail|wrong|miss|lack|wait|block|stuck|bottleneck|struggle|annoy|painful|tedious|unclear|complicat|complex|mess|hack|workaround|manual|scar|afraid|risk|waste|lost|burden|overhead|terrible|horrible|awful|cumbersome|clunky|brittle|fragile|unreliable|inconsisten|impossible|nightmare|took|hours|days|weeks|wish|should be|expected|surprised|figure out|end up|had to|start over|try again|give up|every ?time|again and again|over and over|not (?:really|great|good|ideal|easy|clear|obvious|straightforward|intuitive|work)|don'?t (?:know|understand|have)|can'?t|couldn'?t|wasn'?t|doesn'?t work|no (?:way|idea|clue|doc)|a lot of|too (?:much|many|long|hard)|big (?:deal|problem|bottleneck)|kind of (?:a )?(?:mess|pain|nightmare)|pretty (?:bad|rough|painful))\b/i;
+const PAIN_SIGNALS = /\b(pain|hard|difficult|slow|frustrat|confus|overwhelm|problem|issue|broke|break|fail|wrong|miss|lack|wait|block|stuck|bottleneck|struggle|annoy|painful|tedious|unclear|complicat|complex|mess|hack|workaround|manual|scar|afraid|risk|waste|lost|burden|overhead|terrible|horrible|awful|cumbersome|clunky|brittle|fragile|unreliable|inconsisten|impossible|nightmare|took|hours|days|weeks|wish|should be|expected|surprised|figure out|end up|ends up|ended up|had to|start over|try again|give up|every ?time|again and again|over and over|not (?:really|great|good|ideal|easy|clear|obvious|straightforward|intuitive|work)|don'?t (?:know|understand|have)|can'?t|couldn'?t|wasn'?t|doesn'?t work|no (?:way|idea|clue|doc)|a lot of|too (?:much|many|long|hard)|big (?:deal|problem|bottleneck)|kind of (?:a )?(?:mess|pain|nightmare)|pretty (?:bad|rough|painful)|hate|broken|missed|missing|frustrated|frustrating|confused|confusing|complicated|inconsistent|annoying|failing|wasted|struggling|never (?:work|get|know|had|seen)|rarely|by accident|black hole|stop complain|get used to|just deal|0%|zero (?:percent|consistency))/i;
 
 function quoteShowsPain(lowerQuote: string): boolean {
   // All quotes must contain an actual pain signal — short quotes are not
@@ -612,15 +612,30 @@ export function extractThemes(interviews: Interview[]): PainTheme[] {
         entry.participants.add(interview.participant);
 
         // Require quotes to be genuinely relevant:
-        // A quote must match at least 1 keyword AND show a pain signal.
-        // This filters out neutral/descriptive quotes that just happen to
-        // mention a keyword (e.g., "we use framework X" isn't a pain quote).
+        // A quote must show a pain signal AND match at least 1 keyword.
+        // When the interview explicitly declares this theme, we also check
+        // a ±300 char context window around the quote (captures the Q&A
+        // section heading). For keyword-only matches, require the keyword
+        // directly in the quote text to prevent over-matching.
         for (const quote of interview.quotes) {
           const lowerQuote = quote.toLowerCase();
-          const hasKeyword = keywords.some((kw) =>
+          const hasKeywordInQuote = keywords.some((kw) =>
             new RegExp(`\\b${kw}`, "i").test(lowerQuote)
           );
-          if (hasKeyword && quoteShowsPain(lowerQuote)) {
+          let hasKeywordInContext = false;
+          if (!hasKeywordInQuote && declaredMatch) {
+            const snippet = lowerQuote.substring(0, Math.min(50, lowerQuote.length));
+            const quoteIdx = lowerContent.indexOf(snippet);
+            if (quoteIdx >= 0) {
+              const ctxStart = Math.max(0, quoteIdx - 300);
+              const ctxEnd = Math.min(lowerContent.length, quoteIdx + lowerQuote.length + 300);
+              const ctx = lowerContent.substring(ctxStart, ctxEnd);
+              hasKeywordInContext = keywords.some((kw) =>
+                new RegExp(`\\b${kw}`, "i").test(ctx)
+              );
+            }
+          }
+          if ((hasKeywordInQuote || hasKeywordInContext) && quoteShowsPain(lowerQuote)) {
             entry.quotes.push({ text: quote, participant: interview.participant });
           }
         }
@@ -646,23 +661,58 @@ export function extractThemes(interviews: Interview[]): PainTheme[] {
     });
   }
 
-  // Deduplicate quotes across themes: when the same quote appears in multiple
-  // themes, keep it only in the most specific theme (fewest participants).
-  // This prevents e.g. the same GPU quote from appearing in 3 GPU sub-themes.
-  const quoteOwner = new Map<string, { theme: string; count: number }>();
+  // Deduplicate quotes across themes: only dedup when the two themes share
+  // significant keyword overlap (>30%). This prevents the same GPU quote from
+  // appearing in 3 GPU sub-themes, while allowing a quote to correctly appear
+  // in genuinely unrelated themes (e.g. a GPU allocation quote won't be stolen
+  // by "OSB Usability Breakdown" just because the word "broken" appears).
+  const themeKeywordSets = new Map<string, Set<string>>();
+  for (const t of themes) {
+    themeKeywordSets.set(t.theme, new Set(t.keywords));
+  }
+
+  function themesOverlap(a: string, b: string): boolean {
+    const setA = themeKeywordSets.get(a);
+    const setB = themeKeywordSets.get(b);
+    if (!setA || !setB) return false;
+    let overlap = 0;
+    for (const kw of setA) if (setB.has(kw)) overlap++;
+    const minLen = Math.min(setA.size, setB.size);
+    return minLen > 0 && overlap / minLen > 0.3;
+  }
+
+  // For each quote, collect all themes it appears in
+  const quoteThemes = new Map<string, string[]>();
   for (const t of themes) {
     for (const q of t.quotes) {
       const key = `${q.participant}::${q.text}`;
-      const prev = quoteOwner.get(key);
-      if (!prev || t.count < prev.count) {
-        quoteOwner.set(key, { theme: t.theme, count: t.count });
+      if (!quoteThemes.has(key)) quoteThemes.set(key, []);
+      quoteThemes.get(key)!.push(t.theme);
+    }
+  }
+
+  // For quotes appearing in multiple overlapping themes, keep only in the
+  // one with the most participants (most broadly relevant).
+  const quoteRemovals = new Set<string>(); // "theme::participant::text"
+  for (const [key, themeNames] of quoteThemes) {
+    if (themeNames.length <= 1) continue;
+    // Group overlapping themes
+    for (let i = 0; i < themeNames.length; i++) {
+      for (let j = i + 1; j < themeNames.length; j++) {
+        if (!themesOverlap(themeNames[i], themeNames[j])) continue;
+        // These two themes overlap — keep quote in the one with more participants
+        const ti = themes.find(t => t.theme === themeNames[i])!;
+        const tj = themes.find(t => t.theme === themeNames[j])!;
+        const loser = ti.count >= tj.count ? themeNames[j] : themeNames[i];
+        quoteRemovals.add(`${loser}::${key}`);
       }
     }
   }
+
   for (const t of themes) {
     t.quotes = t.quotes.filter((q) => {
-      const owner = quoteOwner.get(`${q.participant}::${q.text}`);
-      return owner?.theme === t.theme;
+      const removalKey = `${t.theme}::${q.participant}::${q.text}`;
+      return !quoteRemovals.has(removalKey);
     });
   }
 

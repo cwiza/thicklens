@@ -569,3 +569,28 @@ The old dedup rule kept each quote only in the theme with fewest participants (m
 - **Integration log as contract:** The markdown log serves as both documentation and contract. Forces integration process to be documented, traceable, and validated before deployment.
 
 📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten
+
+---
+
+## Learnings — Marvin Toggle Visibility Fix (2026-03-03)
+
+**Bug:** "Show Marvin Impact" toggle produced no visible change — only a tiny 🤖 badge next to theme names that users couldn't notice.
+
+**Root cause:** MarvinBadge rendered inline at 10px with just "🤖 M" text — no row-level visual change, no summary, no way to see the overall picture.
+
+**Fix implemented (3 changes):**
+
+1. **Row highlighting in heatmap** — Added `getMarvinThemeType()` helper that checks `marvinAttributions` for each theme and returns the dominant attribution type. Theme rows get a colored left-border + background tint when toggle is ON:
+   - `corroborated` → blue-400 border + blue-50 bg
+   - `enriched` → purple-400 border + purple-50 bg
+   - `new_insight` → green-400 border + green-50 bg
+   - `challenged` → orange-400 border + orange-50 bg
+   - Uses a `MARVIN_ROW_STYLES` constant map for clean lookup
+
+2. **Summary panel** — Gradient banner between legend and table. Shows counts per type, color legend, and lists new insights (most interesting Marvin contributions). Uses `getAttributionStats()` and filters `marvinAttributions` for `new_insight` type.
+
+3. **MarvinBadge enlargement** — Changed from `px-2 py-0.5 text-xs font-medium` with "🤖 M" to `px-2.5 py-1 text-xs font-semibold shadow-sm` with "🤖 {label}" (full type name). Much more noticeable.
+
+**Key pattern:** The `.map()` on sorted themes was changed from arrow expression `(theme) => (...)` to block body `(theme) => { ... return (...) }` to allow computing `marvinType` per row before JSX.
+
+**Convention confirmed:** Marvin indicators are purely visual overlays — they NEVER change heatmap cell data, severity colors, or theme inclusion. Toggle ON = add attribution layer; toggle OFF = remove it completely.

@@ -2,15 +2,15 @@
 
 > Shared knowledge that all agents read before starting work.
 
-## Project Scope
 
+
+## Project Scope
 - **Domain:** UX research for Project Orange, an internal ML training platform
 - **Data source:** Markdown interview summaries in `interviews/` folder
 - **Users being studied:** ML researchers who use Orange for GPU-based training jobs
 - **Key themes emerging:** GPU reliability, onboarding friction, tool fragmentation, documentation gaps, monitoring complexity
 
 ## Conventions
-
 - All analysis must cite specific participants and include verbatim quotes
 - Pain points are clustered by theme, not by participant
 - Severity is assessed as High/Medium/Low based on frequency + user impact
@@ -18,7 +18,6 @@
 - The dashboard reads from `interviews/*.md` directly — no database
 
 ## Interview Corpus (as of 2026-02-27)
-
 | File | Participant | Focus |
 |------|------------|-------|
 | `Elsie Nallipogu.md` | Elsie Nallipogu | Platform friction, GPU reliability, testing gaps, support |
@@ -28,7 +27,6 @@
 ---
 
 ### 📌 Decision: GPU Allocation Is Priority 1
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker, Counter-Analyst  
 **Status:** ACTIVE
@@ -50,7 +48,6 @@
 ---
 
 ### 📌 Decision: Documentation Is Co-Equal Priority 1
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker, Counter-Analyst  
 **Status:** ACTIVE
@@ -72,7 +69,6 @@
 ---
 
 ### 📌 Decision: Observability & Tool Reliability Are Phase 2 (Run in Parallel)
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker, Counter-Analyst  
 **Status:** ACTIVE
@@ -96,7 +92,6 @@
 ---
 
 ### 📌 Decision: Framework Customization Is Tier 1 Strategic Decision (Not Roadmap Ranking)
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker, Counter-Analyst  
 **Status:** ACTIVE
@@ -120,7 +115,6 @@
 ---
 
 ### 📌 Decision: Validate GPU Assumptions Before Architecture Commit
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker, Counter-Analyst  
 **Status:** ACTIVE
@@ -139,7 +133,6 @@
 ---
 
 ### 📌 Decision: Restructured Roadmap Phases (GPU + Docs + Observability in Parallel)
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker, Counter-Analyst  
 **Status:** ACTIVE
@@ -170,7 +163,6 @@
 ---
 
 ### 📌 Decision: Counter-Analyst Confidence Adjustments
-
 **Date:** 2026-02-27  
 **Agreed by:** Counter-Analyst  
 **Status:** ACTIVE
@@ -197,7 +189,6 @@
 ---
 
 ### 📌 Decision: GPU Notification System (Quick Win, Weeks 1-2)
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker  
 **Status:** ACTIVE
@@ -218,7 +209,6 @@
 ---
 
 ### 📌 Decision: Tool Reliability SLA & Status Dashboard (Weeks 1-2)
-
 **Date:** 2026-02-27  
 **Agreed by:** Pain Analyst, Journey Mapper, Opportunity Ranker  
 **Status:** ACTIVE
@@ -239,7 +229,6 @@
 ---
 
 ### 📌 Directive: Project Name Security
-
 **Date:** 2026-02-27  
 **By:** Chip Baker (via Copilot)  
 **Status:** ACTIVE
@@ -251,13 +240,11 @@
 ---
 
 ## Analysis Reports from Quality Review Fan-out (2026-02-27)
-
 ---
 
 # Mouse: Dashboard Narrative Quality Review & Improved Narratives
 
 ## Executive Summary
-
 The current dashboard has solid structure and good participant citation discipline. However, it falls short on stakeholder-readiness in three critical areas:
 
 1. **Theme definitions** lack crisp, one-sentence clarity for leadership meetings
@@ -271,8 +258,8 @@ This review identifies the gaps and provides revised narratives for each theme u
 
 ## Quality Assessment
 
-### What's Working ✓
 
+### What's Working ✓
 - **Executive summary page** has good structure: Impact + Quote + Recommendation parallel format
 - **Severity classification** (blocker/friction/paper-cut) is well-calibrated based on participant frequency
 - **Heatmap design** is clean and supports exploratory navigation
@@ -281,7 +268,6 @@ This review identifies the gaps and provides revised narratives for each theme u
 - **Participant citation discipline** is strong—all quotes attributed with names
 
 ### Critical Gaps ✗
-
 #### 1. Impact Statements Are Generic, Not Leadership-Ready
 
 **Current approach:** Describe the problem in general terms
@@ -348,6 +334,7 @@ Avi: "It took a week to even get a GPU cluster. That was the big bottleneck."
 
 ## Implementation Notes for Switch
 
+
 ### Consolidate GPU Themes
 Current dashboard has 3 GPU-related themes. These should consolidate to 1–2 canonical themes with clear distinction.
 
@@ -367,8 +354,8 @@ Adopt the **Immediate/Short-term/Long-term** structure for all recommendations.
 ---
 
 # Apoc's Cross-Reference Analysis
-## Hidden Connections Across 8 Research Interviews
 
+## Hidden Connections Across 8 Research Interviews
 **Analysis Date:** 2026-02-27  
 **Analyst:** Apoc (Cross-Reference Specialist)  
 **Interview Corpus:** Avi, Elsie, Fuhui, Shengji, Shubham, Vu, Wen, Yufan (8/8)  
@@ -377,7 +364,6 @@ Adopt the **Immediate/Short-term/Long-term** structure for all recommendations.
 ---
 
 ## Executive Summary
-
 The research corpus reveals a **system in cascade failure**: GPU scarcity is not just a pain point, it is an orchestrating constraint that forces participants into defensive, destructive workarounds. These workarounds then create secondary friction that individuals attribute to documentation gaps, reliability issues, and tool failures—when in fact these are **consequences of the GPU trap**, not root causes.
 
 Three distinct persona clusters emerged, each experiencing the system differently but converging on identical root frustrations. Most tellingly, **convergent signals appear across all 8 participants** for GPU allocation anxiety.
@@ -385,7 +371,6 @@ Three distinct persona clusters emerged, each experiencing the system differentl
 ---
 
 ## Pain Cascade: GPU Scarcity → Defensive Behaviors → Technical Debt → More Scarcity
-
 **Layer 1 (Root Cause): GPU Scarcity & Unpredictability**
 - Allocation timing: 2 minutes to 60 days (Avi)
 - 6-hour idle timeout destroys local state
@@ -408,12 +393,12 @@ Three distinct persona clusters emerged, each experiencing the system differentl
 ---
 
 ## Convergent Signal: 8 of 8 Describe GPU Allocation Anxiety
-
 All 8 participants mention GPU scarcity as dominant pain. This is a **universal constraint** that shapes the entire system's behavior.
 
 ---
 
 ## Persona Clusters: Grouped by Shared Experience Patterns
+
 
 ### Cluster A: "Self-Reliant Puzzlers" (Avi, Fuhui, Shengji)
 - **Size:** 3 participants
@@ -436,6 +421,7 @@ All 8 participants mention GPU scarcity as dominant pain. This is a **universal 
 ---
 
 ## Non-Obvious Insights: What Individual Analyses Missed
+
 
 ### Insight 1: Documentation Gaps are Consequences, Not Root Causes
 Users experiencing GPU scarcity have ZERO cognitive bandwidth for learning. They skip docs and go straight to code inspection or peers. **Docs improvements matter, but expect ROI only after GPU allocation is more predictable.**
@@ -465,8 +451,8 @@ Users experiencing GPU scarcity have ZERO cognitive bandwidth for learning. They
 ---
 
 # Counter-Analyst Data Quality Audit
-## Research Dashboard Evidence Review
 
+## Research Dashboard Evidence Review
 **Date:** 2026-02-27  
 **Auditor:** Counter-Analyst  
 **Scope:** Quote accuracy, theme attribution, keyword matching, pain signal filtering, hypothesis strength  
@@ -475,7 +461,6 @@ Users experiencing GPU scarcity have ZERO cognitive bandwidth for learning. They
 ---
 
 ## EXECUTIVE SUMMARY
-
 The dashboard's data quality is **solid with minor localization issues**. Quotes are accurate, participant counts are correct, and most themes are well-supported. However, three specific issues warrant attention:
 
 1. **OSB "Primary Bottleneck"** is overstated (evidence from 1 of 8 participants)
@@ -488,8 +473,8 @@ Core claims about GPU scarcity and documentation gaps are **well-supported acros
 
 ## Key Findings
 
-### Finding 1: "OSB as Primary Bottleneck" is Overstated
 
+### Finding 1: "OSB as Primary Bottleneck" is Overstated
 **Count:** 1 of 8 participants (Vu)  
 **Severity in dashboard:** "Friction" (30-60%)  
 **Actual frequency:** 12.5% (1/8) = "Paper-cut" (<30%)
@@ -501,7 +486,6 @@ Core claims about GPU scarcity and documentation gaps are **well-supported acros
 ---
 
 ### Finding 2: "GPU Allocation Anxiety" Understated
-
 **Count:** 5 explicit mentions = 5 of 8 participants  
 **Dashboard rating:** "Friction" (30-60%)  
 **Verdict:** **SHOULD BE BLOCKER, NOT FRICTION** ⚠️
@@ -511,7 +495,6 @@ Core claims about GPU scarcity and documentation gaps are **well-supported acros
 ---
 
 ### Finding 3: Auto-Start Hypothesis Is Timezone-Dependent
-
 **Evidence:** 3 explicit mentions = 37.5%  
 **Hypothesis framing (dashboard):** "Auto-Start Will Recover Lost GPU Windows" (universal claim)
 
@@ -546,7 +529,6 @@ Core claims about GPU scarcity and documentation gaps are **well-supported acros
 ---
 
 ## Executive Summary
-
 Your interview guide is **structurally sound and largely unbiased**. It successfully avoids leading questions, jargon-heavy framing, and double-barrel traps. The warm-up section works well, the workflow-before-pain sequence is logical, and open-ended closers catch important topics.
 
 **However, the guide has critical COVERAGE GAPS:**
@@ -565,8 +547,8 @@ Your interview guide is **structurally sound and largely unbiased**. It successf
 
 ## Coverage Gaps Summary
 
-### **🔴 CRITICAL GAPS**
 
+### **🔴 CRITICAL GAPS**
 #### **Gap 1: Framework Customization Constraints**
 - Yufan explicitly abandoned Orange due to lack of framework customization for agentic training
 - This represents **strategic churn** not probed systematically
@@ -595,6 +577,7 @@ Your interview guide is **structurally sound and largely unbiased**. It successf
 
 ## Question-by-Question Assessment
 
+
 ### **Tier 1 Questions (Exceptional Yield)**
 1. **Q3 ("Walk me through a typical week")** — Produced rich process narratives
 2. **Q7 ("Recent time something went wrong")** — Emotionally weighted, specific failure stories
@@ -612,7 +595,6 @@ Your interview guide is **structurally sound and largely unbiased**. It successf
 ---
 
 ## Improved Interview Guide
-
 Key additions:
 - **Q2b:** Onboarding preconditions (Docker/WSL/GPUs already setup?)
 - **Q4b:** Documentation discovery (did you find clear single path or multiple branches?)
@@ -628,6 +610,7 @@ Key additions:
 
 ## Recommendations for Implementation
 
+
 ### **Phase 1: Next Interview (Weeks 1–2)**
 Test new questions on next 2 interviews. Expect 50–60 minute interviews (up from 45).
 
@@ -640,7 +623,6 @@ Integrate learnings; cut or merge redundant questions.
 ---
 
 ## Conclusion
-
 **Your interview guide is a solid, unbiased foundation.** The structural logic is sound.
 
 **But it has coverage gaps that matter:**
@@ -664,7 +646,6 @@ Integrate learnings; cut or merge redundant questions.
 **Status:** COMPLETE
 
 ## What Changed
-
 Implemented quality improvements from Mouse, Apoc, Counter-Analyst, and Tank across 7 dashboard files. Build passes clean.
 
 ### Exec Summary (`exec-summary/page.tsx`)
@@ -698,17 +679,14 @@ Implemented quality improvements from Mouse, Apoc, Counter-Analyst, and Tank acr
 # 2026-02-27: Theme Evidence Quality Audit
 
 ## Decision: Inferred Themes Hidden Behind Accordion
-
 # Decision: Community Themes as Segmented Static Data Layer
 
 ### 2026-02-27: User directive
-
 # 2026-02-27: Community ↔ Interview Theme Cross-Reference
 
 # Decision: Community Theme Detail Expansion
 
 ## 2026-02-27: Heatmap driven by severity, not quote volume
-
 # Decision: Executive Summary Structure and Slide Selection
 # Fragmentation Cost Analysis & Visualization Metrics
 
@@ -720,7 +698,6 @@ Implemented quality improvements from Mouse, Apoc, Counter-Analyst, and Tank acr
 ---
 
 ## Executive Summary
-
 Tool fragmentation is not an abstract problem—it has quantifiable costs. This analysis extracts 10 measurable dimensions from the 8-person interview corpus that could directly feed a research-focused visualization showing the **cost of fragmentation**.
 
 **Bottom Line:** Build a dashboard that shows:
@@ -733,7 +710,6 @@ Tool fragmentation is not an abstract problem—it has quantifiable costs. This 
 ---
 
 ## 10 Fragmentation Cost Metrics (For Visualization)
-
 | # | Metric | Data Shape | Participant Evidence | Viz Type |
 |---|--------|-----------|----------------------|----------|
 | 1 | **Tool Count Distribution** | 5–10 tools per person | Vu(9), Yufan(10), Shengji(8), Shubham(7), Fuhui(7), Avi(6), Elsie(5), Wen(5) | Heatmap by person |
@@ -751,8 +727,8 @@ Tool fragmentation is not an abstract problem—it has quantifiable costs. This 
 
 ## Data You Can Extract Right Now
 
-### Matrix 1: Tool Sprawl by Workflow Stage
 
+### Matrix 1: Tool Sprawl by Workflow Stage
 ```
 Participant | Onboarding | Job Setup | Monitoring | Debugging | Total
 ------------|-----------|-----------|-----------|-----------|-------
@@ -771,7 +747,6 @@ Yufan       | 6         | 7         | 5         | 6         | 10
 **What this shows:** Debugging stage has highest tool diversity (4–9 tools). Yufan's 10-tool ecosystem was decision point for abandonment.
 
 ### Matrix 2: Context Switch Moments (Quantified)
-
 **Shubham's job failure workflow:**
 1. Job fails → check Lemon dashboard
 2. Lemon has no detail → check GoSB Metrics
@@ -795,7 +770,6 @@ Yufan       | 6         | 7         | 5         | 6         | 10
 = **5+ switches per GPU cycle, context loss**
 
 ### Matrix 3: Cascade Failures (Dependency Map)
-
 ```
 Trigger              → Immediate Effect        → Downstream Impact
 ─────────────────────────────────────────────────────────────────
@@ -808,7 +782,6 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 ```
 
 ### Matrix 4: Workaround Overhead (Estimated Hours/Week)
-
 | Participant | Workaround Type | Est. Hrs/Wk | Scientific Output |
 |-------------|-----------------|-------------|------------------|
 | Fuhui | Dummy GPU scripts | 3–5 | ZERO (dead compute) |
@@ -823,7 +796,6 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 **Total overhead for 8 people: ~25–40 hours/week (~1.2–2 FTE) spent on coping, not science**
 
 ### Matrix 5: Lost Work Timeline
-
 | Participant | Event | Impact | Cost |
 |-------------|-------|--------|------|
 | Elsie | 3-month wait on 4.1 mini model training | Feature launch blocked; competitive delay | ~500K in team-hours; 3-month TTM slip |
@@ -836,6 +808,7 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 ---
 
 ## Visualization Design Recommendations
+
 
 ### Dashboard 1: "Tool Sprawl & Context Load"
 **Layout:** Horizontal bar chart with stacked segments
@@ -886,6 +859,7 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 
 ## How This Shapes Feature Development
 
+
 ### Phase 1: Validate Metrics (Weeks 1–2)
 - [ ] Confirm tool counts from interviews align with actual platform analysis
 - [ ] Validate context switch frequency via user session logs (if available)
@@ -904,7 +878,6 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 ---
 
 ## What NOT to Build
-
 ❌ **Don't:** Build a "unified dashboard" as production system
   - User expectation: production tool
   - Reality: research visualization for leadership
@@ -922,7 +895,6 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 ---
 
 ## Sign-Off Checklist
-
 - [x] Evidence is specific and participant-cited
 - [x] Metrics are quantifiable or quantifiable with telemetry
 - [x] Visualization shapes are technically feasible
@@ -945,11 +917,9 @@ Yufan: Branching setup docs → Confusion on customization → Distrust platform
 ---
 
 ## The Question
-
 "How/what would we build that could show the cost of fragmentation?"
 
 ## The Answer
-
 **Build a 5-panel fragmentation cost dashboard that makes the hidden cost visible and quantifiable.**
 
 Currently, fragmentation is experienced as a death-by-a-thousand-cuts problem: every transition is tolerable, but accumulated they consume 1.5 FTE worth of productivity. No single moment is a disaster, so leadership doesn't prioritize it.
@@ -964,6 +934,7 @@ The dashboard should make visible:
 ---
 
 ## What the Data Shows
+
 
 ### Scale of Fragmentation
 - **Shubham:** 33 transitions/week = 8.8 hours overhead from tool-switching
@@ -998,6 +969,7 @@ This is not a bug—it's a **feature of fragmented systems**. Scientists become 
 ---
 
 ## Recommended Dashboard Panels
+
 
 ### Panel 1: Participant × Tool Matrix
 **What it shows:** Which tools each participant uses, how often, and context-switching frequency
@@ -1090,7 +1062,6 @@ Evaluation Output  | 30 min        | 3/8          | 1.5 hrs   | OSB insufficient
 ---
 
 ## How This Answers the Original Question
-
 **"How/what would we build that could show the cost of fragmentation?"**
 
 **Answer:** Build these 5 panels. Use real numbers from the interview corpus:
@@ -1106,6 +1077,7 @@ Evaluation Output  | 30 min        | 3/8          | 1.5 hrs   | OSB insufficient
 ---
 
 ## Next Steps for Dashboard Team
+
 
 ### Data Structures Needed
 1. **Participant profile** (role, experience, team)
@@ -1129,7 +1101,6 @@ Evaluation Output  | 30 min        | 3/8          | 1.5 hrs   | OSB insufficient
 ---
 
 ## Success Criteria
-
 Dashboard should answer:
 - ✅ "Where do researchers lose the most time?" → Time cost waterfall identifies GPU allocation as 10x other costs
 - ✅ "Why do researchers use workarounds?" → Workaround heat map shows 60% adoption + underlying system failure
@@ -1139,7 +1110,6 @@ Dashboard should answer:
 ---
 
 ## Confidence & Caveats
-
 **Confidence: HIGH**
 - 8 participant interviews + workflow docs + decision records provide rich evidence
 - Convergent signal (60%+ workaround adoption) indicates systemic, not individual, problem
@@ -1153,7 +1123,6 @@ Dashboard should answer:
 ---
 
 ## Recommendations for Product Roadmap
-
 Based on fragmentation cost data, prioritize:
 
 1. **Immediate (1-2 weeks):** GPU notification system → eliminates queue monitoring workaround
@@ -1179,7 +1148,6 @@ These are independent work streams that can run in parallel (docs and observabil
 ---
 
 ## Executive Summary
-
 Fragmentation cost—the productivity loss from context switching, tool hunting, and scattered workflows—is the invisible tax on researcher productivity. Our interview data shows it as:
 - **Multiple tools per workflow** (5-7 tools in a typical training run)
 - **Repeated context switches** (jumping between dashboards, docs, Slack, code)
@@ -1192,8 +1160,8 @@ This visualization strategy targets **Dev LT stakeholders** who control platform
 
 ## Problem & Context
 
-### What the Research Shows
 
+### What the Research Shows
 From our 8-participant interview corpus:
 - **Shubham**: "Flying blind without services" — monitoring is fragmented across 5+ dashboards
 - **Vu**: "Evaluating models requires jumping between Lemon (queue), GoSB (results), custom dashboards (monitoring)" — 3+ separate context switches per evaluation cycle
@@ -1202,7 +1170,6 @@ From our 8-participant interview corpus:
 - **Community signal**: 8+ threads about "tool fragmentation," researchers juggling dashboards with no unified workflow
 
 ### Why Existing Dashboards Miss It
-
 Current dashboard (heatmap + exec summary) shows **pain themes** but not **the cost of fragmentation specifically**:
 - ✅ Shows "Flying Blind Without Observability" as a theme
 - ✅ Cites 3-5 participants
@@ -1216,11 +1183,9 @@ Leadership sees "tool fragmentation is a problem" but not "fragmentation costs 3
 ---
 
 ## Visualization Strategy: 5 Design Options
-
 We evaluated 5 visualization approaches for different narrative frames. **I recommend a phased approach: start with Timeline (MVP), add Sankey in Phase 2.**
 
 ### Option 1: Day-in-the-Life Timeline (RECOMMENDED MVP)
-
 **What it shows:** A horizontal timeline showing a researcher's actual workflow with tool switches marked.
 
 **Visual structure:**
@@ -1290,7 +1255,6 @@ const vuEvaluationWorkflow: TimelineScenario = {
 ---
 
 ### Option 2: Sankey Diagram (Phase 2 Enhancement)
-
 **What it shows:** Tool-to-tool flow showing how researchers navigate between systems.
 
 **Visual structure:**
@@ -1336,7 +1300,6 @@ interface ToolFragmentationMap {
 ---
 
 ### Option 3: Heatmap: Participant × Tool Usage Density (Phase 2)
-
 **What it shows:** Which researchers struggle most with fragmentation.
 
 **Visual structure:**
@@ -1359,7 +1322,6 @@ Shengji      █     ██     █      ██     ██    ███   → He
 ---
 
 ### Option 4: Cost Waterfall Chart (Lower Priority)
-
 **What it shows:** Cumulative time lost to fragmentation across a research cycle.
 
 **Visual structure:**
@@ -1380,7 +1342,6 @@ Shengji      █     ██     █      ██     ██    ███   → He
 ---
 
 ### Option 5: Network Graph (Lowest Priority)
-
 **What it shows:** Tool dependency map with "centrality" highlighting over-reliance.
 
 **Drawback:** Visually complex, hard to extract actionable insight. Saves this for future.
@@ -1389,8 +1350,8 @@ Shengji      █     ██     █      ██     ██    ███   → He
 
 ## Recommendation: Phased Approach
 
-### Phase 1 MVP: "Day-in-the-Life" Timeline (Weeks 1-2)
 
+### Phase 1 MVP: "Day-in-the-Life" Timeline (Weeks 1-2)
 **What to build:**
 1. New page: `/fragmentation-cost` (or add to `themes` page as a new tab)
 2. 3-5 representative workflows (from Vu, Shubham, Elsie, Shengji, Fuhui)
@@ -1412,7 +1373,6 @@ Shengji      █     ██     █      ██     ██    ███   → He
 ---
 
 ### Phase 2 (Optional): Sankey + Heatmap (Weeks 4-6)
-
 If timeline MVP resonates, add:
 - **Sankey:** Tool-to-tool flow diagram showing navigation patterns
 - **Heatmap:** Participant × tool burden matrix
@@ -1429,8 +1389,8 @@ For static export compatibility, **Recharts** is the best choice — it renders 
 
 ## Data Model & Extraction Strategy
 
-### What We Can Extract from Interviews (Now)
 
+### What We Can Extract from Interviews (Now)
 ✅ **Tool mentions:** Participants explicitly name tools they use
 - Vu: "Lemon, GoSB, custom dashboards"
 - Shubham: "OpenAI has integrated tools; we have fragmented tools"
@@ -1448,7 +1408,6 @@ For static export compatibility, **Recharts** is the best choice — it renders 
 - "I usually jump to..."
 
 ### What We Can't Extract (Yet)
-
 ❌ **Actual time costs:** Quantified data (e.g., "context switches take 2 min average")
 - **Workaround:** Estimate based on HCI research (context switch = 2-5 min) + expert interview
 - **Future:** Instrument telemetry if platform adopts observability upgrades
@@ -1465,8 +1424,8 @@ For static export compatibility, **Recharts** is the best choice — it renders 
 
 ## How It Fits Into Existing Dashboard
 
-### Option A: New Standalone Page
 
+### Option A: New Standalone Page
 **Path:** `/dashboard/fragmentation-cost` (or `/dashboard/team-impact`)
 
 **Pros:**
@@ -1479,7 +1438,6 @@ For static export compatibility, **Recharts** is the best choice — it renders 
 - ❌ Risk of "page sprawl"
 
 ### Option B: New Tab on Themes Page
-
 **Path:** `/dashboard/themes` with a tab selector
 - Tab 1: "Evidence" (current heatmap)
 - Tab 2: "Fragmentation Cost" (new timeline)
@@ -1494,7 +1452,6 @@ For static export compatibility, **Recharts** is the best choice — it renders 
 - ❌ Timeline narrative is different from heatmap
 
 ### Option C: Featured Section on Exec Summary
-
 **Path:** `/dashboard/exec-summary` adds a "Fragmentation Cost Deep Dive" section
 
 **Pros:**
@@ -1511,11 +1468,9 @@ For static export compatibility, **Recharts** is the best choice — it renders 
 ---
 
 ## Minimum Viable Version
-
 What's the **simplest, most effective visualization** that still tells the fragmentation cost story?
 
 ### MVP Specification
-
 **Single component:** `<FragmentationTimeline participant="Vu" />`
 
 **Renders:**
@@ -1575,11 +1530,9 @@ const vuWorkflow = {
 ---
 
 ## Technology Choices for Static Export
-
 The dashboard uses `next export` for static build. **Key constraint:** No server-side rendering, no real-time data.
 
 ### What Works ✅
-
 - **Custom SVG/Canvas timelines:** Renders at build time
 - **Static data arrays:** Curated workflows in TypeScript
 - **React components:** Full power available
@@ -1587,13 +1540,11 @@ The dashboard uses `next export` for static build. **Key constraint:** No server
 - **SVG-based charting:** Recharts, Victory (both work with static export)
 
 ### What Doesn't Work ❌
-
 - **D3.js:** Can work but requires careful setup; not recommended
 - **Canvas-based libraries:** Plotly.js, Chart.js struggle with static export
 - **Server-side aggregation:** No server means all data must be computed at build time
 
 ### Recommended Stack
-
 | Layer | Choice | Why |
 |-------|--------|-----|
 | Timeline component | Custom React + CSS | Full control, lightweight, builds to static HTML |
@@ -1606,8 +1557,8 @@ The dashboard uses `next export` for static build. **Key constraint:** No server
 
 ## Extracting & Maintaining Timeline Data
 
-### Current Process (Now)
 
+### Current Process (Now)
 1. **Manually review interviews** for tool mentions and workflow sequences
 2. **Transcribe workflow** as `TimelineEvent[]` array
 3. **Estimate overhead** based on:
@@ -1616,7 +1567,6 @@ The dashboard uses `next export` for static build. **Key constraint:** No server
    - Expert judgment: support lead vs. researcher burden differs
 
 ### Example Extraction (Vu's Workflow)
-
 **Raw interview quote:**
 > "I have to queue the evaluation in Lemon, then check GoSB for results, but GoSB doesn't support subsampling so I have to write a Python script to subsample the outputs. Then I post results in Slack."
 
@@ -1635,7 +1585,6 @@ The dashboard uses `next export` for static build. **Key constraint:** No server
 - Tool switch with context preserved (same tool suite): low overhead (2 min)
 
 ### Future: Instrumentation
-
 If platform implements observability improvements, we can replace manual estimates with:
 - **Telemetry:** Timestamp when researcher switches between tools (browser tabs, API calls)
 - **Session tracking:** Reconstruct actual workflows from logs
@@ -1647,8 +1596,8 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 
 ## Implementation Plan
 
-### Week 1: Core Component
 
+### Week 1: Core Component
 1. Create `dashboard/src/app/fragmentation-cost/page.tsx`
 2. Build `TimelineComponent` (React + Tailwind)
 3. Add 3 workflows to `TimelineScenario[]` (Vu, Shubham, Elsie)
@@ -1657,7 +1606,6 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 **PR size:** ~400 lines (component + styles + data)
 
 ### Week 2: Integration & Polish
-
 1. Add to exec summary as featured section (with link to full timeline view)
 2. Add interaction: participant selector, workflow type filter
 3. Gather feedback from Chip + team
@@ -1666,7 +1614,6 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 **PR size:** ~200 lines
 
 ### Week 3 (Optional): Sankey Phase
-
 1. Install Recharts
 2. Build `ToolFlowDiagram` component
 3. Add tool flow data aggregation
@@ -1677,8 +1624,8 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 
 ## Measurement & Success Criteria
 
-### How We'll Know It Works
 
+### How We'll Know It Works
 ✅ **Stakeholder feedback:** "This makes the fragmentation cost clear. I didn't realize it was 5 tools per workflow."
 
 ✅ **Narrative shift:** "Unified observability" moves from "nice-to-have" to "business requirement" in planning discussions
@@ -1686,7 +1633,6 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 ✅ **Retention signal:** Fragmentation cost visualization added to leadership briefing deck for talent retention planning
 
 ### Metrics to Track
-
 - **Engagement:** How often do stakeholders view the fragmentation cost page?
 - **Citation:** Does the visualization appear in design docs, RFCs, or planning discussions?
 - **Influence:** Is the timeline mentioned in GPU+docs+observability priority discussions?
@@ -1695,14 +1641,13 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 
 ## Open Questions & Assumptions
 
-### Assumptions We're Making
 
+### Assumptions We're Making
 1. **Fragmentation cost is measurable:** We assume 2-5 min per context switch (HCI literature baseline)
 2. **Workflows are generalizable:** 3 workflows (Vu, Shubham, Elsie) represent broader patterns
 3. **Leadership cares about researcher experience:** The assumption that visibility = priority change
 
 ### Open Questions
-
 1. **Should we quantify in FTE cost?** (e.g., "5 researchers × 30 min/day × 250 work days = 104.2 FTE-days/year lost")
    - **Answer:** Maybe not in MVP. Start with per-workflow analysis; aggregate only if leadership asks.
 
@@ -1718,7 +1663,6 @@ But for now, **manual extraction from interviews is sufficient and accurate**.
 ---
 
 ## Conclusion
-
 The fragmentation cost visualization turns an abstract theme ("Flying Blind Without Observability") into a **concrete, visceral narrative** that leadership can see and measure.
 
 **Recommended path:**
@@ -1744,6 +1688,7 @@ The fragmentation cost visualization turns an abstract theme ("Flying Blind With
 
 ## What Changed
 
+
 ### 1. New Page: Fragmentation Cost (/fragmentation)
 Day-in-the-Life timeline visualization showing real researcher workflows with tool context switches marked and overhead quantified. 3 scenarios (Vu, Shubham, Elsie) + supporting signals (Shengji, Fuhui). Hero stats: 7.1 tools/person, 22 switches/week, 1.5 FTE/week lost.
 
@@ -1754,14 +1699,12 @@ Day-in-the-Life timeline visualization showing real researcher workflows with to
 - **ADDED:** Fragmentation Cost at position 3 (high visibility)
 
 ## Why
-
 - 10 nav items was overwhelming for stakeholders
 - Evidence, Hypotheses, Opportunities, UX Insights are all different lenses on the same theme data — tabs are more natural
 - Fragmentation Cost is the newest and most compelling finding — it deserves prominent placement
 - The heatmap is people's favorite → kept at prominent position 4
 
 ## Impact on Other Agents
-
 - All old routes still work — no breaking changes
 - If agents link to `/evidence`, `/hypotheses`, `/opportunities`, or `/ux-insights`, those pages still render
 - New canonical paths: `/analysis` for deep dive, `/fragmentation` for the cost visualization
@@ -1779,7 +1722,6 @@ Day-in-the-Life timeline visualization showing real researcher workflows with to
 **Priority:** CRITICAL (blocks dashboard deployment)
 
 ## Problem Statement
-
 The dashboard's `dashboard/src/data/theme-quotes.ts` file contains **placeholder participant names** instead of **real participant names from interviews**. This breaks research attribution and makes quotes unusable for stakeholder presentations.
 
 ### Current State (BROKEN):
@@ -1802,13 +1744,13 @@ The dashboard's `dashboard/src/data/theme-quotes.ts` file contains **placeholder
 - File header states: "NOTE: These are mock quotes for demonstration purposes"
 
 ## Root Cause Analysis
-
 1. **Quote extraction logic exists** (`dashboard/src/lib/interviews.ts`) but extracted quotes aren't being used in `theme-quotes.ts`
 2. **theme-quotes.ts was populated with placeholder data** for UI development/testing
 3. **Placeholder data was never replaced** with real quotes + real participant names
 4. **File header still says "mock quotes"** — not updated after development
 
 ## Impact Assessment
+
 
 ### Credibility Risk (HIGH):
 - Stakeholders see fake quotes with fake names
@@ -1827,6 +1769,7 @@ The dashboard's `dashboard/src/data/theme-quotes.ts` file contains **placeholder
 - Missing emotional resonance (pain signals)
 
 ## Recommended Solution
+
 
 ### Phase 1: Immediate Attribution Fix (Day 1)
 1. Replace all placeholder participant names with real names:
@@ -1880,7 +1823,6 @@ The dashboard's `dashboard/src/data/theme-quotes.ts` file contains **placeholder
    - Target: 6-7 quotes
 
 ## Validation Checklist
-
 - [ ] No placeholder participant names remain (Jordan, Casey, Quinn, Morgan, Riley, Alex, Taylor, Sam all gone)
 - [ ] File header no longer says "mock quotes for demonstration purposes"
 - [ ] All quotes have real participant names from interview corpus (Avi, Elsie, Fuhui, Shengji, Shubham, Vu, Wen, Yufan)
@@ -1891,7 +1833,6 @@ The dashboard's `dashboard/src/data/theme-quotes.ts` file contains **placeholder
 - [ ] Stakeholder review: Can team lead (Elsie) verify quote authenticity?
 
 ## Success Metrics
-
 1. **Attribution accuracy:** 100% of quotes match real participant names from interviews
 2. **Coverage completeness:** All 15 themes have 3-4+ supporting quotes
 3. **Quote quality:** Majority of quotes contain quantification or emotional resonance
@@ -1899,20 +1840,17 @@ The dashboard's `dashboard/src/data/theme-quotes.ts` file contains **placeholder
 5. **Deployment ready:** Dashboard can be presented to executives without "demo data" disclaimer
 
 ## Timeline
-
 - **Immediate (today):** Placeholder name replacement + header fix
 - **Week 1:** Real quote extraction + coverage gap closure
 - **Week 1 (end):** Stakeholder validation + dashboard deployment
 
 ## Decision
-
 **APPROVED:** Dashboard quote refresh is CRITICAL blocking issue. Must complete before next stakeholder presentation.
 
 Co-authored by: Apoc
 Reviewed by: [pending Chip Baker approval]
 
 ### 📌 Decision: Quote Extraction Pipeline Overhauled
-
 **Date:** 2026-07-09
 **By:** Switch (Data Visualizer)
 **Status:** SHIPPED
@@ -1939,10 +1877,10 @@ The theme extraction pipeline in `dashboard/src/lib/interviews.ts` was only surf
 **Context:** Fresh WorkIQ query of Project Orange community Teams channel (last ~2 months)
 
 ## What Changed
-
 Replaced 12 stale community themes with 11 fresh themes from WorkIQ data in `dashboard/src/app/themes/page.tsx`.
 
 ## Key Strategic Shifts
+
 
 ### 1. GPU Issues Now Three Distinct Signals
 - **Old:** Single "GPU Allocation & Job Window Visibility" theme
@@ -1992,7 +1930,6 @@ Replaced 12 stale community themes with 11 fresh themes from WorkIQ data in `das
 **Rationale:** Not just knowledge sharing — Teams channel IS the documentation. High cognitive load for researchers forced into infra debugging.
 
 ## Volume Calibration
-
 - **HIGH:** 6+ distinct threads over 2 months
 - **MEDIUM:** 3-5 distinct threads
 - **LOW:** 1-2 distinct threads
@@ -2000,7 +1937,6 @@ Replaced 12 stale community themes with 11 fresh themes from WorkIQ data in `das
 More precise than prior "mentioned multiple times" language.
 
 ## Sanitization Mapping
-
 - `brix` → `BuildCLI`
 - `brix-git` → `RepoSync`
 - `devbox` → `CloudDev`
@@ -2009,13 +1945,11 @@ More precise than prior "mentioned multiple times" language.
 - `cresco-penny` → `access-group`
 
 ## Implications for Other Agents
-
 - **Apoc (Counter-Analyst):** New priority management tool signal may warrant dedicated recommendation. IdentitySync delays could be quick win if fixable.
 - **Journey Mapper:** Environment confusion (4-way) and CloudDev-as-workaround patterns may inform journey map fragmentation.
 - **Mouse (Analyst):** Tribal knowledge pattern reinforces interview findings. Consider highlighting Teams channel dependency in next exec summary.
 
 ## What We Learned
-
 - WorkIQ data more granular than prior snapshot — specific failure modes vs broad categories
 - Community themes should track distinct failure modes, not generic categories
 - Volume levels based on thread counts more defensible than qualitative "multiple mentions"
@@ -2023,10 +1957,9 @@ More precise than prior "mentioned multiple times" language.
 - Sanitization must cover new tool names discovered in WorkIQ data
 
 ## Files Modified
-
 - `dashboard/src/app/themes/page.tsx` (lines 41, 53-174)
-### 2025-03-03: Marvin Attribution Framework
 
+### 2025-03-03: Marvin Attribution Framework
 **By:** Switch (Data Visualizer / Dashboard Developer)
 
 **What:** Built infrastructure to track and display where Marvin (external AI analyst) contributed insights to the dashboard. Includes data model, UI toggle, badge components, and integration log template.
@@ -2077,7 +2010,6 @@ This framework provides the plumbing before Marvin data arrives, so integration 
 ---
 
 ## Executive Summary
-
 Marvin's external AI analysis (140 citations from video sources) **strongly corroborates** the majority of our 15 existing dashboard themes with consistent, independent evidence. Key findings:
 
 1. **Corroborated (11/15 themes):** All major themes independently validated by Marvin across multiple insight sections
@@ -2094,8 +2026,8 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 
 ## Section-by-Section Analysis
 
-### **Marvin Section 1: Onboarding Experience** (Lines 2-36)
 
+### **Marvin Section 1: Onboarding Experience** (Lines 2-36)
 **Marvin Evidence:**
 - Mixed experiences depending on infra stability and team support
 - Overwhelming due to rapid infra evolution, fragmented docs, breaking changes
@@ -2119,7 +2051,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 2: Tooling and Workflow Pain Points** (Lines 37-79)
-
 **Marvin Evidence:**
 - Core tools (Lemon, GOSB, GOSB Metrics, OSB) essential but plagued by reliability, speed, usability issues
 - OSB specifically: slow loading, unintuitive UI, poor documentation, difficulty with subsampling/filtering
@@ -2149,7 +2080,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 3: GPU and Resource Management** (Lines 80-115)
-
 **Marvin Evidence:**
 - GPU allocation is major bottleneck: frequent hours-to-days waits
 - Unpredictable: GPUs available at inconvenient times (midnight), 6-hour claiming window, reallocation if missed
@@ -2184,7 +2114,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 4: Community, Support, and Knowledge Sharing** (Lines 117-146)
-
 **Marvin Evidence:**
 - Heavy reliance on community channels (Teams, internal chats, bi-weekly calls)
 - Access to key channels not universal; information siloed
@@ -2215,7 +2144,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 5: Usability and Product Maturity** (Lines 148-170)
-
 **Marvin Evidence:**
 - Steep learning curve: up to 6 months for proficiency
 - Even experienced users encounter frequent issues, must adapt to changes
@@ -2244,7 +2172,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 6: Customization and Flexibility** (Lines 171-181)
-
 **Marvin Evidence:**
 - Advanced teams want more control over training framework and infra
 - Orange's limitations/unclear customization options have pushed teams to open-source/third-party solutions
@@ -2266,7 +2193,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 7: Data Sharing and Collaboration** (Lines 182-189)
-
 **Marvin Evidence:**
 - Data sharing cumbersome: manual downloads/uploads, slow, error-prone
 - Desire for shared containers/storage (like SharePoint)
@@ -2290,7 +2216,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 8: Summary Table (Lines 192-201)**
-
 **Marvin Evidence (Structured Summary):**
 - Onboarding: overwhelming steps, unclear docs, infra changes → slow ramp-up, reliance on team help
 - Tooling: fragmented tools, slow/buggy UI, poor filtering → extra time, cognitive load, workarounds
@@ -2306,7 +2231,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ### **Marvin Section 9: What Users Want Most (Lines 202-212)**
-
 **Marvin Evidence (Synthesized Desires):**
 1. More stable, predictable infra (GPU, cluster management)
 2. Unified, up-to-date documentation (basic + advanced workflows, troubleshooting)
@@ -2324,7 +2248,6 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 ---
 
 ## Cross-Interview Convergence: Marvin ↔ Apoc Prior Analysis
-
 | Apoc Finding | Marvin Corroboration | Convergence Strength |
 |--------------|-------------------|-------------------|
 | GPU midnight trap (Elsie allocation at midnight, miss 6-hour window) | Marvin: "GPUs available at inconvenient times (midnight), 6-hour window" | **EXACT MATCH** — Independent external validation |
@@ -2342,8 +2265,8 @@ Marvin converges strongly with Apoc's prior fragmentation analysis, providing in
 
 ## Summary of Attribution Types
 
-### **CORROBORATED** (11/15 themes)
 
+### **CORROBORATED** (11/15 themes)
 Marvin independently confirms these dashboard themes with consistent, external evidence:
 
 1. **Documentation Gaps** — Marvin: "fragmented, outdated, insufficient"
@@ -2359,7 +2282,6 @@ Marvin independently confirms these dashboard themes with consistent, external e
 11. **OpenAI vs Microsoft Experience Gap** — Marvin: "users note OpenAI more stable, better documented, more user-friendly"
 
 ### **ENRICHED** (6 themes)
-
 Marvin adds quantified depth, operational nuance, or comparative context:
 
 1. **GPU Allocation Anxiety** → Adds: temporal distribution (midnight), SLA failure (6-hour window), behavioral adaptation (obsessive monitoring)
@@ -2370,14 +2292,12 @@ Marvin adds quantified depth, operational nuance, or comparative context:
 6. **Undocumented Complexity** → Adds: advanced workflow documentation gap distinct from basic onboarding; agentic training as adoption blocker
 
 ### **CHALLENGED** (1 theme)
-
 1. **Slowness during execution and monitoring** — Marvin evidence WEAK
    - Marvin mentions "slow loading" (OSB UI), "slow transfers" (cross-region), but not systemic execution slowness
    - May be secondary to other friction (monitoring tools slow because fragmented, not inherently slow)
    - **Recommendation:** Verify with direct Marvin video evidence; may need re-scoping to "Tool UI Performance" (narrow) vs. "Execution Speed" (broad)
 
 ### **NEW INSIGHTS** (3-4 major discoveries)
-
 1. **Expectation Gap: Product-Level Reliability vs. Research Platform Positioning** (Marvin Section 5)
    - Teams expect product-grade reliability, stability, testing
    - Orange positions as research platform with research-level stability
@@ -2409,7 +2329,6 @@ Marvin adds quantified depth, operational nuance, or comparative context:
 ---
 
 ## Community Themes Cross-Reference
-
 Marvin's insights also validate several **Community Signal themes** from Teams channel:
 
 | Community Theme | Marvin Corroboration | Confidence |
@@ -2426,7 +2345,6 @@ Marvin's insights also validate several **Community Signal themes** from Teams c
 ---
 
 ## Attribution Framework for marvin-attributions.ts
-
 For each Marvin corroboration/enrichment, the code should track:
 
 ```typescript
@@ -2474,8 +2392,8 @@ type MarvinAttribution = {
 
 ## Recommendations for Dashboard Integration
 
-### **Immediate (Dashboard v2.0)**
 
+### **Immediate (Dashboard v2.0)**
 1. **Add Marvin Attribution Toggle** (already built by Switch)
    - Show which themes have external validation from Marvin
    - Highlight corroboration vs. enrichment vs. new insights
@@ -2490,13 +2408,11 @@ type MarvinAttribution = {
    - Verify with Marvin video evidence if available
 
 ### **Week 1 (Validation)**
-
 1. Cross-check Marvin's "10% GPU failure rate" claim with infrastructure team
 2. Verify "6-month proficiency" against Elsie's measurement (should match)
 3. Confirm "midnight allocation + 6-hour window" is still accurate (not changed in recent releases)
 
 ### **Week 2 (New Themes)**
-
 1. Add "Multi-Cluster Coordination Complexity" theme (separate or cross-cut)
 2. Add "Advanced Workflow Documentation Gap" theme or expand Undocumented Complexity
 3. Consider "High-Touch Support Modality" as distinct from knowledge sharing
@@ -2504,7 +2420,6 @@ type MarvinAttribution = {
 ---
 
 ## Confidence and Limitations
-
 **High Confidence:** 11/15 corroborated themes + 6 enriched themes + strong convergence with Apoc's prior analysis
 
 **Medium Confidence:** New insights (expectation gap, multi-cluster, recipe/branch) — validated by Marvin but not yet triangulated with participant interviews
@@ -2520,7 +2435,6 @@ type MarvinAttribution = {
 ---
 
 ## Next Steps
-
 1. **Commit this analysis to git** with `Co-authored-by: Copilot` trailer
 2. **Update marvin-attributions.ts** with entries from Attribution Framework section above
 3. **Add toggle UI** to show Marvin validation on dashboard (Switch's framework)
@@ -2538,10 +2452,10 @@ Generated by Apoc · 2026-03-03
 **Status:** COMPLETE
 
 ## What Was Done
-
 Integrated all 9 sections of Marvin's insights analysis (`interviews/marvin/M-insights-summary3-3.md`) into the dashboard attribution framework. Created 33 attribution entries mapping Marvin's findings to existing themes and identifying new cross-cutting insights.
 
 ## Attribution Breakdown
+
 
 ### By Type
 - **Corroborated (14):** Marvin independently validated existing interview themes with external evidence
@@ -2555,7 +2469,6 @@ Integrated all 9 sections of Marvin's insights analysis (`interviews/marvin/M-in
 - **Low (0):** All insights had at least medium confidence
 
 ## Coverage
-
 **All 15 interview themes received attribution:**
 - Onboarding Overwhelm (3)
 - Documentation Gaps (3)
@@ -2578,8 +2491,6 @@ Integrated all 9 sections of Marvin's insights analysis (`interviews/marvin/M-in
 3. **Example-Driven Adoption** (marvin-032) — Lack of complex workflow examples blocks adoption
 4. **High-Touch Support** (marvin-033) — Desire for regular interactive platform engineer sessions
 
-## Key Findings
-
 ### Strong Alignment
 Marvin's analysis strongly corroborated interview findings with no contradictions. 42% of attributions were "corroborated" type—independently validating human analysis with external evidence.
 
@@ -2593,7 +2504,6 @@ Marvin Section 7 identified data sharing/collaboration as significant pain point
 Marvin independently confirmed fragmented, outdated documentation with strong user desire for detailed guides—adding specific insights about lag behind external partner code changes and need for deprecation tracking.
 
 ## Sanitization Applied
-
 All attribution descriptions follow team sanitization rules:
 - Mock participant names (Jordan, Morgan, Riley, Casey, Taylor, Alex, Sam, Quinn)
 - Generic tool names (BuildCLI, RepoSync, CloudDev, MetricsHub, ComputeGrid, JobScheduler, EvalBench, DataWarehouse)
@@ -2601,27 +2511,23 @@ All attribution descriptions follow team sanitization rules:
 - "External partner" or "external platform" replaces real company names
 
 ## Technical Verification
-
 - ✅ Dashboard builds without TypeScript errors (`npm run build`)
 - ✅ All 33 attributions correctly typed with required fields
 - ✅ Integration log updated with full breakdown
 - ✅ History.md updated with learnings
 
 ## Files Modified
-
 1. `dashboard/src/data/marvin-attributions.ts` — Populated with 33 real attribution entries (replaced examples)
 2. `interviews/marvin/integration-log.md` — Added complete integration history entry with breakdown
 3. `.ai-team/agents/switch/history.md` — Will be updated with learnings after this decision
 
 ## Next Steps
-
 1. **Stakeholder Review:** Share attribution breakdown with Chip to validate mappings
 2. **Dashboard Testing:** Test "Show Marvin Impact" toggle on `/themes` page to ensure badges appear correctly
 3. **Expansion:** Consider adding MarvinBadge components to other pages (exec summary, hypotheses, opportunities)
 4. **Gap Analysis:** Evaluate if data sharing/collaboration warrants promotion to full theme (currently insight-level)
 
 ## Learnings for Future Integrations
-
 - **Mapping process:** Read external analysis section-by-section, map each to existing themes first, then identify new insights
 - **Attribution types:** Use "corroborated" when external data independently validates, "enriched" when adding new dimensions, "new_insight" for uncovered patterns
 - **Confidence levels:** High for comprehensive evidence, medium for limited samples, low for suggestive-only
@@ -2629,7 +2535,6 @@ All attribution descriptions follow team sanitization rules:
 - **No forced challenges:** If external analysis aligns with interviews (as Marvin did), it's okay to have zero "challenged" attributions—trust the data
 
 ## Impact
-
 The dashboard now transparently tracks AI contribution to human research analysis. When stakeholders toggle "Show Marvin Impact," they'll see:
 - 🤖 badges next to 15 themes showing where Marvin contributed
 - Badge colors indicating contribution type (green=new, blue=confirmed, purple=enhanced)
@@ -2637,3 +2542,30 @@ The dashboard now transparently tracks AI contribution to human research analysi
 - Toggle stats showing 33 total contributions (14 corroborated, 16 enriched, 3 new insights)
 
 This makes AI-human collaboration visible and auditable—stakeholders can see where insights came from and evaluate AI contribution quality.
+# Decision: Marvin Toggle Visibility Fix
+
+**Date:** 2026-03-03
+**Author:** Switch (Data Visualizer)
+**Status:** IMPLEMENTED
+
+## Problem
+When toggling "Show Marvin Impact" on/off, the only visual change was a tiny 🤖 badge next to theme names in the left column — easily missed by users. The toggle appeared broken.
+
+## Solution
+Three targeted changes to make Marvin's impact clearly visible:
+
+1. **Theme row highlighting** — When toggle is ON, theme rows with Marvin attributions get a colored left border and subtle background tint based on contribution type (blue=corroborated, purple=enriched, green=new_insight, orange=challenged). When OFF, rows return to normal.
+
+2. **Marvin summary panel** — A gradient banner appears above the heatmap table when toggle is ON, showing: total counts by type, a legend for row colors, and a list of new insights (the most interesting contributions). Disappears cleanly when toggled OFF.
+
+3. **Larger MarvinBadge** — Badge upgraded from tiny "🤖 M" to a more readable "🤖 Corroborated/Enriched/etc." label with slightly larger padding and a subtle shadow.
+
+## Constraints Respected
+- Heatmap cell data/colors are NOT changed — Marvin didn't change what participants said
+- No themes added/removed based on toggle — only visual attribution indicators
+- Clean when OFF — no clutter, all Marvin indicators fully hidden
+- Sanitization rules applied (no real internal tool names)
+
+## Files Changed
+- `dashboard/src/app/themes/heatmap-client.tsx` — Added import, helper functions, summary panel, row highlighting
+- `dashboard/src/components/marvin-toggle.tsx` — Made MarvinBadge larger and more descriptive

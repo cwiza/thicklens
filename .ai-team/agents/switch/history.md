@@ -594,3 +594,7 @@ The old dedup rule kept each quote only in the theme with fewest participants (m
 **Key pattern:** The `.map()` on sorted themes was changed from arrow expression `(theme) => (...)` to block body `(theme) => { ... return (...) }` to allow computing `marvinType` per row before JSX.
 
 **Convention confirmed:** Marvin indicators are purely visual overlays — they NEVER change heatmap cell data, severity colors, or theme inclusion. Toggle ON = add attribution layer; toggle OFF = remove it completely.
+
+## Learnings (2025-07-15)
+
+- **Chip's preference: evidence-only data in heatmap, no keyword inference.** Inferred cells (keyword-matched only, no direct quotes) were removed entirely — they added noise. The heatmap now only shows cells backed by direct verbatim quotes. The `inferenceEvidence` computation, `SEVERITY_COLORS_INFERRED`, the Inferred Themes accordion, and all related filter/rendering logic were removed from both `page.tsx` and `heatmap-client.tsx`. The extraction pipeline in `interviews.ts` was left untouched — filtering happens at the component level.

@@ -55,3 +55,9 @@ No new agent needed for quotes and insights work:
 1. Replace placeholder names with real participant names in `theme-quotes.ts` (Phase 1)
 2. Extract high-quality quotes from interview corpus to fill coverage gaps (Phases 2-3)
 3. Validate with stakeholders before next presentation
+
+## Community Signal Refresh (WorkIQ)
+**Requested by:** Chip Baker  
+**Agent:** Switch  
+**What:** Refreshed community signal section with live WorkIQ data from Project Orange Teams channel. 12 stale themes replaced with 11 fresh themes. New signals: GPU priority tool broken, access propagation delays, 4-way environment confusion, platform reliability as standalone theme.  
+**Commit:** 5a1e6de

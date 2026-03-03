@@ -1138,6 +1138,77 @@ These are independent work streams that can run in parallel (docs and observabil
 **For:** Dashboard Developer Team / Product Leadership  
 **Derived from:** 8 participant interviews + workflow analysis + .ai-team decision records  
 **Artifact location:** `/fragmentation-cost-map.md` (detailed 38k analysis)
+
+---
+
+## 📌 Decision: Remove Inference-Based Content from Heatmap (2026-03-03)
+**Date:** 2026-03-03  
+**Author:** Chip Baker (via Copilot) and Switch (Data Visualizer)  
+**Status:** SHIPPED
+
+**What:** Removed keyword-inference-based cells and themes from the heatmap. Only direct-quote-backed data surfaces now — inferred cells added noise, not signal.
+
+**Changes Made:**
+- Removed `inferenceEvidence` computation block from `dashboard/src/app/themes/page.tsx`
+- Removed `inferredThemes` variable and related props
+- Removed `SEVERITY_COLORS_INFERRED` constant and inferred cell rendering from `heatmap-client.tsx`
+- Removed "Inferred Themes" accordion section (~95 lines)
+- Updated cell rendering: only shows data backed by direct quotes; gray for missing quotes
+- Removed inferred evidence display from slideout and theme definition panels
+- Updated "How themes are discovered" explanation text
+
+**Preserved:**
+- All direct theme data, quotes, and severity calculations
+- Theme definitions and community signals
+- Marvin toggle and attribution framework
+- Signal quality badges (Strong/Moderate)
+- Pain point drill-down functionality
+- Community Signal accordion section
+
+**Rationale:** Evidence-only data keeps the heatmap honest. Keyword-inferred cells generated false positives from generic keyword overlap, adding visual noise that undermined stakeholder trust in research findings.
+
+**Verification:** `npm run build` passes with zero TypeScript errors.
+
+---
+
+## 📌 Decision: Marvin Integration Completion (2026-03-03)
+**Date:** 2026-03-03  
+**Author:** Switch (Data Visualizer) and Apoc (Cross-Reference Analyst)  
+**Status:** SHIPPED
+
+**What:** Completed end-to-end Marvin (external AI analyst) integration into dashboard. 33 attribution entries map Marvin insights to existing interview themes and identify new cross-cutting patterns.
+
+**Attribution Breakdown:**
+- **Corroborated (14):** Marvin independently validated 14 interview themes
+- **Enriched (16):** Marvin added depth/nuance to 16 theme instances
+- **New Insights (3):** Data sharing, customization, high-touch support patterns not in interviews
+- **Challenged (0):** No contradictions found
+
+**Key Marvin Validations:**
+- 6-month proficiency ramp (corroborates Elsie's measurement)
+- Midnight GPU allocation + 6-hour window (exact match with interview findings)
+- Workaround overhead (dummy scripts, manual processes as rational adaptation)
+- Tool fragmentation cognitive load (independent diagnosis of context-switching cost)
+- Support modality mismatch (async docs vs. desired high-touch sessions)
+
+**New Insights from Marvin:**
+1. **Expectation Gap:** Teams expect product-level reliability but Orange is research platform
+2. **Multi-Cluster Coordination:** Cross-region transfers, access delays, cluster fragmentation
+3. **Advanced Workflow Documentation:** Agentic training and complex examples missing
+4. **High-Touch Support:** Desire for interactive platform engineer sessions vs. async channels
+
+**Files Modified:**
+- `dashboard/src/data/marvin-attributions.ts` — 33 real attribution entries
+- `dashboard/src/app/themes/heatmap-client.tsx` — Marvin badge visibility enhancements
+- `dashboard/src/components/marvin-toggle.tsx` — Summary panel + row highlighting
+- `interviews/marvin/integration-log.md` — Complete integration history
+
+**Technical Verification:** `npm run build` passes; toggle works; Marvin badges visible when enabled.
+
+**Next Steps:** Stakeholder review of attribution mappings; promote new insights to full themes if evidence grows.
+
+---
+
 # Technical Design: Fragmentation Cost Visualization
 
 **Date:** 2026-02-27  

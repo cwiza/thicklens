@@ -565,6 +565,9 @@ const KEYWORD_SYNONYMS: Record<string, string[]> = {
   complexity: ["complicated", "convoluted"],
   observability: ["visibility", "monitoring", "telemetry"],
   breakdown: ["broken", "crashing", "crash"],
+  workflow: ["multi-step", "workaround", "manual process"],
+  tooling: ["tool", "tools", "recipe", "CLI", "interface", "dashboard", "UI"],
+  pipeline: ["script", "command", "automation"],
 };
 
 function expandKeywords(keywords: string[]): string[] {

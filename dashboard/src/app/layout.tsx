@@ -20,7 +20,6 @@ export const metadata: Metadata = {
 
 const navItems = [
   { href: "/", label: "Overview", icon: "📊" },
-  { href: "/exec-summary", label: "Exec Summary", icon: "📑" },
   { href: "/interviews", label: "Interviews", icon: "📝" },
   { href: "/themes", label: "Theme Heatmap", icon: "🔥" },
   { href: "/evidence", label: "Evidence Explorer", icon: "💬" },
@@ -28,7 +27,6 @@ const navItems = [
   { href: "/opportunities", label: "Opportunities", icon: "🎯" },
   { href: "/ux-insights", label: "UX Insights", icon: "💡" },
   { href: "/workflows", label: "Workflows", icon: "🗺️" },
-  { href: "/squad-log", label: "Squad Log", icon: "🤖" },
 ];
 
 export default function RootLayout({

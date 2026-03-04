@@ -35,6 +35,8 @@ const themeDefinitions: Record<string, string> = {
     "Researchers with OpenAI experience describe better integrated tooling, notifications, and chatbot-driven debugging — creating unfavorable comparisons and talent retention risk.",
   "Slowness during execution and monitoring":
     "Execution and monitoring workflows are sluggish — long job waits, slow dashboards, and compounding delays across the research cycle.",
+  "Tools & Workflow Friction":
+    "Platform tools (recipe builders, evaluation UIs, CLIs) require workarounds, break without changelogs, and force multi-step manual processes — researchers spend more time fighting tooling than using it.",
 };
 
 // --- Community Signal: static data from Teams channel analysis ---
@@ -146,7 +148,7 @@ const communityThemes: CommunityTheme[] = [
     name: "RepoSync Creation Failures", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Environment Instability"],
+    overlapsWith: ["Environment Instability", "Tools & Workflow Friction"],
     description: "RepoSync repositories stuck in creation loops for hours, blocking development workflows.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Threads report RepoSync failing to complete creation, stuck in loops, or timing out. Blocks daily development — researchers cannot clone repos or sync changes. Requires manual intervention or waiting for eventual success. No clear troubleshooting path or status visibility.",
@@ -182,6 +184,7 @@ const themeSeverityOverrides: Record<string, string> = {
   "Undocumented Complexity": "high",
   "OpenAI vs Microsoft Experience Gap": "moderate",
   "Slowness during execution and monitoring": "moderate",
+  "Tools & Workflow Friction": "high",
 };
 
 export default function ThemesPage() {
@@ -230,6 +233,30 @@ export default function ThemesPage() {
         theme.quotes.push({ text: cq.quote, participant: cq.participant });
       }
     }
+  }
+
+  // Ensure curated themes that weren't extracted still appear in the heatmap
+  for (const [themeName, curatedQuotes] of Object.entries(themeQuotes)) {
+    if (curatedQuotes.length === 0) continue;
+    if (themes.some((t) => t.theme === themeName)) continue;
+    const uniqueParticipants = [
+      ...new Set(curatedQuotes.map((cq) => cq.participant)),
+    ];
+    themes.push({
+      theme: themeName,
+      keywords: themeName
+        .toLowerCase()
+        .replace(/[&/\\#+()$~%.'"!:*?,<>{}[\]—–-]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 3),
+      participants: uniqueParticipants,
+      quotes: curatedQuotes.map((cq) => ({
+        text: cq.quote,
+        participant: cq.participant,
+      })),
+      severity: (themeSeverityOverrides[themeName] as "blocker" | "friction" | "paper-cut") || "paper-cut",
+      count: uniqueParticipants.length,
+    });
   }
 
   // Only show themes with direct quote evidence

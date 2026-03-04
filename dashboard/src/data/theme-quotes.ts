@@ -363,4 +363,172 @@ export const themeQuotes: Record<string, ThemeQuote[]> = {
       context: "describing slowness of discovery when training command signatures change",
     },
   ],
+
+  "Tools & Workflow Friction": [
+    {
+      quote: "When I use the old recipe to submit a job, it'll send an error to me that X argument is not available and I just removed them one by one.",
+      participant: "Fuhui",
+      context: "describing blind trial-and-error when recipe configs break without changelogs",
+    },
+    {
+      quote: "If we really want to find the replacement arguments, that will take a lot of time.",
+      participant: "Fuhui",
+      context: "quantifying cost of undocumented recipe argument changes",
+    },
+    {
+      quote: "OSB output is only like text tool, right? It doesn't. It cannot include metadata.",
+      participant: "Vu",
+      context: "identifying missing multimodal/metadata support in evaluation tool as a gap",
+    },
+    {
+      quote: "If you ask about tooling then I I would put OSB.",
+      participant: "Vu",
+      context: "naming OSB as the top tooling pain point when asked directly",
+    },
+    {
+      quote: "It take forever to load like 1 scenario.",
+      participant: "Vu",
+      context: "describing extreme slowness of the evaluation tool interface",
+    },
+    {
+      quote: "I have no idea how I can do subsampling with with with Go SB.",
+      participant: "Vu",
+      context: "revealing missing evaluation workflow feature forcing workarounds",
+    },
+    {
+      quote: "Depending on how you like what branch that you are on and what code you are trying to run, you could run into dependency mismatches… anytime you want to change branches you have to delete the dev box and make a new one. And that's just like an annoying workflow.",
+      participant: "Avi",
+      context: "describing dev box branch-switching as destructive and friction-heavy",
+    },
+    {
+      quote: "Most of framework doesn't work out of box, so you need to do a lot of modification to make it work on your scenarios.",
+      participant: "Yufan",
+      context: "explaining why agentic training requires extensive custom tooling beyond platform defaults",
+    },
+    {
+      quote: "Sometimes you you find for certain steps different people will have different errors.",
+      participant: "Yufan",
+      context: "describing inconsistent pipeline behavior across users during setup",
+    },
+    {
+      quote: "I think following the setup guide was not very hard and it was pretty straightforward. It's just too many steps and it took some time, like hours.",
+      participant: "Fuhui",
+      context: "quantifying multi-step setup workflow as taking hours despite being straightforward",
+    },
+    {
+      quote: "Most of the times the tools is the bottleneck… sometimes the tool would be down and we don't know why it really block us.",
+      participant: "Wen",
+      context: "identifying tool reliability as the primary daily workflow bottleneck",
+    },
+    {
+      quote: "It is a bit slow, so I'll just SSH to the training job that I created last night.",
+      participant: "Wen",
+      context: "showing slow UI forces SSH workaround for daily training access",
+    },
+    {
+      quote: "I usually need to hit the code to understand like what what something is really working there.",
+      participant: "Shengjie",
+      context: "describing reading source code as the only way to understand tool behavior",
+    },
+    {
+      quote: "Two months later another another person shared with me his evaluation script.",
+      participant: "Shengjie",
+      context: "showing 2-month discovery delay for critical workflow tooling shared informally",
+    },
+    {
+      quote: "Those CAS logs are quite noisy.",
+      participant: "Shubham",
+      context: "describing poor signal-to-noise in container service logging tools",
+    },
+    {
+      quote: "There was really no documentation, so I got stuck on this for a while. I only like got the solution by posting in like the support channel and like talking to people there.",
+      participant: "Avi",
+      context: "forced to rely on informal support channels due to missing documentation",
+    },
+    {
+      quote: "We kind of just like had the communal knowledge within my my team and just shared that around.",
+      participant: "Avi",
+      context: "tribal knowledge as the only reliable learning mechanism due to absent docs",
+    },
+    {
+      quote: "The biggest one I keep hearing from my team is oh. The GPUs got allocated to me at midnight and then by the time I woke up at like 6:00 AM, you know, I I I missed a six hour window and now I don't get those GPUs, right? Which is just broken.",
+      participant: "Elsie",
+      context: "GPU allocation timing doesn't account for human schedules, causing lost capacity",
+    },
+    {
+      quote: "Very rarely does anything ever work for us, right? Rarely. It's usually not exaggerating 0% of the time that something works.",
+      participant: "Elsie",
+      context: "platform features claimed to work often fail in real production scenarios",
+    },
+    {
+      quote: "The best solution for me was to restart my laptop and. Yeah, it happens almost every other day.",
+      participant: "Fuhui",
+      context: "Tailscale connectivity failures force full system restart every 1-2 days",
+    },
+    {
+      quote: "Our cluster is always busy. So when I want to like start a new job it will almost always need to wait for.",
+      participant: "Shengjie",
+      context: "perpetual cluster congestion creates constant workflow bottleneck",
+    },
+    {
+      quote: "Many times I get a cluster at midnight and before I wake up it has been released.",
+      participant: "Shengjie",
+      context: "idle timeout plus off-hours allocation means losing GPUs before use",
+    },
+    {
+      quote: "Two months back almost gosw metrics was sort of unreliable.",
+      participant: "Shubham",
+      context: "critical observability tool had reliability issues blocking debugging workflows",
+    },
+    {
+      quote: "If there is a direct way for me to reach the root cause of it, I would say probably not.",
+      participant: "Shubham",
+      context: "no self-serve debugging path in CAS/logging tools forces escalation",
+    },
+    {
+      quote: "Sometimes it feels like unfair to kind of ping folks for something that they might not even have any idea about.",
+      participant: "Shubham",
+      context: "tool limitations force inefficient human escalation paths",
+    },
+    {
+      quote: "Yeah, it's, uh, I think it's really painful, right? Um, especially for newcomer.",
+      participant: "Vu",
+      context: "overall Orange workflow creates friction especially during onboarding",
+    },
+    {
+      quote: "There are two issue, one is that it's slow, so everybody knows.",
+      participant: "Vu",
+      context: "OSB slowness is a known unresolved tool friction point",
+    },
+    {
+      quote: "I would love the infra to be like much more stable.",
+      participant: "Vu",
+      context: "infrastructure instability is the top workflow friction signal",
+    },
+    {
+      quote: "Every scientist have to serve like 2 roles.",
+      participant: "Vu",
+      context: "poor tool abstraction forces scientists to become infrastructure engineers",
+    },
+    {
+      quote: "It took me over 2 weeks… at that time like I waited for UB key for around one week and then after I got the UB key I need to add myself manually.",
+      participant: "Wen",
+      context: "onboarding has sequential manual steps creating multi-week friction",
+    },
+    {
+      quote: "There was some documents about how to set up the pipeline, but actually it has a lot of branches and you don't know which branch you should choose.",
+      participant: "Yufan",
+      context: "documentation provides branching paths with no guidance on which to follow",
+    },
+    {
+      quote: "Even you know the problems, you don't know which one you should, uh, reach out to to fix that.",
+      participant: "Yufan",
+      context: "ambiguous escalation paths block users even when they identify the problem",
+    },
+    {
+      quote: "It was like very tedious to get get through all this setup so so we we just go go for the.",
+      participant: "Yufan",
+      context: "tool setup friction high enough to cause team migration away from platform",
+    },
+  ],
 };

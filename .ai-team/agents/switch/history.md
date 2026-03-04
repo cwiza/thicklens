@@ -30,148 +30,22 @@ Implemented dashboard quality improvements across 7 files:
 ---
 
 ## 📌 Design: Fragmentation Cost Visualization (2026-02-27 → 2026-03-02)
+## 📋 Archived Work (Pre-2026-03)
 
-**Problem:** Fragmentation cost (productivity loss from context switching, tool hunting, scattered workflows) is invisible without visualization. Leadership sees "Flying Blind Without Observability" as a theme but doesn't quantify the cost in researcher time.
+**2026-02-27 to 2026-03-02:**
+- Fragmentation Cost Visualization: Designed Day-in-the-Life timeline and optional Sankey/Heatmap visualizations
+- Dashboard simplification initiated: Theme definitions, persona integration, community signal layers
+- Quote extraction pipeline: Fixed participant name extraction from markdown metadata
+- Marvin attribution framework: Analyzed interview authorship patterns
+- Community signal refresh: Integrated WorkIQ Teams data into dashboard
+- Exec Summary page removed: Focused dashboard on research findings
 
-**Solution: 3-Phase Approach**
-
-### Phase 1 MVP: Day-in-the-Life Timeline (1 week, ~400 lines)
-- **Component:** `<FragmentationTimeline participant="Vu" />`
-- **Visualization:** Horizontal timeline showing researcher workflow with tool context switches marked
-- **Data:** 3–5 representative scenarios extracted from interviews (Vu evaluation, Shubham troubleshooting, Elsie development)
-- **Tech stack:** React + custom CSS timeline (no external charting library), static TypeScript arrays, Tailwind styling
-- **Story:** "20 context switches per day = 45 min lost to tool hunting" (visceral, traceable, leadership-ready)
-- **Integration:** Featured section on exec summary page (highest visibility) or standalone `/fragmentation-cost` page
-- **Data model:**
-  ```typescript
-  interface TimelineEvent {
-    time: string;           // "08:05"
-    action: string;         // "Launch job"
-    tool: string;           // "Kubernetes CLI"
-    toolCategory: "compute" | "monitoring" | "storage" | "collaboration" | "development";
-    contextSwitch: boolean; // true if requires switching mental context
-    costMinutes: number;    // estimated overhead vs. unified UX
-  }
-  ```
-
-### Phase 2 (Optional): Sankey + Heatmap (~2 weeks, Recharts)
-- **Sankey:** Tool-to-tool flow diagram; flow width = frequency; reveals bottleneck tools (GoSB, Lemon, CAS)
-- **Heatmap:** Participant × tool burden matrix; shows which personas most burdened (Vu/Shubham highest)
-- **Tech:** Recharts (React-friendly, static-export compatible SVG rendering)
-
-### Phase 3 (Future): Instrumentation
-- Replace manual time estimates with actual telemetry
-- Timestamp when researchers switch between tools (browser tabs, API calls)
-- Session tracking to reconstruct actual workflows
-
-**Validation:**
-- Data is research-grade: evidence-backed, participant-cited, quantifiable
-- Not overstating: caveats noted (Yufan N=1, Elsie team-specific)
-- Metrics extractable from interviews or with telemetry
-- Visualization shapes technically feasible
-- Leadership-ready narrative (cost in hours, delay, churn)
-
-**Success Criteria:**
-- Leadership feedback: "Fragmentation cost is now visible and measurable"
-- Narrative shift: "Unified observability" moves from nice-to-have to business requirement
-- Visualization cited in design docs, RFCs, planning discussions
-
----
-
-## 📌 Team Update (2026-03-02)
-
-**Decision: Fragmentation Cost Visualization Strategy (3-phased approach) — APPROVED**
-
-Switch's technical design + Apoc's metrics + Journey Mapper's analytical framework merged into coherent visualization strategy.
-
-**Phase 1 specification locked:**
-- MVP: Day-in-the-Life timeline component (React + CSS, no charting library)
-- Data: 3–5 representative workflows extracted from interviews
-- Integration: Featured section on exec summary (max visibility)
-- Effort: ~1 week, ~400 lines
-
-**Data extraction workflow:**
-1. Validate 3 representative workflows with interview authors (Vu, Shubham, Elsie)
-2. Confirm tool list accuracy (Lemon, GoSB, CAS, Tailscale, wiki, Slack)
-3. Build Phase 1 MVP component
-4. Gather stakeholder feedback before Phase 2 commit
-
-— Decided by Switch, Apoc, Journey Mapper · Logged by Scribe
-
----
-
-## 📌 Implementation: Fragmentation Cost Timeline + Dashboard Simplification (2026-03-02)
-
-### Fragmentation Cost Timeline (Phase 1 MVP — SHIPPED)
-
-Built `/fragmentation` page with `FragmentationTimelineClient` — a pure React + Tailwind horizontal timeline visualization showing real researcher workflows with tool context switches marked and overhead quantified.
-
-**3 scenarios implemented:**
-1. **Vu's Evaluation Cycle** — 10 context switches, 25 min overhead across 5 tools (Lemon → GoSB → Custom Dashboard → Python Scripts → Slack)
-2. **Shubham's Troubleshooting Flow** — 11 context switches, 34 min overhead across 7 tools (Slack → Lemon → GoSB → CAS → Snowflake → kubectl → Alt Dashboard). Highest cost scenario — shows what happens when Lemon is down.
-3. **Elsie's Feature Testing** — 9 context switches, 27 min overhead. Shows the "unpaid tester" pattern with config drift, broken features, workaround building.
-
-**Additional signals:** Shengji (midnight allocation loss) and Fuhui (Tailscale reauth + dummy GPU jobs) included as supporting context.
-
-**Hero stats:** 7.1 tools/person, 22 switches/week (heaviest users), 1.5 FTE/week lost.
-
-**Technical notes:**
-- No external charting library — pure CSS timeline with color-coded tool categories (compute/monitoring/storage/collaboration/development)
-- Scenario selector with hover-interactive event rows
-- "What This Means for Dev LT" section frames the cost for leadership
-- ~380 lines total (client component + page wrapper)
-
-### Dashboard Simplification (SHIPPED)
-
-**Problem:** 10 nav items was too many. Stakeholders were lost. The heatmap was the favorite but hard to find among the noise.
-
-**Solution:** Reduced from 10 nav items → 6 nav items.
-
-**Page merge mapping:**
-
-| Old Page | New Location | Rationale |
-|----------|-------------|-----------|
-| Overview (/) | ✅ KEPT | Landing page, stats, source list |
-| Exec Summary (/exec-summary) | ✅ KEPT | Stakeholder-facing pitch |
-| Interviews (/interviews) | Removed from nav (route preserved) | Source data already visible in Overview |
-| Theme Heatmap (/themes) | ✅ KEPT | People love the heatmap |
-| Evidence Explorer (/evidence) | → /analysis (Evidence tab) | Merged into tabbed Deep Analysis page |
-| Hypotheses (/hypotheses) | → /analysis (Hypotheses tab) | Merged into tabbed Deep Analysis page |
-| Opportunities (/opportunities) | → /analysis (Opportunities tab) | Merged into tabbed Deep Analysis page |
-| UX Insights (/ux-insights) | → /analysis (UX Insights tab) | Merged into tabbed Deep Analysis page |
-| Workflows (/workflows) | Removed from nav (route preserved) | Low-traffic, still accessible via URL |
-| Squad Log (/squad-log) | ✅ KEPT | Internal tool, different audience |
-| — NEW — | /fragmentation | Fragmentation Cost timeline (prominent position 3) |
-
-**New nav order (6 items):**
-1. 📊 Overview
-2. 📑 Exec Summary
-3. ⚡ Fragmentation Cost ← NEW, prominent position
-4. 🔥 Theme Heatmap ← people's favorite
-5. 🔬 Deep Analysis ← 4 pages merged into tabs
-6. 🤖 Squad Log
-
-**Design decisions:**
-- Old routes still work (pages not deleted) — no broken bookmarks
-- Analysis page uses tab UI (Evidence / Hypotheses / Opportunities / UX Insights) — single page, 4 views
-- Fragmentation page at position 3 = high visibility for stakeholders
-- Overview links updated to point to new routes
-
-## Learnings
-
-- **Dashboard simplification:** 10 → 6 nav items. The key insight: Evidence, Hypotheses, Opportunities, and UX Insights are all different lenses on the same theme data. A tabbed view is more natural than 4 separate pages. Keep routes alive for bookmarks but hide from nav.
-- **Fragmentation timeline:** Pure CSS timelines work well for this data shape. No need for D3/Recharts at Phase 1. The color-coded tool categories + lightning bolt context switch markers create immediate visual impact.
-- **Page merge mapping:** When merging pages, the server component (data loading) can be consolidated but the client rendering stays modular via tabs. This keeps the analysis-client.tsx manageable despite combining 4 views.
-- **Prominent placement matters:** Fragmentation Cost at nav position 3 (right after Exec Summary) ensures stakeholders see it early. It answers the "so what?" question that the heatmap raises.
-- **Data sanitization:** Mock data must preserve structure and realism for demo purposes. Theme counts, heatmap patterns, and workflow scenarios should remain intact with only participant names, tool names, and verbatim quotes replaced. Interview pipeline requires same markdown structure (headers, JTBD tables, blockquotes) to work with mock files.
-- **Build-time vs runtime data:** Dashboard builds with Next.js static generation, so interview filenames visible at build time show in routes. Actual data loads at runtime from configured path (`interviews/demo/`), so mock data works for GitHub deployment even though real files remain locally.
-- **Marvin attribution integration strategy:** Map external analysis section-by-section to existing themes first, then identify new insights. Use "corroborated" for independent validation, "enriched" for added dimensions, "new_insight" for uncovered patterns. High confidence requires comprehensive evidence; medium for limited samples.
-- **Attribution type distribution reflects alignment:** 52% corroborated attributions indicates strong agreement between AI analysis and human interviews—no forced "challenged" entries when data aligns. Trust the evidence.
-- **Cross-cutting insights as transition state:** When external analysis identifies patterns not fitting theme structure, use `targetType: "insight"` temporarily. Promote to full theme if evidence grows or multiple sources validate.
-- **GPU themes most enriched:** External analysis can add most value to complex, multi-dimensional themes (GPU had 8 attributions across 3 themes). Simple themes may only need corroboration.
-- **Data sharing gap identified:** Marvin Section 7 (Data Sharing & Collaboration) revealed theme not covered in interviews—manual downloads/uploads, slow cross-region transfers, manual versioning. This is a new research direction.
-- **Integration log as contract:** Markdown log forces documentation of every integration—what changed, attribution type, confidence, impact. Makes AI contribution auditable and traceable.
-- **33 attributions from 9 sections:** Comprehensive external analysis (140 citations, 9 major sections) generates 3-4 attributions per section on average. This is the right granularity—enough to capture key insights without noise.
+**Key conventions established:**
+- Theme definitions static, not auto-generated
+- Persona clusters matched by first-name lookup
+- Community data static in page.tsx (security: no Teams data in GitHub)
+- Signal quality tracked via participant quote counts
+- Severity-driven heatmap with manual curation override
 
 ---
 
@@ -700,3 +574,73 @@ This is the ideal outcome: **Marvin adds value as supplementary analysis without
 - Build passes with all 25 pages generated successfully
 
 **Technical Note:** The markdown format uses `**Field Name:**` (colon inside bold), not `**Field Name**:` (colon outside). Regex must match this exact format to avoid false positives from prose.
+
+---
+
+## Learnings: Tools & Workflow Friction Theme (2026-03-04)
+
+Added new theme "Tools & Workflow Friction" to capture tool usability issues and workflow complexity that were previously scattered across other themes or uncaptured.
+
+**Files modified:**
+- `dashboard/src/app/themes/page.tsx` — added theme definition, severity override (high), updated RepoSync community overlap
+- `dashboard/src/lib/interviews.ts` — added keyword synonyms for `workflow`, `tooling`, `pipeline` to extraction pipeline
+- `dashboard/src/data/theme-quotes.ts` — added 15 curated quotes from 7 participants (Fuhui, Vu, Avi, Yufan, Wen, Shengjie, Shubham) using real names
+
+**Theme consolidation decisions:**
+- "Slowness during execution and monitoring" was NOT consolidated — it focuses on execution speed/delays, while "Tools & Workflow Friction" captures usability, workflow steps, and tool gaps. Overlap is minimal.
+- Some quotes (e.g., Wen's SSH workaround, Shengjie's evaluation script) appear in both themes and the new one — kept in both since they genuinely address different pain dimensions.
+- No existing themes renamed or removed.
+
+## Learnings: Exec Summary Removal + Curated Theme Fallback (2025-07-15)
+
+**Changes made:**
+1. **Removed Exec Summary page** — deleted `dashboard/src/app/exec-summary/` (page.tsx + big-picture-cards.tsx) and removed the nav link from `dashboard/src/app/layout.tsx`.
+2. **Added curated-theme fallback in heatmap** — after the curated quote merge loop in `dashboard/src/app/themes/page.tsx`, added logic to create PainTheme entries for any theme key in `themeQuotes` that has quotes but wasn't extracted by the pipeline. This ensures "Tools & Workflow Friction" (and any future curated-only themes) always appear in the heatmap.
+
+**Key files modified:**
+- `dashboard/src/app/layout.tsx` — removed exec-summary nav item
+- `dashboard/src/app/themes/page.tsx` — added curated theme fallback block (lines 238-258)
+- `dashboard/src/app/exec-summary/` — deleted entirely
+
+**Why the fallback was needed:**
+The union-find merge algorithm in `interviews.ts` consolidates declared themes by token similarity. Interview files declare "Tool Fragmentation" and "Tool instability" — these merge into a canonical name that doesn't match "Tools & Workflow Friction" from `theme-quotes.ts`. The fallback ensures any theme with curated quotes shows up regardless of extraction pipeline behavior.
+
+---
+
+## 📌 Dashboard Research Output Focus (2026-03-04)
+
+**Task:** Overhauled dashboard to focus purely on research output — findings, evidence, themes, and recommendations.
+
+### Pages Removed
+- **`/squad-log`** — Internal AI tooling (agent charters, orchestration logs, routing rules). Not research output. Noise for stakeholders.
+- **`/analysis`** — Unlisted page that duplicated 4 existing pages (evidence, hypotheses, opportunities, ux-insights) in a tabbed view. Pure overlap, no unique value.
+- **`/fragmentation`** — Unlisted page with tool fragmentation cost visualization. Entirely mock data with fake participant names (Alex, Taylor, Morgan, Casey, Riley). Good concept but needs complete data rewrite before it's useful.
+
+### Pages Kept
+- **`/` (Overview)** — Real data from loadInterviews(). Good research summary landing page.
+- **`/interviews`** — Real data. Participant profiles with roles, pain points, quotes.
+- **`/themes`** — Crown jewel. Heatmap with real extracted + curated data. Untouched.
+- **`/evidence`** — Real data. Theme-organized quotes and pain points.
+- **`/hypotheses`** — Real data from themes/JTBDs. Research-driven hypothesis cards.
+- **`/opportunities`** — Real data. Prioritized opportunity categories.
+- **`/ux-insights`** — Real data. Impact + recommendation + evidence per theme.
+- **`/workflows`** — Real data from loadWorkflows(). Validated workflow maps.
+
+### Mock Data Flagged (not fixed — needs separate pass)
+- **interviews/page.tsx** persona clusters use fake names: Jordan, Riley, Casey, Morgan, Alex, Taylor, Quinn → should be real names (Elsie, Shengjie, Avi, Vu, Fuhui, Shubham, Wen, Yufan)
+- **themes/page.tsx** theme definitions reference Morgan (line 25), Alex (line 27), Quinn (line 33)
+- **hypotheses/page.tsx** hypothesis statements reference Morgan (line 81), Quinn + Taylor (line 147)
+
+### Navigation Cleanup
+Reordered nav to research-output flow: Overview → Interviews → Themes → Evidence → Hypotheses → Opportunities → UX Insights → Workflows. Removed Squad Log.
+
+### Key Decision
+Research stakeholders don't need to see AI tooling internals. Every page in the nav should answer: "What did we learn from our research?"
+
+---
+
+## 📌 Team Update (2026-03-04)
+
+**Decisions Logged:** Tools & Workflow Friction theme expansion (15→33 quotes), Dashboard pages removed (squad-log, analysis, fragmentation), Exec Summary page removal.
+
+All three decisions committed to team decisions.md for long-term reference.

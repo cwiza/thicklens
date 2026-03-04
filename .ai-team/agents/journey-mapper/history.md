@@ -132,3 +132,9 @@ Fragmentation costs are **visualizable as:**
 
 **Deliverable:** `/fragmentation-cost-map.md` (38k comprehensive analysis for dashboard developers)
 📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten
+
+---
+
+## 📌 Team Update (2026-03-04)
+
+**Dashboard focus shift:** Switch removed 3 internal pages (squad-log, analysis, fragmentation) to refocus dashboard on research findings. Dashboard now contains 8 research-focused pages only. All decisions archived in team decisions.md.

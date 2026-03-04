@@ -1820,24 +1820,6 @@ Marvin's per-participant analysis provides **strategic deepening** of existing t
 ### Cross-Interview Convergence
 Elsie experiences **modal failure mode** across GPU, features, support, onboarding. Not an outlier—her research lead role makes her both power user and escalation contact, concentrating pain.
 
-### Validation
-- Zero contradictions between Marvin analysis and Elsie's verbatim
-- All Marvin claims either directly quote Elsie, systematize her complaints, or add diagnostic detail
-- High confidence (85% of analysis): specific, testable diagnoses; concrete handles (tool names, contact names)
-
-**Recommendation:** Per-participant Marvin format works well. Provides diagnostic depth aggregate file alone cannot. Continue collecting—most valuable when role-specific context acknowledged.
-
----
-
-# Decision: Dashboard Simplification + Fragmentation Cost Page
-
-**Date:** 2026-03-02
-**Decided by:** Switch (Data Visualizer)
-**Status:** SHIPPED
-
-## What Changed
-
-
 ### 1. New Page: Fragmentation Cost (/fragmentation)
 Day-in-the-Life timeline visualization showing real researcher workflows with tool context switches marked and overhead quantified. 3 scenarios (Vu, Shubham, Elsie) + supporting signals (Shengji, Fuhui). Hero stats: 7.1 tools/person, 22 switches/week, 1.5 FTE/week lost.
 
@@ -2777,3 +2759,24 @@ const idMatch = content.match(/-\s*\*\*Interview\s+ID:\*\*\s*(.+)/i);
 **By:** Chip Baker (via Copilot)
 **What:** Interview files should keep the participant's name as the Interview ID. Do not rename interview files — they should remain named after the participant.
 **Why:** User request — captured for team memory
+
+---
+
+### 2025-07-15: Removed Exec Summary page from dashboard
+**By:** Switch
+**What:** Deleted `dashboard/src/app/exec-summary/` and its nav link. Added a curated-theme fallback in the heatmap so themes with curated quotes always appear even if the extraction pipeline doesn't produce a matching canonical name.
+**Why:** The Exec Summary page was no longer needed. The heatmap was missing "Tools & Workflow Friction" because the union-find algorithm merges similar declared themes into a canonical name that didn't match the curated quotes key. The fallback closes that gap for all current and future curated-only themes.
+
+---
+
+### 2026-03-04: Added "Tools & Workflow Friction" theme
+**By:** Switch
+**What:** Added a new theme "Tools & Workflow Friction" to the dashboard heatmap with 15 curated quotes from 7 participants (Fuhui, Vu, Avi, Yufan, Wen, Shengjie, Shubham). Theme captures tool usability issues (recipe breakage, OSB limitations, CLI gaps), workflow complexity (multi-step setup, branch-switching friction), and tool gaps (missing features, undocumented arguments). Added keyword synonyms (workflow, tooling, pipeline) to the extraction pipeline. Severity set to "high" based on breadth of evidence (7/8 participants).
+**Why:** Tool and workflow friction was a recurring signal across nearly all interviews but had no dedicated theme — quotes were either uncaptured or scattered across "Undocumented Complexity," "Forced Role Expansion," and "Slowness." A focused theme makes this pain visible to stakeholders as a distinct, actionable category. No existing themes were consolidated or removed since their scopes remain distinct.
+
+---
+
+### 2026-03-04: Dashboard focused on research output
+**By:** Switch
+**What:** Removed 3 pages (squad-log, analysis, fragmentation) from the dashboard. Squad-log was internal AI tooling. Analysis was an unlisted duplicate of 4 existing pages. Fragmentation was an unlisted page with entirely mock participant data. Cleaned up navigation to 8 research-focused pages in logical flow: Overview → Interviews → Themes → Evidence → Hypotheses → Opportunities → UX Insights → Workflows.
+**Why:** Research stakeholders need findings, not tooling internals. Every dashboard page should answer "what did we learn?" — squad-log answered "how does our AI team work?" which is noise for the audience. Analysis was pure overlap. Fragmentation had the right concept but wrong data (fake names throughout). The remaining 8 pages all load real interview data and surface genuine research output. Mock data issues remain in 3 kept pages (interviews persona clusters, themes definitions, hypotheses statements) and need a separate data cleanup pass.

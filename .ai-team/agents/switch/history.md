@@ -644,3 +644,35 @@ Research stakeholders don't need to see AI tooling internals. Every page in the 
 **Decisions Logged:** Tools & Workflow Friction theme expansion (15→33 quotes), Dashboard pages removed (squad-log, analysis, fragmentation), Exec Summary page removal.
 
 All three decisions committed to team decisions.md for long-term reference.
+
+---
+
+## 2026-03-04: Heatmap Theme Consolidation
+
+### What Changed
+**Problem:** The heatmap had 16 overlapping themes, creating visual noise and making it hard to identify the most critical issues.
+
+**Solution:** Consolidated to 8 focused themes:
+- **Merged:** 3 GPU themes → "GPU Scarcity & Allocation" (9 quotes)
+- **Merged:** 4 documentation/knowledge themes → "Documentation & Knowledge Gaps" (21 quotes)
+- **Merged:** 2 researcher burden themes → "Researcher Burden & Emotional Cost" (7 quotes)
+- **Merged:** 2 platform stability themes → "Platform & Environment Instability" (6 quotes)
+- **Renamed:** "Flying Blind" → "Observability Gaps"
+- **Renamed:** "Onboarding Overwhelm" → "Onboarding Friction"
+- **Renamed:** "OpenAI vs Microsoft" → "Competitive Experience Gap"
+- **Removed:** "EvalBench as Primary Bottleneck" (single-participant, non-representative)
+
+### UI Simplification
+1. **Removed signal quality badges** (Strong/Moderate/⚠) — after consolidation, themes are cleaner
+2. **Simplified community signal badge** — now just a small blue dot instead of "📡 N"
+3. **Reduced filter options** — 7 → 5 (removed "Has inferred" and "Direct evidence")
+4. **Simplified legend** — removed "Inferred (dashed)" item, lighter shades for inferred cells
+5. **Community themes toggle** — show only HIGH volume (3) by default, "Show all" for the rest (11 total)
+
+### Key Learnings
+- **Theme consolidation reduces cognitive load:** Grouping related pain points into a single cohesive narrative makes the heatmap actionable for stakeholders
+- **Quote deduplication matters:** Same quote appeared in multiple themes before consolidation — removing duplicates prevents overcounting
+- **Community signal should be subtle:** A small dot is enough; badges were competing for attention with severity indicators
+- **Filter options need justification:** "Has inferred" and "Direct evidence" filters were complexity without clear use case
+- **Default to high-signal views:** Showing all 11 community themes by default overwhelmed the UI; HIGH volume themes (3) are sufficient for initial scan
+

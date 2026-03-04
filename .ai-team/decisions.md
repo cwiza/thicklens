@@ -2780,3 +2780,244 @@ const idMatch = content.match(/-\s*\*\*Interview\s+ID:\*\*\s*(.+)/i);
 **By:** Switch
 **What:** Removed 3 pages (squad-log, analysis, fragmentation) from the dashboard. Squad-log was internal AI tooling. Analysis was an unlisted duplicate of 4 existing pages. Fragmentation was an unlisted page with entirely mock participant data. Cleaned up navigation to 8 research-focused pages in logical flow: Overview → Interviews → Themes → Evidence → Hypotheses → Opportunities → UX Insights → Workflows.
 **Why:** Research stakeholders need findings, not tooling internals. Every dashboard page should answer "what did we learn?" — squad-log answered "how does our AI team work?" which is noise for the audience. Analysis was pure overlap. Fragmentation had the right concept but wrong data (fake names throughout). The remaining 8 pages all load real interview data and surface genuine research output. Mock data issues remain in 3 kept pages (interviews persona clusters, themes definitions, hypotheses statements) and need a separate data cleanup pass.
+### 2026-03-04: Heatmap theme consolidation
+
+**By:** Switch
+
+**What:** Consolidated 16 overlapping themes into 8 focused themes, simplified UI badges and filters, and defaulted community themes to HIGH volume only.
+
+**Why:** 
+
+The heatmap had become too noisy for stakeholders to parse. Key problems:
+1. **Overlapping themes** — GPU Scarcity, GPU Contention, and GPU Allocation Anxiety described the same underlying problem from different angles
+2. **Documentation themes fragmented** — Documentation Gaps, Undocumented Complexity, Ad-hoc Knowledge Sharing, and Informal Knowledge Networks all described knowledge management failures
+3. **Visual clutter** — Each theme row had up to 4 badges (signal quality, noise warning, community signal, Marvin attribution)
+4. **Filter overload** — 7 filter options when 5 were sufficient
+5. **Community section overwhelm** — Showing all 11 community themes by default buried the high-signal findings
+
+**Changes made:**
+- Merged 3 GPU themes → "GPU Scarcity & Allocation" (critical)
+- Merged 4 documentation/knowledge themes → "Documentation & Knowledge Gaps" (critical)
+- Merged 2 researcher burden themes → "Researcher Burden & Emotional Cost" (high)
+- Merged 2 platform stability themes → "Platform & Environment Instability" (high)
+- Removed "EvalBench as Primary Bottleneck" (single participant, non-representative)
+- Removed signal quality badges (Strong/Moderate/⚠)
+- Simplified community signal to a small blue dot
+- Reduced filters from 7 to 5 (removed "Has inferred" and "Direct evidence")
+- Simplified legend (removed "Inferred (dashed)" entry)
+- Community themes: show only HIGH volume by default (3 of 11), add "Show all" toggle
+
+**Impact:**
+- Heatmap now shows 8 themes instead of 16
+- All consolidated themes have 6+ quotes with multiple participants
+- UI is cleaner and easier to scan
+- Community signal remains visible but less distracting
+- Stakeholders can quickly identify the most critical issues (2 critical, 5 high severity)
+# 2026-03-04: Theme Consolidation Validation
+
+**By:** Apoc (Cross-Reference Analyst)  
+**What:** Cross-reference validation of proposed theme consolidation (16 → 8)  
+**Why:** Ensuring merges preserve distinct signals and don't lose important nuance
+
+---
+
+## Validation Summary
+
+**Total themes:** 16 current → 8 proposed  
+**Proposed merges:** 4 consolidations + 4 renames + 1 drop  
+**Recommendation:** **APPROVE with 3 FLAG items**
+
+---
+
+## Merge-by-Merge Analysis
+
+### ✅ MERGE 1: GPU Scarcity & Allocation (STRONG VALIDATION)
+
+**Consolidates:** "GPU Resource Contention" + "GPU Scarcity & Unpredictability" + "GPU Allocation Anxiety"  
+**Current evidence:** 9 quotes across 8 participants  
+**Confidence:** HIGH
+
+**Cross-reference findings:**
+- These themes form a CAUSAL CONTINUUM:
+  1. **Root cause:** Unpredictable scarcity (norm: 2-3 days; variance: 2 min to 60 days)
+  2. **Emotional response:** Anxiety + defensive hoarding (Elsie midnight trap, Riley over-request, Jordan "arms race")
+  3. **Systemic perverse incentive:** Priority inflation + dummy job workarounds (Riley matrix loops, Jordan critical marking)
+
+- **Multi-participant corroboration:** Elsie (allocation timing), Fuhui (restart loops), Shengji (midnight losses), Avi (60-day outlier), Jordan/Riley (contention behaviors)
+
+**Validation:** ✓ **STRONG** — Consolidation preserves causal chain and eliminates artificial theme boundaries. These are phases of the same pain, not distinct problems.
+
+---
+
+### ✅ MERGE 2: Documentation & Knowledge Gaps (STRONG VALIDATION)
+
+**Consolidates:** "Documentation Gaps" + "Undocumented Complexity" + "Ad-hoc Knowledge Sharing" + "Informal Knowledge Networks"  
+**Current evidence:** 23 quotes across 7 participants  
+**Confidence:** HIGH
+
+**Cross-reference findings:**
+- These represent a **complete knowledge failure system:**
+  1. **Gap 1:** Docs missing or outdated → force to dig (Yufan branching setup, Jordan undocumented dependency, Casey insufficient docs)
+  2. **Gap 2:** Undocumented complex behaviors → trial-and-error (Fuhui config breakage, Riley recipe changes, Quinn framework)
+  3. **Symptom 1:** Informal sharing emerges (Shengji 2-month discovery delay for evaluation script, Avi source code reading, Shengjie tribal knowledge)
+  4. **Symptom 2:** Official support channels fail (Elsie "black hole", Morgan "hate that channel", Taylor guilt over escalation)
+
+- **Knowledge sourcing pattern:** When documentation fails → teams build informal networks → official channels become irrelevant → discovery delays (2-month typical)
+
+- **Yufan's abandonment signal:** Documentation gaps (branching + no guidance) directly triggered platform abandonment. Trust signal failure.
+
+**Validation:** ✓ **STRONG** — Consolidation reflects the systemic cascade. These aren't separate problems; they're stages of the same failure. Rename to **"Documentation & Knowledge Gaps"** (not just "Documentation") to signal that the issue is the *entire knowledge sourcing system*, not just doc quality.
+
+---
+
+### ⚠️ MERGE 3: Researcher Burden & Emotional Cost (MODERATE VALIDATION, ACCEPTABLE WITH CAVEAT)
+
+**Consolidates:** "Forced Role Expansion" + "Emotional Cost of Tooling"  
+**Current evidence:** 8 quotes across 5 participants  
+**Confidence:** MEDIUM
+
+**Cross-reference findings:**
+- These ARE distinct phenomena being forced together:
+  - **Forced Role Expansion (4 quotes):** Structural problem — tool complexity requires infrastructure knowledge (Vu "2 roles", Alex "part-time infra engineer", Vu environment debugging, Alex "real frustration" from hours lost)
+  - **Emotional Cost of Tooling (4 quotes):** Psychological response to reliability failures (Elsie missed GPU window while sleeping = "demoralizing", Morgan "0% works" = hopelessness, Taylor escalation guilt = "unfair to ping folks", Yufan setup "tedious" = churn)
+
+- **Different root causes:**
+  - Role Expansion → **infrastructure abstraction gap** (need infra knowledge to use research platform)
+  - Emotional Cost → **platform reliability failures** + unpredictable GPU allocation + support burden
+
+**However:**
+- Both ultimately manifest as **burnout risk for key people** (Elsie, Vu, Alex)
+- Both are **independent of GPU allocation fixes** (they're caused by tool architecture + reliability, not just resource scarcity)
+- Consolidation is acceptable if the merged theme captures BOTH dimensions
+
+**Validation:** ✓ **ACCEPTABLE** with condition — Keep merged name **"Researcher Burden & Emotional Cost"** (NOT just "Emotional Cost") to signal dual causality. In dashboard, preserve distinction:
+- Infrastructure abstraction burden (role expansion)
+- Reliability-driven demoralization (tool failures)
+
+---
+
+### ⚠️ FLAG: MERGE 4 — Platform & Environment Instability (MODERATE RISK)
+
+**Consolidates:** "Environment Instability" + "Slowness during execution and monitoring"  
+**Current evidence:** 6 quotes across 4 participants  
+**Confidence:** MEDIUM with RISK
+
+**Cross-reference findings:**
+- **Environment Instability (3 quotes):** Infra-layer reliability issues
+  - VPN auth failures (Fuhui restart daily, Riley 12-hour kickout)
+  - Cluster access interruptions
+  - Characterized as "fragile, could break at any moment" (Morgan)
+
+- **Slowness during execution and monitoring (3 quotes):** Application-layer performance issues
+  - Tool UI slowness (Wen "forever to load", Sam UI slow so SSH instead)
+  - Tool bottleneck blocking workflow (Wen tool as bottleneck, "sometimes tool would be down")
+  - Missing tool visibility (Casey slowness of discovery when changelogs missing)
+
+**DIAGNOSTIC CONCERN:**
+- Marvin's prior analysis flagged this: "Slowness during execution and monitoring" has **weak independent corroboration**. May be a secondary signal (monitoring *feels* slow because fragmented, not inherently slow).
+- Consolidating "slow tools" + "VPN instability" conflates **PERFORMANCE with RELIABILITY** — different problems, different remedies
+  - VPN stability → infra work (Tailscale team)
+  - Tool slowness → optimization work (product teams)
+
+**Ambiguity in quotes:**
+- Is Wen's "tool is bottleneck" about speed, or about tool availability/reliability?
+- Is Sam's SSH workaround about performance, or is the real issue tool instability?
+
+**Validation:** ⚠️ **RISKY** — Not recommended as written. Choose one:
+
+**Option A (Recommended):** Keep separate
+- "Environment Instability" (VPN, connectivity)
+- "Tool Performance & Reliability" (UI slowness, tool availability)
+
+**Option B (If consolidating):** Rename to **"Platform Instability & Performance"** (signals both reliability + speed) and require dashboard notes clarifying the two sub-signals.
+
+---
+
+## Kept Themes (APPROVED)
+
+### ✅ MERGE 5: "Flying Blind Without Observability" → "Observability Gaps"
+- **Evidence:** 5 quotes, 3+ participants (Taylor explicitly mentions flying blind, lack of root cause path, log noise)
+- **Validation:** ✓ STRONG
+
+### ✅ MERGE 6: "Onboarding Overwhelm" → "Onboarding Friction"
+- **Evidence:** 6 quotes, 6 participants; Elsie measured 6-month proficiency ramp
+- **Validation:** ✓ STRONG
+
+### ✅ MERGE 8: "OpenAI vs Microsoft Experience Gap" → "Competitive Experience Gap"
+- **Evidence:** 3 quotes, 2+ participants (Taylor contrasts with OpenAI tooling + automation)
+- **Validation:** ✓ MODERATE
+
+---
+
+## 🚨 CRITICAL FLAG: "Tools & Workflow Friction" Deduplication Required
+
+**Status:** LARGE CATCH-ALL BUCKET NEEDS CLEANUP
+
+**Current state:** 28 quotes (largest bucket), mixed signal
+
+**Deduplication needed:**
+Many quotes currently in "Tools & Workflow Friction" clearly belong in consolidated themes:
+- **To Merge 1 (GPU Scarcity & Allocation):** Elsie's "biggest one from team: GPUs at midnight, gone by 6 AM" (currently misplaced here)
+- **To Merge 2 (Documentation & Knowledge Gaps):** Fuhui config quote, Yufan setup guide, Avi "no documentation stuck for a while"
+- **To Merge 3 (Researcher Burden):** Vu "every scientist serves 2 roles" (currently misplaced here)
+- **To Merge 4 (Environment/Slowness):** Wen tool slowness, Sam SSH workaround, Vu slow OSB
+
+**Action required after consolidation:** 
+Re-audit "Tools & Workflow Friction" to move 20-30% of quotes to merged themes. What remains should be:
+- Actual WORKFLOW friction (tool switching, context switching, integration gaps)
+- NOT: GPU allocation, documentation, role expansion, tool slowness (those belong in merged themes)
+
+---
+
+## 🚩 DROPPED THEME: "EvalBench as Primary Bottleneck"
+
+**Status:** FLAG — DO NOT DROP ENTIRELY
+
+**Current evidence:** 3 quotes (Alex only), but corroborated by Vu's OSB quotes:
+- Alex: "Loading a single scenario in EvalBench takes forever", "EvalBench only outputs text, no metadata", "no subsampling feature"
+- Vu: Same tool (OSB/EvalBench): "It take forever to load", "cannot include metadata", "no idea how to do subsampling"
+
+**Recommendation:**
+- **DO NOT** drop entirely — this is real participant pain with clear product implications
+- **MERGE** into "Tools & Workflow Friction" but preserve as **tagged signal: "Evaluation Tool (OSB/EvalBench) Friction"**
+- Vu's corroborating quotes (5+ on OSB slowness/metadata/subsampling) strengthen the case for product team attention
+- If EvalBench is being actively reworked, this evidence should be archived for product requirements
+
+**Signal strength:** MODERATE (2 participants on same tool, specific features missing)
+
+---
+
+## Summary: Merge Recommendations
+
+| Merge | Current Themes | Proposed Name | Validation | Recommendation |
+|-------|---|---|---|---|
+| 1 | GPU Resource Contention + Scarcity + Anxiety | GPU Scarcity & Allocation | ✓ STRONG | **APPROVE** |
+| 2 | Documentation Gaps + Undocumented + Knowledge Sharing + Networks | Documentation & Knowledge Gaps | ✓ STRONG | **APPROVE** (rename recommended) |
+| 3 | Forced Role Expansion + Emotional Cost | Researcher Burden & Emotional Cost | ⚠️ MODERATE | **APPROVE WITH CAVEAT** (preserve sub-signal distinction) |
+| 4 | Environment Instability + Slowness | Platform & Environment Instability | ⚠️ RISKY | **FLAG FOR REVIEW** (recommend keeping separate or renaming) |
+| 5 | Flying Blind → Observability Gaps | Observability Gaps | ✓ STRONG | **APPROVE** |
+| 6 | Onboarding Overwhelm → Onboarding Friction | Onboarding Friction | ✓ STRONG | **APPROVE** |
+| 7 | Tools & Workflow Friction (keep) | Tools & Workflow Friction | ⚠️ NEEDS DEDUP | **APPROVE WITH CLEANUP** (re-audit for mismapped quotes) |
+| 8 | OpenAI vs Microsoft → Competitive Experience Gap | Competitive Experience Gap | ✓ MODERATE | **APPROVE** |
+| DROP | EvalBench as Primary Bottleneck | → (migrate to Tools & Workflow) | ⚠️ CAUTION | **DO NOT DROP** (preserve as tagged signal) |
+
+---
+
+## Confidence Level
+
+**Overall:** HIGH (126 verbatim quotes across 9 participants analyzed)
+
+**By merge:**
+- **HIGH:** Merges 1, 2, 5, 6 (multi-participant corroboration, causal chains preserved)
+- **MEDIUM:** Merges 3, 8 (distinct but acceptable consolidations)
+- **MEDIUM-HIGH RISK:** Merge 4 (conflates performance + reliability; recommend flag for product review)
+
+---
+
+## Next Steps
+
+1. **Approve merges 1-3, 5-8** as proposed
+2. **For Merge 4:** Decide on consolidation approach (separate vs. rename with sub-signal tags)
+3. **Re-audit "Tools & Workflow Friction"** after consolidation to move mismapped quotes
+4. **Preserve EvalBench signal** in documentation as "Evaluation Tool Friction" sub-theme
+5. **Update dashboard theme-quotes.ts** with real participant names and consolidated structure

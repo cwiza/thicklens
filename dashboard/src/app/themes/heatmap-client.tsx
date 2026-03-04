@@ -56,7 +56,7 @@ interface SlideoutData {
 }
 
 type SortMode = "severity" | "evidence" | "alphabetical";
-type FilterMode = "all" | "critical" | "high" | "moderate" | "low";
+type FilterMode = "all" | "critical" | "high" | "moderate" | "low" | "inferred-only" | "direct-only";
 
 type EffectiveSeverity = "critical" | "high" | "moderate" | "low";
 const SEVERITY_ORDER: Record<string, number> = { critical: 0, high: 1, moderate: 2, low: 3 };
@@ -66,6 +66,13 @@ const SEVERITY_COLORS_DIRECT: Record<EffectiveSeverity, string> = {
   high: "bg-orange-500 text-white",
   moderate: "bg-amber-400 text-amber-900",
   low: "bg-yellow-200 text-yellow-800",
+};
+
+const SEVERITY_COLORS_INFERRED: Record<EffectiveSeverity, string> = {
+  critical: "bg-red-100 text-red-600 border border-dashed border-red-300",
+  high: "bg-orange-100 text-orange-600 border border-dashed border-orange-300",
+  moderate: "bg-amber-100 text-amber-600 border border-dashed border-amber-300",
+  low: "bg-yellow-50 text-yellow-600 border border-dashed border-yellow-200",
 };
 
 export default function HeatmapClient({
@@ -137,6 +144,20 @@ export default function HeatmapClient({
     });
   }
 
+  // Helper: does a theme have any inferred-only cells?
+  function hasInferredCells(theme: ThemeData) {
+    return theme.participants.some(
+      (p) => theme.quotes.filter((q) => q.participant === p).length === 0
+    );
+  }
+
+  // Helper: does a theme have any direct-quote cells?
+  function hasDirectCells(theme: ThemeData) {
+    return theme.participants.some(
+      (p) => theme.quotes.filter((q) => q.participant === p).length > 0
+    );
+  }
+
   // Filter (only direct-evidence themes)
   const filtered = themes.filter((t) => {
     const sev = getEffectiveSeverity(t);
@@ -145,6 +166,8 @@ export default function HeatmapClient({
       case "high": return sev === "high";
       case "moderate": return sev === "moderate";
       case "low": return sev === "low";
+      case "inferred-only": return hasInferredCells(t);
+      case "direct-only": return hasDirectCells(t);
       default: return true;
     }
   });
@@ -192,6 +215,8 @@ export default function HeatmapClient({
             ["high", "High"],
             ["moderate", "Moderate"],
             ["low", "Low"],
+            ["inferred-only", "Has inferred"],
+            ["direct-only", "Direct evidence"],
           ] as [FilterMode, string][]).map(([key, label]) => (
             <button
               key={key}
@@ -229,6 +254,10 @@ export default function HeatmapClient({
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-yellow-200" />
           <span>Low</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-amber-100 border border-dashed border-amber-300" />
+          <span>Inferred (dashed)</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-gray-100" />
@@ -372,14 +401,24 @@ export default function HeatmapClient({
 
                   return (
                     <td key={p} className="text-center px-3 py-3">
-                      {quoteCount > 0 ? (
-                        <button
-                          onClick={() => handleCellClick(theme, p)}
-                          className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400 ${SEVERITY_COLORS_DIRECT[sev]}`}
-                          title={`${sev.toUpperCase()} — ${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
-                        >
-                          &nbsp;
-                        </button>
+                      {theme.participants.includes(p) ? (
+                        quoteCount > 0 ? (
+                          <button
+                            onClick={() => handleCellClick(theme, p)}
+                            className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-orange-400 ${SEVERITY_COLORS_DIRECT[sev]}`}
+                            title={`${sev.toUpperCase()} — ${quoteCount} quote(s), ${painCount} pain point(s) — click to view`}
+                          >
+                            &nbsp;
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleCellClick(theme, p)}
+                            className={`w-8 h-8 rounded mx-auto flex items-center justify-center text-xs font-medium transition-transform cursor-pointer hover:scale-125 hover:ring-2 hover:ring-amber-400 ${SEVERITY_COLORS_INFERRED[sev]}`}
+                            title={`${sev.toUpperCase()} — inferred${painCount > 0 ? `, ${painCount} pain point(s)` : ''} — click to view`}
+                          >
+                            ~
+                          </button>
+                        )
                       ) : (
                         <div className="w-8 h-8 rounded mx-auto bg-gray-100" />
                       )}

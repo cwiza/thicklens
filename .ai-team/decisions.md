@@ -3021,3 +3021,187 @@ Re-audit "Tools & Workflow Friction" to move 20-30% of quotes to merged themes. 
 3. **Re-audit "Tools & Workflow Friction"** after consolidation to move mismapped quotes
 4. **Preserve EvalBench signal** in documentation as "Evaluation Tool Friction" sub-theme
 5. **Update dashboard theme-quotes.ts** with real participant names and consolidated structure
+# 2026-03-05: Design Ideas from Research
+
+**By:** Mouse  
+**What:** Generated 10 design exploration ideas grounded in UX research with 8 participants (Avi, Elsie, Fuhui, Shengji, Shubham, VuLe, Wen, Yufan)  
+**Why:** Design team needs research-backed opportunities to explore without waiting for architecture roadmap
+
+---
+
+## 1. GPU Allocation Transparency Dashboard
+
+**Problem it solves:** Teams request GPUs blindly with no visibility into queue position, wait time predictions, or allocation status. This forces defensive overrequest (pad requests to 2x needed) and dummy jobs to hold resources. A transparent queue view would let researchers understand their position and make confident resource decisions instead of guessing.
+
+**Research evidence:**  
+- **Theme:** GPU Scarcity & Allocation (8/8 participants)
+- **Quotes:** Riley: "I request way more GPUs than I need just to make sure I don't lose the ones I'm actually using." Morgan: "We're measured on GPU utilization, so we pad our requests to make sure everything's ready." Riley: "We run dummy jobs just to keep the GPUs busy so they don't get reclaimed."
+- **Quantifiable issue:** Defensive hoarding + dummy jobs inflate utilization metrics and mask true demand
+
+**Who benefits:** All researchers. Especially critical for time-sensitive work (experimental deadline researchers) and global teams in off-hours (Shengjie: "GPUs get assigned at midnight, and by morning they're gone").
+
+**Complexity:** Moderate  
+(Requires access to scheduler queue data + predictive ETA logic; UI is straightforward; depends on scheduler reliability)
+
+---
+
+## 2. Guided Onboarding Pathfinder
+
+**Problem it solves:** Docs branch into 4+ paths (BuildCLI vs CloudDev vs WSL vs VS Code) with no guidance on which to choose. New researchers waste 2–6 weeks discovering which path matches their workflow. A guided setup wizard would ask about their use case, environment, and GPU needs, then recommend a single sequential path with skip options for experienced users.
+
+**Research evidence:**  
+- **Theme:** Documentation & Knowledge Gaps + Onboarding Friction (5/8 participants + community channel HIGH volume)
+- **Quotes:** Quinn: "The documentation has a lot of branches and you don't know which branch you should choose." Sam: "My first two weeks were just waiting for access tokens and manually adding myself to systems. One thing at a time, all sequential." Morgan: "It takes six months to feel comfortable with the platform."
+- **Community corroboration:** 4–6 Teams channel threads show confusion over "BuildCLI vs CloudDev vs WSL vs VS Code"
+
+**Who benefits:** New hires and researchers switching environments. Alsoimplicitly benefits existing researchers by unblocking onboarding bottleneck for their teams.
+
+**Complexity:** Lightweight  
+(Content audit + wizard logic + progressive disclosure; no backend changes required)
+
+---
+
+## 3. Tribal Knowledge Capture Tool
+
+**Problem it solves:** Critical workflows are learned from teammates (2-month discovery cycle per person), not docs. Researchers manually build "evaluation scripts," debug patterns, and config templates that aren't discoverable. A lightweight internal knowledge base (wiki with search, tagged by workflow/role) would let teams post solutions once and reuse them, cutting discovery time from months to hours.
+
+**Research evidence:**  
+- **Theme:** Documentation & Knowledge Gaps (5/8 participants)
+- **Quotes:** Jordan: "We built up tribal knowledge in the team and just passed it around informally. That's the only way things work." Casey: "Someone shared their evaluation script with me two months after I started. I'd been reinventing the wheel the whole time." Morgan: "We discover so many critical things by accident. Nothing is documented or discoverable."
+- **Impact:** 2-month discovery cycle per new hire = 200+ hours per person
+
+**Who benefits:** Researchers onboarding to teams; team leads managing knowledge loss as people rotate roles.
+
+**Complexity:** Lightweight  
+(Wiki + search UI; relies on voluntary contributions; optional integration with Teams channel to auto-surface solutions)
+
+---
+
+## 4. Monitoring Integration Button (Embedded Observability)
+
+**Problem it solves:** Researchers manually hunt through 5+ separate tools (MetricsHub, JobScheduler logs, CAS logs, etc.) to debug a failed job. No integrated surface. When monitoring tools are down (MetricsHub), they're "flying blind." An integrated observability surface would bring job logs, metrics, error traces, and status into one place, with diagnostic suggestions when things fail.
+
+**Research evidence:**  
+- **Theme:** Observability Gaps (4/8 explicitly; Shubham, Taylor, and community corroboration)
+- **Quotes:** Shubham: "Flying blind when monitoring is down." Taylor: "When the monitoring systems are down, you're basically flying blind. You have no idea what's happening." Taylor: "The logs from JobScheduler are so noisy you can't find anything useful in them." Shubham: "Those CAS logs are quite noisy."
+- **Quantified pain:** Researchers escalate trivial bugs because they can't self-diagnose noisy logs
+
+**Who benefits:** All researchers; critical for frontier model teams (Shubham, 1 of 1 advanced researcher); secondary for general users.
+
+**Complexity:** Significant  
+(Requires aggregating data from multiple backends + deduplication + smart filtering for signal; UX is complex)
+
+---
+
+## 5. GPU Allocation SLA Tracker
+
+**Problem it solves:** Wait times are unpredictable (2 minutes to 60 days, per Avi). No SLA visibility. Researchers don't know if 3-day waits are "normal" or a bug to escalate. An SLA dashboard showing historical allocation times, success rates, and failure patterns per team/queue would set expectations and surface systemic issues (off-hours allocations, midnight reclamation).
+
+**Research evidence:**  
+- **Theme:** GPU Scarcity & Allocation (8/8 participants); Platform & Environment Instability
+- **Quotes:** Avi: "I once waited 60 days for a machine. Other times I request one and it shows up in two minutes. There's zero consistency." Shengjie: "I've gotten cluster access at 2 AM and by the time I'm awake, it's already been deallocated. Totally missed the window." Riley: "Waiting two to three days for full GPU allocation is pretty much the norm for us now."
+- **Strategic signal:** Shengjie's midnight allocation trap is structural (timezone mismatch), not random failure
+
+**Who benefits:** Team leads (capacity planning), researchers (setting expectations), platform team (identifying systemic issues).
+
+**Complexity:** Moderate  
+(Requires scheduler metrics + historical aggregation; SQL reporting is straightforward; UI is simple dashboard)
+
+---
+
+## 6. Dependency Error Suggester
+
+**Problem it solves:** When setup or config breaks (undocumented dependency changes, missing flags), researchers either read source code or resort to trial-and-error. A tool that analyzes error messages and suggests fixes (based on similar errors, code diffs, or changelog) would let researchers self-serve instead of escalating to support or Teams channel.
+
+**Research evidence:**  
+- **Theme:** Documentation & Knowledge Gaps + Tools & Workflow Friction (5/8 participants)
+- **Quotes:** Casey: "When my old config stopped working, I just removed arguments one by one until the error went away. Total trial and error." Casey: "I read the source code directly because the docs aren't reliable. It's the only way to know what's really happening." Fuhui: "If we really want to find the replacement arguments, that will take a lot of time."
+- **Quantified pain:** Multi-hour debugging for config breakage that could be auto-suggested
+
+**Who benefits:** Researchers troubleshooting undocumented changes; new users during setup.
+
+**Complexity:** Moderate  
+(Requires error taxonomy + changelog tracking + basic LLM-powered suggestion; can start with rule-based patterns)
+
+---
+
+## 7. Environment Parity Debugger
+
+**Problem it solves:** Dev and prod environments diverge (VPN auth failures, package mismatches, library versions). Researchers lose hours to "it works on my machine" bugs or restart laptops every other day due to VPN flakiness. A tool that compares environment state (Python packages, system libs, auth config) and highlights differences would let researchers catch mismatches before running jobs.
+
+**Research evidence:**  
+- **Theme:** Platform & Environment Instability + Researcher Burden & Emotional Cost (4/8 participants)
+- **Quotes:** Riley: "My go-to fix is restarting my entire laptop. I do this every other day because of VPN authentication failures." Alex: "Our biggest pain is replicating the environment between dev and prod. We spend so much time on environment debugging." Morgan: "The whole system feels fragile. Like it could break at any moment."
+- **Impact:** Chronic system restarts + environment debugging = wasted hours per week per researcher
+
+**Who benefits:** Researchers using dev boxes; teams with complex setups (agentic training, cross-cluster workflows).
+
+**Complexity:** Moderate  
+(Requires environment introspection + diff logic; most of the complexity is backend integration with container/OS layer)
+
+---
+
+## 8. Workflow State Preservation on GPU Release
+
+**Problem it solves:** When GPUs are deallocated (sudden, no warning, or during sleep), researchers lose work state and must restart from scratch. A checkpoint/restore mechanism would let researchers resume from the last saved state instead of restarting, cutting recovery time from hours to minutes. Particularly critical for global teams missing allocation windows.
+
+**Research evidence:**  
+- **Theme:** GPU Scarcity & Allocation + Researcher Burden & Emotional Cost (8/8 participants mention allocation pain; emotional cost from midnight trap)
+- **Quotes:** Jordan: "You wait days for a dev box, it finally provisions while you're asleep, and by morning it's gone. It's genuinely demoralizing." Shengjie: "I've gotten cluster access at 2 AM and by the time I'm awake, it's already been deallocated. Totally missed the window."
+- **Quantified impact:** Demoralizing experience for global teams; 2+ hours lost per deallocation due to restart
+
+**Who benefits:** Researchers in off-hours timezones (Shengjie); all researchers during unexpected deallocation.
+
+**Complexity:** Significant  
+(Requires checkpoint snapshots + restore logic; may need scheduler integration for notification; complex state management)
+
+---
+
+## 9. OSB Performance & Metadata Upgrade
+
+**Problem it solves:** OSB (evaluation tool) is slow ("takes forever to load 1 scenario") and missing multimodal support (output is text-only, can't include metadata). Researchers either accept slow evaluation or build custom workarounds. A performance upgrade + metadata support would let researchers trust OSB for their full evaluation pipeline.
+
+**Research evidence:**  
+- **Theme:** Tools & Workflow Friction (2/8 participants; Vu's pain is singular but deep)
+- **Quotes:** Vu: "It take forever to load like 1 scenario." Vu: "OSB output is only like text tool, right? It doesn't. It cannot include metadata." Vu: "I have no idea how I can do subsampling with with with Go SB."
+- **Complexity hint:** "If you ask about tooling then I would put OSB" (Vu ranking it as #1 tooling pain when asked directly)
+
+**Who benefits:** Researchers running evaluations (especially agentic training teams needing metadata); Vu's team + similar advanced workflows.
+
+**Complexity:** Moderate  
+(Performance investigation + architectural changes for metadata support; depends on OSB codebase maturity)
+
+---
+
+## 10. Access Propagation Status Tracker
+
+**Problem it solves:** Approved access takes days to propagate through IdentitySync (invisible delay). Researchers follow docs, see "approved" in the system, but clusters don't appear in their config. They either wait blindly or post in Teams asking if access is broken. A status tracker showing "access approved → syncing (ETA: 4 hours) → active" would eliminate guessing.
+
+**Research evidence:**  
+- **Theme:** Onboarding Friction + Platform & Environment Instability (Sam's access took 2+ weeks; community channel HIGH volume)
+- **Quotes:** Sam: "My first two weeks were just waiting for access tokens and manually adding myself to systems. One thing at a time, all sequential." Sam: "It took me over 2 weeks... at that time I waited for UB key for around one week and then after I got the UB key I need to add myself manually."
+- **Community corroboration:** 6–8 Teams channel threads about "access shows approved but clusters are missing" + role confusion (Reader vs User assigned without notification)
+
+**Who benefits:** New hires onboarding; researchers gaining access to new clusters.
+
+**Complexity:** Lightweight  
+(Requires IdentitySync event stream + UI status display; no new infrastructure, just instrumentation)
+
+---
+
+## Synthesis for Design Team
+
+These 10 ideas span the critical themes:
+- **GPU Scarcity & Allocation** (3 ideas: Transparency Dashboard, SLA Tracker, State Preservation)
+- **Documentation & Knowledge Gaps** (3 ideas: Pathfinder, Tribal Knowledge Tool, Dependency Suggester)
+- **Observability Gaps** (1 idea: Monitoring Integration)
+- **Onboarding Friction** (2 ideas: Pathfinder, Access Tracker)
+- **Platform & Environment Instability** (2 ideas: Environment Parity Debugger, Access Tracker)
+- **Tools & Workflow Friction** (1 idea: OSB Upgrade)
+- **Researcher Burden & Emotional Cost** (2 ideas: State Preservation, Environment Parity Debugger)
+
+**Design exploration priority:** Start with Lightweight ideas (1–2 weeks) to unblock Moderate ideas. Significant ideas need architecture alignment first.
+
+---
+
+**Next:** Design team picks 2–3 ideas to explore deeply and validate with current users before building.

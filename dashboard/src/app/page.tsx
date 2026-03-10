@@ -1,4 +1,4 @@
-import { loadInterviews, extractThemes } from "@/lib/interviews";
+import { loadInterviews, extractThemes, getStudies } from "@/lib/interviews";
 import OverviewClient from "./overview-client";
 
 export default function OverviewPage() {
@@ -7,6 +7,7 @@ export default function OverviewPage() {
   const topThemes = themes.slice(0, 5);
   const totalPains = interviews.reduce((s, i) => s + i.painPoints.length, 0);
   const totalQuotes = interviews.reduce((s, i) => s + i.quotes.length, 0);
+  const studies = getStudies();
 
   // Build pain points per theme for the side panel
   const themePainPoints: Record<string, { text: string; participant: string }[]> = {};
@@ -32,6 +33,7 @@ export default function OverviewPage() {
     painPoints: i.painPoints,
     quotes: i.quotes,
     sourceType: i.sourceType,
+    study: i.study,
   }));
 
   const interviewCount = interviews.filter((i) => i.sourceType === "interview").length;
@@ -45,6 +47,7 @@ export default function OverviewPage() {
       totalPains={totalPains}
       totalQuotes={totalQuotes}
       themePainPoints={themePainPoints}
+      studies={studies}
     />
   );
 }

@@ -18,6 +18,7 @@ interface InterviewData {
   painPoints: string[];
   quotes: string[];
   sourceType: "interview" | "teams-chat";
+  study: string;
 }
 
 interface OverviewClientProps {
@@ -27,6 +28,7 @@ interface OverviewClientProps {
   totalPains: number;
   totalQuotes: number;
   themePainPoints: Record<string, { text: string; participant: string }[]>;
+  studies: string[];
 }
 
 export default function OverviewClient({
@@ -36,8 +38,39 @@ export default function OverviewClient({
   totalPains,
   totalQuotes,
   themePainPoints,
+  studies,
 }: OverviewClientProps) {
   const [selectedTheme, setSelectedTheme] = useState<ThemeData | null>(null);
+  const [selectedStudy, setSelectedStudy] = useState<string>("all");
+
+  const showStudyFilter = studies.length > 1;
+
+  // Filter interviews by selected study
+  const filteredInterviews =
+    selectedStudy === "all"
+      ? interviews
+      : interviews.filter((i) => i.study === selectedStudy);
+  const filteredParticipants = new Set(filteredInterviews.map((i) => i.participant));
+
+  // Filter themes to only include participants in the selected study
+  const filteredThemes =
+    selectedStudy === "all"
+      ? topThemes
+      : topThemes
+          .map((t) => ({
+            ...t,
+            participants: t.participants.filter((p) => filteredParticipants.has(p)),
+            quotes: t.quotes.filter((q) => filteredParticipants.has(q.participant)),
+            count: t.participants.filter((p) => filteredParticipants.has(p)).length,
+          }))
+          .filter((t) => t.count > 0);
+
+  const filteredTotalPains = filteredInterviews.reduce((s, i) => s + i.painPoints.length, 0);
+  const filteredTotalQuotes = filteredInterviews.reduce((s, i) => s + i.quotes.length, 0);
+  const filteredThemeCount =
+    selectedStudy === "all"
+      ? themes.length
+      : themes.filter((t) => t.participants.some((p) => filteredParticipants.has(p))).length;
 
   return (
     <div>
@@ -49,13 +82,42 @@ export default function OverviewClient({
         refresh.
       </p>
 
+      {/* Study Filter */}
+      {showStudyFilter && (
+        <div className="flex flex-wrap gap-2 mb-6">
+          <button
+            onClick={() => setSelectedStudy("all")}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+              selectedStudy === "all"
+                ? "bg-orange-500 text-white"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            }`}
+          >
+            All Studies
+          </button>
+          {studies.map((study) => (
+            <button
+              key={study}
+              onClick={() => setSelectedStudy(study)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                selectedStudy === study
+                  ? "bg-orange-500 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              {study === "default" ? "Top-level" : study}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Stats */}
       <div className="grid grid-cols-4 gap-4 mb-10">
         {[
-          { label: "Sources", value: interviews.length, icon: "📝", href: "/interviews" },
-          { label: "Pain Points", value: totalPains, icon: "⚡", href: "/evidence" },
-          { label: "Quotes", value: totalQuotes, icon: "💬", href: "/evidence" },
-          { label: "Themes", value: themes.length, icon: "🔥", href: "/themes" },
+          { label: "Sources", value: filteredInterviews.length, icon: "📝", href: "/interviews" },
+          { label: "Pain Points", value: filteredTotalPains, icon: "⚡", href: "/evidence" },
+          { label: "Quotes", value: filteredTotalQuotes, icon: "💬", href: "/evidence" },
+          { label: "Themes", value: filteredThemeCount, icon: "🔥", href: "/themes" },
         ].map((stat) => (
           <Link
             key={stat.label}
@@ -68,10 +130,10 @@ export default function OverviewClient({
             {stat.label === "Sources" && (
               <div className="flex gap-2 mt-1.5">
                 <span className="text-[10px] text-orange-600">
-                  🎙 {interviews.filter((i) => i.sourceType === "interview").length} interviews
+                  🎙 {filteredInterviews.filter((i) => i.sourceType === "interview").length} interviews
                 </span>
                 <span className="text-[10px] text-purple-600">
-                  💬 {interviews.filter((i) => i.sourceType === "teams-chat").length} Teams
+                  💬 {filteredInterviews.filter((i) => i.sourceType === "teams-chat").length} Teams
                 </span>
               </div>
             )}
@@ -88,6 +150,7 @@ export default function OverviewClient({
               <tr className="border-b border-gray-200 bg-gray-50 text-gray-600">
                 <th className="text-left px-4 py-3">Participant</th>
                 <th className="text-left px-4 py-3">Type</th>
+                {showStudyFilter && <th className="text-left px-4 py-3">Study</th>}
                 <th className="text-left px-4 py-3">Date</th>
                 <th className="text-left px-4 py-3">Pain Points</th>
                 <th className="text-left px-4 py-3">Quotes</th>
@@ -95,7 +158,7 @@ export default function OverviewClient({
               </tr>
             </thead>
             <tbody>
-              {interviews.map((i) => (
+              {filteredInterviews.map((i) => (
                 <tr
                   key={i.filename}
                   className="border-b border-gray-100 hover:bg-gray-50"
@@ -114,6 +177,13 @@ export default function OverviewClient({
                       </span>
                     )}
                   </td>
+                  {showStudyFilter && (
+                    <td className="px-4 py-3">
+                      <span className="bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                        {i.study === "default" ? "top-level" : i.study}
+                      </span>
+                    </td>
+                  )}
                   <td className="px-4 py-3 text-gray-600">{i.date}</td>
                   <td className="px-4 py-3">
                     <span className="bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-medium">
@@ -144,7 +214,7 @@ export default function OverviewClient({
           </span>
         </h2>
         <div className="grid grid-cols-1 gap-3">
-          {topThemes.map((theme) => (
+          {filteredThemes.map((theme) => (
             <button
               key={theme.theme}
               onClick={() =>
@@ -180,7 +250,7 @@ export default function OverviewClient({
                   {theme.severity}
                 </span>
                 <span className="text-sm text-gray-500">
-                  {theme.count}/{interviews.length} participants
+                  {theme.count}/{filteredInterviews.length} participants
                 </span>
               </div>
             </button>
@@ -226,7 +296,7 @@ export default function OverviewClient({
               {/* Participants */}
               <div>
                 <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-                  Participants ({selectedTheme.count}/{interviews.length})
+                  Participants ({selectedTheme.count}/{filteredInterviews.length})
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {selectedTheme.participants.map((p) => (

@@ -50,7 +50,7 @@ Open [http://localhost:3000](http://localhost:3000) — you should see the demo 
 
 Place `.md` files in the `interviews/` folder (one per participant) and refresh the page. The dashboard picks them up automatically.
 
-> **Privacy note:** Files in `interviews/` are git-ignored by default to protect participant data. Only `interviews/demo/` is committed.
+> **Privacy note:** Files in `interviews/` are git-ignored by default to protect participant data. Only `interviews/demo/` and `interviews/Prompts/` are committed.
 
 ---
 
@@ -133,13 +133,13 @@ Brief summary of what the participant said.
 | Page | What It Shows |
 |------|--------------|
 | **Overview** | Source count, top themes, interview table |
-| **Exec Summary** | Big-picture findings for stakeholders |
 | **Theme Heatmap** | Pain points × participants matrix with severity |
 | **Evidence Explorer** | Verbatim quotes and pain points per theme |
 | **Opportunities** | Ranked UX opportunities (Quick Wins / High-Impact / Long-Term) |
 | **Hypotheses** | Testable hypotheses generated from themes |
+| **Design Ideas** | Research-backed design exploration opportunities |
 | **Interviews** | Individual interview deep-dives |
-| **Workflows** | User journey maps with friction points |
+| **Presentation** | Speaker scripts for research presentations |
 | **UX Insights** | Cross-cutting design implications |
 
 ### 🤖 Squad Research Team (`.ai-team/`)
@@ -194,6 +194,20 @@ Drop `.md` files into `interviews/` and:
 | **Squad agents** | They read new files on next run |
 | **Chat agent** | Restart to pick up new files |
 
+### Organizing by Study
+
+You can organize interviews into **studies** — just create subfolders inside `interviews/`:
+
+```
+interviews/
+├── demo/              # Sample study (included in repo)
+├── my-research-q1/    # Your Q1 research study
+├── usability-test/    # A usability test study
+└── my-interview.md    # Top-level files appear in "default" study
+```
+
+The dashboard automatically discovers subfolders and lets you filter by study. You can view one study at a time or look across all of them.
+
 You can also add **Teams chat summaries** to `interviews/teamschats/` — they'll appear with a "Teams" badge in the dashboard.
 
 ---
@@ -203,6 +217,7 @@ You can also add **Teams chat summaries** to `interviews/teamschats/` — they'l
 ```
 ├── interviews/               # Your interview markdown files (git-ignored)
 │   ├── demo/                 # Sample interviews to get started
+│   ├── Prompts/              # Formatting prompts (committed)
 │   └── teamschats/           # Teams chat summaries (optional)
 ├── dashboard/                # Next.js research dashboard
 │   └── src/
@@ -233,7 +248,10 @@ You can also add **Teams chat summaries** to `interviews/teamschats/` — they'l
 Yes. The dashboard works standalone — just add markdown files and run `npm run dev`.
 
 **How do I get interview summaries into this format?**
-You can write them by hand, or paste a transcript into Copilot Chat and ask it to format it using the template above. The `interviews/Prompts/` folder contains prompts that can help.
+You can write them by hand, or paste a transcript into Copilot Chat and ask it to format it using the template above. The `interviews/Prompts/` folder contains ready-made prompts:
+- `interprompt` — Converts a video/audio transcript into the full structured interview format
+- `teamsprompt` — Formats Teams chat summaries
+- `Superprompt` — Advanced prompt for comprehensive analysis
 
 **Does this work with other research besides interviews?**
 Yes — any markdown with quotes, themes, and structured sections will be parsed. Teams chat summaries, usability test notes, and support ticket analyses all work.

@@ -7,6 +7,8 @@ interviews/*
 !interviews/README.md
 !interviews/demo/
 !interviews/demo/*.md
+!interviews/Prompts/
+!interviews/Prompts/*
 
 # Don't ignore dashboard source directories named "interviews"
 !dashboard/src/app/interviews/

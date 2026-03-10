@@ -15,6 +15,7 @@ export interface Interview {
   jtbds: JTBD[];
   sections: Record<string, string>;
   sourceType: "interview" | "teams-chat";
+  study: string;
 }
 
 export interface PainTheme {
@@ -315,14 +316,10 @@ function extractSections(content: string): Record<string, string> {
   return sections;
 }
 
-// Subfolders to include as additional sources (with their source type)
-const INCLUDE_SUBFOLDERS: { folder: string; sourceType: Interview["sourceType"] }[] = [
-  { folder: "teamschats", sourceType: "teams-chat" },
-];
-
 function loadMarkdownFiles(
   dir: string,
-  sourceType: Interview["sourceType"]
+  sourceType: Interview["sourceType"],
+  study: string
 ): Interview[] {
   if (!fs.existsSync(dir)) return [];
 
@@ -357,6 +354,7 @@ function loadMarkdownFiles(
       jtbds: extractJTBDs(content, participant),
       sections: extractSections(content),
       sourceType,
+      study,
     });
   }
 
@@ -393,16 +391,36 @@ function extractJTBDs(content: string, participant: string): JTBD[] {
 export function loadInterviews(): Interview[] {
   const interviews: Interview[] = [];
 
-  // Load top-level interview files
-  interviews.push(...loadMarkdownFiles(INTERVIEWS_DIR, "interview"));
+  if (!fs.existsSync(INTERVIEWS_DIR)) return interviews;
 
-  // Load included subfolders (e.g., teamschats/)
-  for (const { folder, sourceType } of INCLUDE_SUBFOLDERS) {
-    const subDir = path.join(INTERVIEWS_DIR, folder);
-    interviews.push(...loadMarkdownFiles(subDir, sourceType));
+  // Load top-level .md files as study "default"
+  interviews.push(...loadMarkdownFiles(INTERVIEWS_DIR, "interview", "default"));
+
+  // Auto-discover subfolders (shallow, 1 level only)
+  const entries = fs.readdirSync(INTERVIEWS_DIR, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+
+    const subDir = path.join(INTERVIEWS_DIR, entry.name);
+    const sourceType: Interview["sourceType"] =
+      entry.name === "teamschats" ? "teams-chat" : "interview";
+    interviews.push(...loadMarkdownFiles(subDir, sourceType, entry.name));
   }
 
   return interviews;
+}
+
+let _cachedStudies: string[] | null = null;
+
+export function getStudies(): string[] {
+  if (_cachedStudies) return _cachedStudies;
+  const interviews = loadInterviews();
+  const studySet = new Set(interviews.map((i) => i.study));
+  const sorted = [...studySet].filter((s) => s !== "default").sort();
+  if (studySet.has("default")) sorted.unshift("default");
+  _cachedStudies = sorted;
+  return sorted;
 }
 
 // --- Dynamic theme discovery ---

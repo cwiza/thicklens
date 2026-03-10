@@ -1,42 +1,26 @@
-import { loadInterviews, extractThemes } from "@/lib/interviews";
+import { loadInterviews, extractThemes, getStudies } from "@/lib/interviews";
 import { themeQuotes } from "@/data/theme-quotes";
 import HeatmapClient from "./heatmap-client";
 import { MarvinToggle } from "@/components/marvin-toggle";
 
 // Stakeholder-readable theme definitions (from Mouse + Counter-Analyst)
 const themeDefinitions: Record<string, string> = {
-  "Documentation Gaps":
-    "Critical platform knowledge is scattered across wikis, Teams chats, and tribal memory — new researchers spend months assembling a mental model that should take days.",
-  "GPU Resource Contention":
-    "Teams compete for scarce GPU resources with no transparency into allocation, scheduling, or priority — forcing defensive behaviors like dummy jobs and priority inflation.",
-  "GPU Scarcity & Unpredictability":
-    "GPU availability ranges from 2 minutes to 60 days for the same request type, making experiment planning impossible and forcing midnight monitoring.",
-  "GPU Allocation Anxiety":
-    "The uncertainty of GPU availability creates chronic stress — 5 of 8 participants describe monitoring queues obsessively and gaming priority systems to secure compute. Should be blocker-level.",
-  "Flying Blind Without Observability":
-    "Monitoring tools are unreliable, fragmented across 5+ surfaces, and lack root-cause diagnostics — researchers debug blind.",
-  "Environment Instability":
-    "Dev environments, services, and infrastructure break unpredictably — researchers lose work to outages, config drift, and platform changes.",
-  "Forced Role Expansion":
-    "Researchers must become infrastructure engineers, debuggers, and ops specialists — spending more time managing platform concerns than doing science.",
-  "Emotional Cost of Tooling":
-    "The daily experience of fighting unreliable tools creates frustration, anxiety, and burnout — a direct retention risk for talent who compare to competitors.",
-  "Onboarding Overwhelm":
-    "New researchers face scattered docs, manual access requests, and no guided path — Morgan measured a 6-month proficiency ramp instead of days.",
-  "EvalBench as Primary Bottleneck":
-    "Alex encounters EvalBench (orchestration/scheduling) as a bottleneck in evaluation workflows. Evidence from 1 of 8 participants — important for Alex but not representative of broader usage.",
-  "Ad-hoc Knowledge Sharing":
-    "Critical knowledge lives in Teams chats and informal conversations with no structured capture — creating fragile oral traditions that break when key people are unavailable.",
-  "Informal Knowledge Networks":
-    "Researchers rely on personal networks to learn how the platform works — knowledge transfer depends on who you know, not what's documented.",
-  "Undocumented Complexity":
-    "The platform has hidden complexity — undocumented configs, implicit dependencies, and agentic training workflows requiring deep customization. Quinn's team left because of this.",
-  "OpenAI vs Microsoft Experience Gap":
-    "Researchers with OpenAI experience describe better integrated tooling, notifications, and chatbot-driven debugging — creating unfavorable comparisons and talent retention risk.",
-  "Slowness during execution and monitoring":
-    "Execution and monitoring workflows are sluggish — long job waits, slow dashboards, and compounding delays across the research cycle.",
+  "GPU Scarcity & Allocation":
+    "Teams compete for scarce GPUs with no transparency into scheduling — wait times range from 2 minutes to 60 days, forcing defensive hoarding, midnight monitoring, and dummy jobs to hold resources.",
+  "Documentation & Knowledge Gaps":
+    "Critical platform knowledge is scattered across wikis, Teams chats, and tribal memory — docs are outdated or misleading, forcing researchers into months-long discovery cycles and source-code reading.",
+  "Onboarding Friction":
+    "New researchers face a 6-month proficiency ramp: scattered docs, sequential access provisioning, and no guided path from environment setup to first successful job.",
+  "Platform & Environment Instability":
+    "Dev environments, VPN, and infrastructure break unpredictably — researchers lose work to outages, restart laptops every other day, and SSH directly to machines because UIs are too slow.",
+  "Observability Gaps":
+    "Monitoring tools are unreliable, fragmented across 5+ surfaces, and lack root-cause diagnostics — researchers debug blind and escalate everything.",
   "Tools & Workflow Friction":
-    "Platform tools (recipe builders, evaluation UIs, CLIs) require workarounds, break without changelogs, and force multi-step manual processes — researchers spend more time fighting tooling than using it.",
+    "Platform tools require workarounds, break without changelogs, and force multi-step manual processes — researchers spend more time fighting tooling than using it.",
+  "Researcher Burden & Emotional Cost":
+    "Scientists serve dual roles as infrastructure engineers, losing hours to debugging instead of research — creating frustration, burnout, and retention risk.",
+  "Competitive Experience Gap":
+    "Researchers with external experience describe better integrated tooling, automated debugging, and self-serve diagnostics — creating unfavorable comparisons with competitor platforms.",
 };
 
 // --- Community Signal: static data from Teams channel analysis ---
@@ -58,7 +42,7 @@ const communityThemes: CommunityTheme[] = [
     name: "GPU Priority Management Tool Broken", 
     volume: "HIGH", 
     source: "Teams Channel", 
-    overlapsWith: ["GPU Resource Contention", "GPU Allocation Anxiety"],
+    overlapsWith: ["GPU Scarcity & Allocation"],
     description: "Researchers cannot reprioritize GPU jobs via CLI due to outdated BuildCLI client — jobs remain blocked.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Multiple threads report 'unknown command change-priority for BuildCLI' errors when attempting to reprioritize allocated GPU jobs. Users resort to web CloudDev workarounds instead of standard CLI. Known issue acknowledged by platform team, but no upgrade timeline communicated. GPU jobs remain stuck without ability to adjust priority, forcing researchers to cancel and resubmit.",
@@ -68,7 +52,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Access Propagation Delays", 
     volume: "HIGH", 
     source: "Teams Channel", 
-    overlapsWith: ["Onboarding Overwhelm"],
+    overlapsWith: ["Onboarding Friction"],
     description: "Approved access takes days to propagate through IdentitySync — researchers cannot start work despite approval.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "6-8 threads describe researchers with approved access waiting days for clusters to appear in their config files. IdentitySync delays are invisible to users — they follow official docs, access shows as approved, but clusters remain inaccessible. Some users discover they were assigned Reader role instead of User role without notification, further delaying actual access.",
@@ -78,7 +62,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Role Assignment Confusion", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Onboarding Overwhelm"],
+    overlapsWith: ["Onboarding Friction"],
     description: "Users granted wrong roles (Reader vs User) without realizing, blocking basic operations.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Threads reveal confusion over Reader vs User roles and uncertainty about whether access-group membership is still required. Even experienced users and infra responders debate current access model. Role assignment is invisible to end users until they attempt operations and fail with cryptic errors.",
@@ -88,7 +72,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Environment Path Confusion (4-way)", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Undocumented Complexity", "Tool Fragmentation & Context Switching"],
+    overlapsWith: ["Documentation & Knowledge Gaps", "Tools & Workflow Friction"],
     description: "BuildCLI vs web CloudDev vs WSL vs VS Code — researchers unsure which environment is canonical.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "4-6 threads show confusion over which development environment to use. Each path has different auth, different UI, different capabilities (storage persistence, GPU access, CPU-only limitations). No official guidance on canonical workflow. Different environments behave differently for the same operations, forcing researchers to experiment or ask in channel.",
@@ -98,7 +82,7 @@ const communityThemes: CommunityTheme[] = [
     name: "CloudDev as Universal Workaround", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Forced Role Expansion"],
+    overlapsWith: ["Researcher Burden & Emotional Cost"],
     description: "CloudDev increasingly used as catch-all fix regardless of original issue — workaround becomes the product.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Pattern emerging where CloudDev is recommended for GPU priority issues, access problems, CLI failures, and environment questions. Originally designed for development, now functions as universal escape hatch. Researchers default to CloudDev even when not appropriate, because it bypasses broken CLI workflows.",
@@ -108,7 +92,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Documentation Actively Misleading", 
     volume: "HIGH", 
     source: "Teams Channel", 
-    overlapsWith: ["Documentation Gaps"],
+    overlapsWith: ["Documentation & Knowledge Gaps"],
     description: "Docs don't reflect fast-moving platform changes — following instructions leads to failures.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "6-8 threads follow the pattern 'followed the doc, still broken.' Getting Started guides have branching paths that confuse. Critical info (like BuildCLI version requirements, IdentitySync delays, access-group membership) discovered socially in Teams channel, not through documentation. Docs are not just incomplete — they're outdated and actively mislead users.",
@@ -118,7 +102,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Platform Reliability & Infra Instability", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Environment Instability"],
+    overlapsWith: ["Platform & Environment Instability"],
     description: "RepoSync, CloudDev creation, and cluster health fail unpredictably — blocking daily workflows.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "5-8 threads report RepoSync stuck in creation loops for hours, CloudDev creation hanging indefinitely, CrashLoopBackOffs in logging components (LogCollector), clusters reporting unhealthy nodes unexpectedly. Resource exhaustion (CPUs) even when GPUs available surprises users. Reliability is now its own standalone theme, not just a subset of GPU issues.",
@@ -128,7 +112,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Tribal Knowledge Over Docs", 
     volume: "HIGH", 
     source: "Teams Channel", 
-    overlapsWith: ["Informal Knowledge Networks", "Ad-hoc Knowledge Sharing"],
+    overlapsWith: ["Documentation & Knowledge Gaps"],
     description: "Critical platform knowledge exists only in Teams channel history and informal conversations.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Teams channel functions as de facto support, documentation, and knowledge base. Critical info not in official docs — BuildCLI upgrade workarounds, IdentitySync delay timelines, role assignment rules, CloudDev use cases. High cognitive load for researchers forced into infra debugging. Success depends on who you know and whether you can find the right Teams thread.",
@@ -138,7 +122,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Unexpected Resource Exhaustion", 
     volume: "LOW", 
     source: "Teams Channel", 
-    overlapsWith: ["GPU Resource Contention"],
+    overlapsWith: ["GPU Scarcity & Allocation"],
     description: "CPUs exhausted even when GPUs available — surprises researchers planning experiments.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "A few threads report CPU exhaustion blocking job submission despite GPU quota remaining. Researchers don't expect CPU to be the bottleneck when requesting GPU resources. Lack of visibility into multi-dimensional resource limits (GPU + CPU + memory) makes capacity planning impossible.",
@@ -148,7 +132,7 @@ const communityThemes: CommunityTheme[] = [
     name: "RepoSync Creation Failures", 
     volume: "MEDIUM", 
     source: "Teams Channel", 
-    overlapsWith: ["Environment Instability", "Tools & Workflow Friction"],
+    overlapsWith: ["Platform & Environment Instability", "Tools & Workflow Friction"],
     description: "RepoSync repositories stuck in creation loops for hours, blocking development workflows.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Threads report RepoSync failing to complete creation, stuck in loops, or timing out. Blocks daily development — researchers cannot clone repos or sync changes. Requires manual intervention or waiting for eventual success. No clear troubleshooting path or status visibility.",
@@ -158,7 +142,7 @@ const communityThemes: CommunityTheme[] = [
     name: "Logging Infrastructure Failures", 
     volume: "LOW", 
     source: "Teams Channel", 
-    overlapsWith: ["Flying Blind Without Observability"],
+    overlapsWith: ["Observability Gaps"],
     description: "LogCollector CrashLoopBackOffs and logging infrastructure issues reduce observability.",
     channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
     discussionSummary: "Threads mention LogCollector components in CrashLoopBackOff state, reducing logging coverage and observability. Researchers attempting to debug other issues discover logging infrastructure itself is failing, compounding 'flying blind' problem.",
@@ -169,22 +153,14 @@ const communityThemes: CommunityTheme[] = [
 // Severity overrides — stakeholder-curated severity per theme
 // Falls back to auto-calculated severity from participant ratio if not listed
 const themeSeverityOverrides: Record<string, string> = {
-  "Documentation Gaps": "critical",
-  "GPU Resource Contention": "high",
-  "GPU Scarcity & Unpredictability": "critical",
-  "GPU Allocation Anxiety": "critical",
-  "Flying Blind Without Observability": "high",
-  "Environment Instability": "high",
-  "Forced Role Expansion": "critical",
-  "Emotional Cost of Tooling": "high",
-  "Onboarding Overwhelm": "high",
-  "EvalBench as Primary Bottleneck": "low",
-  "Ad-hoc Knowledge Sharing": "moderate",
-  "Informal Knowledge Networks": "moderate",
-  "Undocumented Complexity": "high",
-  "OpenAI vs Microsoft Experience Gap": "moderate",
-  "Slowness during execution and monitoring": "moderate",
+  "GPU Scarcity & Allocation": "critical",
+  "Documentation & Knowledge Gaps": "critical",
+  "Onboarding Friction": "high",
+  "Platform & Environment Instability": "high",
+  "Observability Gaps": "high",
   "Tools & Workflow Friction": "high",
+  "Researcher Burden & Emotional Cost": "high",
+  "Competitive Experience Gap": "moderate",
 };
 
 export default function ThemesPage() {
@@ -194,6 +170,10 @@ export default function ThemesPage() {
   const participantSourceTypes = Object.fromEntries(
     interviews.map((i) => [i.participant, i.sourceType])
   );
+  const participantStudies = Object.fromEntries(
+    interviews.map((i) => [i.participant, i.study])
+  );
+  const studies = getStudies();
 
   // Build pain points lookup: theme -> participant -> pains[]
 
@@ -262,66 +242,6 @@ export default function ThemesPage() {
   // Only show themes with direct quote evidence
   const directThemes = themes.filter(t => t.quotes.length > 0);
 
-  // --- Signal quality + noise detection ---
-  const GENERIC_KEYWORDS = new Set([
-    'complexity', 'complex', 'complicated', 'convoluted',
-    'process', 'system', 'issues', 'problems', 'time', 'work',
-    'simple', 'difficult', 'hard',
-  ]);
-
-  const themeSignals: Record<string, {
-    quality: 'strong' | 'moderate' | 'none';
-    directQuoteParticipants: number;
-    isNoisy: boolean;
-    noiseReason?: string;
-  }> = {};
-
-  for (const theme of themes) {
-    const uniqueQuoteParticipants = new Set(theme.quotes.map(q => q.participant)).size;
-    const isDirect = theme.quotes.length > 0;
-    const quality: 'strong' | 'moderate' | 'none' = !isDirect
-      ? 'none'
-      : uniqueQuoteParticipants >= 3 ? 'strong' : 'moderate';
-
-    let isNoisy = false;
-    let noiseReason: string | undefined;
-
-    // 1. Generic keyword ratio: >50% generic → noisy
-    const genericCount = theme.keywords.filter(kw => GENERIC_KEYWORDS.has(kw)).length;
-    if (theme.keywords.length > 0 && genericCount / theme.keywords.length > 0.5) {
-      isNoisy = true;
-      noiseReason = 'Mostly generic keywords';
-    }
-
-    // 2. High keyword overlap with another theme (>50% of shorter keyword list)
-    if (!isNoisy) {
-      const keywordSet = new Set(theme.keywords);
-      for (const other of themes) {
-        if (other.theme === theme.theme) continue;
-        const overlap = other.keywords.filter(kw => keywordSet.has(kw)).length;
-        const minLen = Math.min(theme.keywords.length, other.keywords.length);
-        if (minLen > 0 && overlap / minLen > 0.5) {
-          isNoisy = true;
-          noiseReason = `High keyword overlap with "${other.theme}"`;
-          break;
-        }
-      }
-    }
-
-    // 3. Inferred themes matching many participants = likely noise
-    if (!isNoisy && !isDirect && theme.count >= 5) {
-      isNoisy = true;
-      noiseReason = 'Matches many participants but no direct evidence';
-    }
-
-    themeSignals[theme.theme] = {
-      quality,
-      directQuoteParticipants: uniqueQuoteParticipants,
-      isNoisy,
-      noiseReason,
-    };
-  }
-
   return (
     <div>
       <div className="flex items-start justify-between mb-6">
@@ -337,14 +257,15 @@ export default function ThemesPage() {
 
       <HeatmapClient
         themes={directThemes}
-        themeSignals={themeSignals}
         participants={participants}
         participantSourceTypes={participantSourceTypes}
+        participantStudies={participantStudies}
         painsByThemeAndParticipant={painsByThemeAndParticipant}
         totalInterviews={interviews.length}
         themeDefinitions={themeDefinitions}
         communityThemes={communityThemes}
         themeSeverityOverrides={themeSeverityOverrides}
+        studies={studies}
       />
     </div>
   );

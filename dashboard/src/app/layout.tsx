@@ -26,7 +26,9 @@ const navItems = [
   { href: "/hypotheses", label: "Hypotheses", icon: "🧪" },
   { href: "/opportunities", label: "Opportunities", icon: "🎯" },
   { href: "/ux-insights", label: "UX Insights", icon: "💡" },
-  { href: "/workflows", label: "Workflows", icon: "🗺️" },
+  { href: "/presentation-script", label: "Presentation", icon: "🎤" },
+  { href: "/slide-scripts", label: "Slide Scripts", icon: "📝" },
+  { href: "/design-ideas", label: "Design Ideas", icon: "🎨" },
 ];
 
 export default function RootLayout({

@@ -29,6 +29,7 @@ const navItems = [
   { href: "/presentation-script", label: "Presentation", icon: "🎤" },
   { href: "/slide-scripts", label: "Slide Scripts", icon: "📝" },
   { href: "/design-ideas", label: "Design Ideas", icon: "🎨" },
+  { href: "/guides", label: "Guides", icon: "📖" },
 ];
 
 export default function RootLayout({

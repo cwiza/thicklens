@@ -167,7 +167,7 @@ Reusable AI skills you can copy into any agent or Copilot Chat session:
 
 - **Research Question Generator** — Guided intake → concise interview guide with neutral, unbiased questions. Great for preparing customer conversations.
 
-See `skills.md` for the full skills library (theme extraction, friction analysis, JTBD synthesis, and more).
+Additional skills (like theme extraction, friction analysis, JTBD synthesis) may be stored locally but are not included in this public repository.
 
 ### 💬 Chat Agent (`agent.py`, optional)
 
@@ -227,7 +227,6 @@ You can also add **Teams chat summaries** to `interviews/teamschats/` — they'l
 │   └── research-question-generator/
 ├── .ai-team/                 # Squad agent team config
 ├── agent.py                  # Interactive chat agent (optional)
-├── skills.md                 # Full skills library
 ├── project-spec-template.md  # Discovery project spec template
 ├── requirements.txt          # Python dependencies
 └── .env                      # Your GitHub token (git-ignored)
@@ -258,3 +257,36 @@ Yes — any markdown with quotes, themes, and structured sections will be parsed
 
 **How do I deploy the dashboard?**
 Run `npm run build` in the `dashboard/` folder. The output is a static site you can host anywhere (Azure Static Web Apps, GitHub Pages, Vercel, etc.). A `staticwebapp.config.json` is included for Azure.
+
+---
+
+## Importing Interview Data
+
+### Using Marvin
+
+[Marvin](https://www.askmarvin.ai/) is a qualitative research analysis tool for coding and tagging interview data. It provides structured theme extraction and verbatim organization.
+
+**Workflow:**
+1. Conduct your interview → Import/transcribe in Marvin → Tag themes and codes
+2. Export summary from Marvin
+3. Copy into a new `.md` file in `interviews/{your-study}/`
+4. Format using the interview template above (or use the Prompts in `interviews/Prompts/`)
+
+**Key benefits:**
+- Marvin's tagged themes map naturally to the "Recurring Themes" section in the interview template
+- Marvin codes and quotes can populate the "All Verbatims Index" section
+- Structured tagging in Marvin accelerates dashboard ingestion
+
+### Using WorkIQ (Microsoft 365 Copilot)
+
+[WorkIQ](https://github.com/microsoft/work-iq-mcp) connects AI agents to Microsoft 365 data — Teams meetings, emails, SharePoint documents. If your interviews were conducted via Microsoft Teams, WorkIQ can retrieve transcripts and AI-generated summaries.
+
+**Workflow:**
+1. After your Teams interview → Use WorkIQ to retrieve the transcript
+2. Use the formatting prompt in `interviews/Prompts/interprompt` to convert to the expected markdown format
+3. Save to your study folder
+
+**Key benefits:**
+- WorkIQ can also surface related emails, documents, and action items from your research project
+- Retrieves meeting summaries, attendees, and action items automatically
+- Note: Requires Microsoft 365 Copilot access and the WorkIQ MCP plugin

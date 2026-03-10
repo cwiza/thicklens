@@ -379,7 +379,7 @@ export const themeQuotes: Record<string, ThemeQuote[]> = {
     {
       quote: "Yeah, it's, uh, I think it's really painful, right? Um, especially for newcomer.",
       participant: "Vu",
-      context: "overall Orange workflow creates friction especially during onboarding",
+      context: "overall platform workflow creates friction especially during onboarding",
     },
     {
       quote: "There are two issue, one is that it's slow, so everybody knows.",

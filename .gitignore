@@ -30,3 +30,9 @@ dashboard/.next/
 # IDE
 .vscode/
 .idea/
+
+# Orange-specific research files (keep local, not public)
+Research questions.md
+executive-summaries/
+workflows/
+skills.md

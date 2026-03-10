@@ -73,11 +73,13 @@ export default function HeatmapClient({
   themes,
   participants,
   participantSourceTypes,
+  participantStudies,
   painsByThemeAndParticipant,
   totalInterviews,
   themeDefinitions,
   communityThemes,
   themeSeverityOverrides,
+  studies,
 }: HeatmapProps) {
   const [slideout, setSlideout] = useState<SlideoutData | null>(null);
   const [selectedThemeDef, setSelectedThemeDef] = useState<ThemeData | null>(null);
@@ -85,6 +87,32 @@ export default function HeatmapClient({
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [showAllCommunity, setShowAllCommunity] = useState(false);
   const [expandedCommunityTheme, setExpandedCommunityTheme] = useState<string | null>(null);
+  const [selectedStudy, setSelectedStudy] = useState<string>("all");
+  
+  const showStudyFilter = studies.length > 1;
+
+  // Filter participants by selected study
+  const filteredParticipants =
+    selectedStudy === "all"
+      ? participants
+      : participants.filter((p) => participantStudies[p] === selectedStudy);
+  const filteredParticipantSet = new Set(filteredParticipants);
+
+  // Filter themes to only include participants in the selected study
+  const studyFilteredThemes =
+    selectedStudy === "all"
+      ? themes
+      : themes
+          .map((t) => ({
+            ...t,
+            participants: t.participants.filter((p) => filteredParticipantSet.has(p)),
+            quotes: t.quotes.filter((q) => filteredParticipantSet.has(q.participant)),
+            count: t.participants.filter((p) => filteredParticipantSet.has(p)).length,
+          }))
+          .filter((t) => t.count > 0);
+
+  const effectiveTotalInterviews =
+    selectedStudy === "all" ? totalInterviews : filteredParticipants.length;
   
   // Track Marvin impact visibility
   const { showMarvinImpact, mounted } = useMarvinImpactState();
@@ -152,7 +180,7 @@ export default function HeatmapClient({
   }
 
   // Filter (only direct-evidence themes)
-  const filtered = themes.filter((t) => {
+  const filtered = studyFilteredThemes.filter((t) => {
     const sev = getEffectiveSeverity(t);
     switch (filterMode) {
       case "critical": return sev === "critical";
@@ -220,10 +248,38 @@ export default function HeatmapClient({
             </button>
           ))}
         </div>
-        {filtered.length !== themes.length && (
+        {filtered.length !== studyFilteredThemes.length && (
           <span className="text-xs text-gray-400">
-            Showing {sorted.length} of {themes.length} themes
+            Showing {sorted.length} of {studyFilteredThemes.length} themes
           </span>
+        )}
+        {showStudyFilter && (
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Study</span>
+            <button
+              onClick={() => setSelectedStudy("all")}
+              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                selectedStudy === "all"
+                  ? "bg-orange-500 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              All
+            </button>
+            {studies.map((study) => (
+              <button
+                key={study}
+                onClick={() => setSelectedStudy(study)}
+                className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  selectedStudy === study
+                    ? "bg-orange-500 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                {study === "default" ? "Top-level" : study}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
@@ -302,7 +358,7 @@ export default function HeatmapClient({
               <th className="text-left px-4 py-3 text-gray-600 min-w-[200px]">
                 Theme
               </th>
-              {participants.map((p) => (
+              {filteredParticipants.map((p) => (
                 <th
                   key={p}
                   className="text-center px-3 py-3 text-gray-600 text-xs"
@@ -360,7 +416,7 @@ export default function HeatmapClient({
                     })()}
                   </div>
                 </td>
-                {participants.map((p) => {
+                {filteredParticipants.map((p) => {
                   const quoteCount = theme.quotes.filter(
                     (q) => q.participant === p
                   ).length;
@@ -395,7 +451,7 @@ export default function HeatmapClient({
                   );
                 })}
                 <td className="text-center px-4 py-3 text-gray-700">
-                  {theme.count}/{totalInterviews}
+                  {theme.count}/{effectiveTotalInterviews}
                 </td>
                 <td className="text-center px-4 py-3">
                   {(() => {

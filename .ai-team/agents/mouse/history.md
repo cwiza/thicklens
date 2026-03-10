@@ -132,3 +132,46 @@ The rewritten `interviews/marvin/follow-up-questions-for-marvin.md` now targets:
 - Flag when Marvin's silence is suspicious (e.g., emotional cost, retention) and probe harder
 - Integrate Marvin's findings into executive summaries *with* Mouse's narrative framing (not as separate data streams)
 📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten
+
+### Cleaning Orange References for Public GitHub Release (2026-03-04)
+
+**What I changed:**
+
+1. **Updated .gitignore** — Added entries to exclude Orange-specific files: `Research questions.md`, `executive-summaries/`, `workflows/`, `skills.md`. These stay local but won't be pushed to GitHub.
+
+2. **Removed files from git tracking** — Ran `git rm --cached` on Orange-specific files. They remain on disk but are no longer tracked in the repo. Files removed:
+   - `Research questions.md`
+   - `executive-summaries/elsie-nallipogu-bio.md`
+   - `executive-summaries/research-executive-summaries.md`
+   - `executive-summaries/shengjie-ma-bio.md`
+   - `skills.md`
+   - `workflows/TEMPLATE.md`
+   - `workflows/placeholder-workflow.md`
+   - `workflows/vu-workflow.md`
+
+3. **Cleaned prompts** — Replaced "Project Orange Community." with "your research community." in both:
+   - `interviews/Prompts/Superprompt`
+   - `interviews/Prompts/teamsprompt`
+
+4. **Updated README.md**:
+   - Removed reference to `skills.md` in the Skills section (file no longer public)
+   - Added new section: "## Importing Interview Data" with subsections for Marvin and WorkIQ
+   - **Marvin section** explains workflow: conduct interview → tag in Marvin → export → format using template → save to study folder
+   - **WorkIQ section** explains Teams integration: retrieve transcript via WorkIQ → format with interprompt → save to study folder
+   - Updated Project Structure section to remove `skills.md` reference
+
+**Why these changes:**
+- ThickLens is now a public research platform template — Orange-specific content (participant names like Elsie/Avi/Wen, internal workflows, executive summaries) must stay local
+- Generic templates (teamschat-template.md, project-spec-template.md) and core code (agent.py, requirements.txt) remain public — these are reusable by any research team
+- Marvin and WorkIQ sections help external users understand how to import interview data from professional tools
+- Prompts now use generic language ("your research community") instead of Orange-specific team names
+
+**What stayed public:**
+- `teamschat-template.md` — generic template for Teams chat summaries
+- `project-spec-template.md` — generic discovery project spec
+- `agent.py` and `requirements.txt` — core project code
+- `interviews/demo/` — anonymized sample interviews
+- `interviews/Prompts/` — formatting prompts (now generic)
+
+**Verification:**
+Git status shows 7 files deleted from tracking, 4 files modified (.gitignore, README, both prompts). Orange-specific files remain on disk but won't be committed or pushed.

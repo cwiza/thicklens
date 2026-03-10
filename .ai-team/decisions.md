@@ -3205,3 +3205,106 @@ These 10 ideas span the critical themes:
 ---
 
 **Next:** Design team picks 2–3 ideas to explore deeply and validate with current users before building.
+# Decision: Public GitHub Release — Orange References Removed
+
+**Date:** 2026-03-04  
+**Decided by:** Mouse (on request from Chip Baker)  
+**Status:** Implemented
+
+## Context
+
+ThickLens is transitioning from an internal Orange project to a public GitHub repository. Orange-specific content (participant names, internal workflows, executive summaries) must be removed while keeping the project functional as a generic UX research platform template.
+
+## Decision
+
+### Files Excluded from Public Repo (via .gitignore)
+- `Research questions.md` — Orange-specific research questions
+- `executive-summaries/` — Orange participant bios and Dev LT presentation slides
+- `workflows/` — Orange-specific workflow documentation
+- `skills.md` — Orange-specific skills library
+
+### Files Kept Public (Generic/Reusable)
+- `teamschat-template.md` — Generic Teams chat summary template
+- `project-spec-template.md` — Generic discovery project spec template
+- `agent.py` and `requirements.txt` — Core project code
+- `interviews/demo/` — Anonymized sample interviews
+- `interviews/Prompts/` — Formatting prompts (generic language)
+
+### Prompt Language Changes
+- Replaced "Project Orange Community" with "your research community" in:
+  - `interviews/Prompts/Superprompt`
+  - `interviews/Prompts/teamsprompt`
+
+### README Updates
+- Added "Importing Interview Data" section with Marvin and WorkIQ workflows
+- Removed references to Orange-specific files (skills.md)
+- Updated Project Structure to reflect public-facing files only
+
+## Rationale
+
+**Why exclude executive summaries and workflows:**
+- Contain participant names (Elsie, Avi, Wen, Vu, etc.) and internal team details (GitHub Platform, DevDiv, M365 Core)
+- Represent Orange-specific product decisions, not reusable research patterns
+- Retention risk analysis and competitive comparisons (OpenAI) are internal-only insights
+
+**Why keep templates:**
+- `teamschat-template.md` and `project-spec-template.md` are generic structures useful to any research team
+- No Orange-specific content in templates
+
+**Why keep agent.py:**
+- Core functionality of ThickLens — reads markdown, provides chat interface
+- No Orange-specific logic
+
+**Why add Marvin and WorkIQ sections:**
+- External users need guidance on how to import interview data
+- Marvin (qualitative research tool) and WorkIQ (M365 Copilot) are common tools in UX research
+- Fills the "how do I get data into this format?" gap for new users
+
+## Impact
+
+- Public GitHub repo is now Orange-agnostic
+- External teams can clone and use ThickLens for their own research projects
+- Orange-specific files remain on local disk but won't be pushed to GitHub
+- README provides clear onboarding path for Marvin/WorkIQ users
+
+## Follow-Up
+
+- Chip to review staged changes before pushing to GitHub
+- Consider adding a "Contributing" section to README for external contributors
+- May need to anonymize `interviews/demo/` further if participant details are recognizable
+
+---
+
+# Decision: Auto-discover interview subfolders as "studies"
+
+**Date:** 2025-07-18
+**Author:** Switch (Data Visualizer / Dashboard Dev)
+**Status:** Implemented
+
+## Context
+
+Users cloning ThickLens with demo data in `interviews/demo/` saw an empty dashboard because the interview loader only scanned top-level files and the hardcoded `teamschats/` subfolder.
+
+## Decision
+
+Replace the hardcoded `INCLUDE_SUBFOLDERS` approach with automatic subfolder discovery:
+
+1. **Auto-scan**: `loadInterviews()` now reads ALL subfolders in `interviews/` (1-level deep, skipping `.`-prefixed and `node_modules`)
+2. **Study field**: Every `Interview` gets a `study: string` — folder name for subfolders, `"default"` for top-level files
+3. **Special case preserved**: `teamschats/` subfolder still gets `sourceType: "teams-chat"`
+4. **Study filter UI**: Overview and Theme Heatmap pages show filter chips when multiple studies exist; hidden for single-study repos
+5. **`getStudies()` export**: Returns sorted unique study names ("default" first) for use across pages
+
+## Trade-offs
+
+- **No recursion into sub-sub-folders** — keeps things predictable. If someone nests `interviews/project/sprint1/`, sprint1 files won't be found. This can be revisited later.
+- **Study filter is per-page state, not URL-persisted** — keeps implementation simple. Could add URL params later for shareable filtered views.
+- **Cached `getStudies()`** — uses module-level cache to avoid re-scanning filesystem on every call during SSG.
+
+## Files Changed
+
+- `dashboard/src/lib/interviews.ts` — Interface + loader + `getStudies()`
+- `dashboard/src/app/page.tsx` — Pass studies to client
+- `dashboard/src/app/overview-client.tsx` — Study filter chips + filtered stats/table
+- `dashboard/src/app/themes/page.tsx` — Pass studies + participant study map
+- `dashboard/src/app/themes/heatmap-client.tsx` — Study filter chips + filtered heatmap

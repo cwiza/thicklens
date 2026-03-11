@@ -676,3 +676,53 @@ All three decisions committed to team decisions.md for long-term reference.
 - **Filter options need justification:** "Has inferred" and "Direct evidence" filters were complexity without clear use case
 - **Default to high-signal views:** Showing all 11 community themes by default overwhelmed the UI; HIGH volume themes (3) are sufficient for initial scan
 
+
+---
+
+## 2026-03-05: Public GitHub Demo Content
+
+### What Changed
+**Problem:** The dashboard contained Orange-specific content with real participant names (Elsie, Fuhui, Shengjie, Avi, Wen, Vu, Yufan, Shubham, Karthik), internal team references (GitHub Platform, DevDiv, M365 Core), and Orange product branding — making it unsuitable for public GitHub release.
+
+**Solution:** Replaced all Orange-specific content with demo data based on a generic "ML Platform UX Research" study using 3 demo participants:
+
+### Files Modified
+
+1. **presentation-script-client.tsx** (752 → 620 lines)
+   - Replaced 19-slide Orange presentation with 9-slide demo presentation
+   - Demo participants: Marcus Chen (Platform Engineer), Priya Kapoor (Senior Data Scientist), Sofia Andersen (Research Engineer)
+   - Themes: GPU allocation unpredictability, documentation gaps, monitoring fragmentation, onboarding friction
+   - Removed all references to Orange, ThickLens, and real participant names
+   - Same React component structure (SlideScript interface, sections, flags, timing breakdown, card/full-script toggle)
+
+2. **slide-scripts/page.tsx** (322 → 242 lines)
+   - Replaced Orange research progress slides with 7 demo checkpoint slides
+   - Same participants (Marcus, Priya, Sofia)
+   - Realistic mid-study progress update for engineering leadership
+   - Same TypeScript interface (SlideScript with slideNumber, slideTitle, slideType, script, notes, supportNotes)
+
+3. **guides/page.tsx** (new file, 240 lines)
+   - Created comprehensive guides page with 4 sections:
+     1. Getting Interview Data into ThickLens (markdown format, manual creation)
+     2. Using Marvin with ThickLens (qualitative research tool workflow)
+     3. Using WorkIQ (Microsoft 365 Copilot) (Teams transcript → interview format)
+     4. Organizing Studies (subfolder structure, scoping dashboard)
+   - Practical instructions for researchers using ThickLens
+
+4. **layout.tsx**
+   - Added Guides page to nav: `{ href: "/guides", label: "Guides", icon: "📖" }`
+
+5. **theme-quotes.ts**
+   - Fixed one Orange reference: "overall Orange workflow" → "overall platform workflow" (line 382)
+
+### Build Verification
+- ✅ `npm run build` passed successfully
+- ✅ All TypeScript compilation succeeded
+- ✅ Static generation completed for all routes including new `/guides` page
+- ✅ No Orange references remain in presentation or slide scripts
+
+### Key Learnings
+- **Demo participants must be realistic:** Marcus, Priya, and Sofia represent distinct roles (platform engineer, data scientist, research engineer) with different pain points
+- **Keep the same component structure:** Replacing content while preserving React patterns ensures the demo remains functional and maintainable
+- **Guides are essential for onboarding:** New users need practical instructions for getting data into the system and working with integrated tools (Marvin, WorkIQ)
+- **Studies organization matters:** Subfolder structure allows multi-project research tracking without mixing data

@@ -18,6 +18,7 @@ How to decide who handles what.
 | "Analyze everything" | All analysts + Apoc | Fan out all analysts in parallel, Counter-Analyst reviews after, Apoc cross-references |
 | Prompt/question evaluation | Tank | "Are our interview questions good?", "How can we improve our research prompts?", prompt quality review |
 | Knowledge gaps & blind spots | Oracle | "What don't we know?", "Where's our evidence thin?", "What should we ask next?", research coverage gaps |
+| Dashboard UX review | Niobe | "Does this look consistent?", "Review the dashboard", UI polish, accessibility checks |
 | "Improve the dashboard" | Mouse → Switch | Mouse writes content, Switch implements in code |
 | Session logging | Scribe | Automatic — never needs routing |
 

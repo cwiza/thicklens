@@ -3308,3 +3308,247 @@ Replace the hardcoded `INCLUDE_SUBFOLDERS` approach with automatic subfolder dis
 - `dashboard/src/app/overview-client.tsx` — Study filter chips + filtered stats/table
 - `dashboard/src/app/themes/page.tsx` — Pass studies + participant study map
 - `dashboard/src/app/themes/heatmap-client.tsx` — Study filter chips + filtered heatmap
+### 2025-01-07: Dashboard UX Conventions Baseline
+
+**By:** Niobe  
+**Context:** First comprehensive UX audit of ThickLens dashboard (11 pages, built by multiple agents)  
+**Status:** ESTABLISHED — These are the conventions to preserve and enforce going forward
+
+---
+
+## Typography & Hierarchy
+
+**Page Headers:**
+- **H1:** `text-2xl font-bold text-gray-900` — consistent across all pages
+- **Page description:** `text-gray-600 mb-8` — subheading below H1
+- **Section headers (H2):** `text-lg font-semibold text-gray-900`
+- **Subsection labels (H3):** `text-xs font-medium text-gray-500 uppercase tracking-wide`
+- **Body text:** `text-sm text-gray-700`
+
+**Do not:**
+- Use text-3xl for H1 (creates hierarchy inconsistency)
+- Embed large emojis inside H1 tags (disrupts screen readers)
+
+---
+
+## Color Palette & Semantic Use
+
+**Primary Accent:** Orange (`orange-500`, `orange-600`)
+- Active filter states, hover states, key CTAs, primary links
+- Example: Study filter active state uses `bg-orange-500 text-white`
+
+**Status/Severity Colors:**
+- 🔴 **Critical/Blocker:** Red (`bg-red-100 text-red-700`, `bg-red-600 text-white`)
+- 🟡 **High/Friction:** Orange (`bg-orange-100 text-orange-700`, `bg-orange-500 text-white`)
+- 🟡 **Moderate/Paper-cut:** Yellow (`bg-yellow-100 text-yellow-700`)
+- ⚪ **Low/Neutral:** Gray (`bg-gray-100 text-gray-600`)
+
+**Source Type Badges:**
+- **Teams Chat:** `bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded text-[10px]`
+- **Interview:** `bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded text-[10px]`
+
+**Background colors:**
+- Page background: `bg-white`
+- Cards: `bg-white` with `border-gray-200`
+- Sidebar nav: `bg-gray-50`
+- Section accents: `bg-gray-50` or `bg-orange-50` (avoid blue unless semantically meaningful)
+
+---
+
+## Component Patterns
+
+### Cards
+**Structure:**
+```tsx
+className="bg-white border border-gray-200 rounded-lg p-5 
+  hover:border-orange-300 hover:shadow-md transition-all"
+```
+- Base: white background, gray-200 border, rounded-lg
+- Hover: border changes to orange-300, adds shadow-md
+- Transition: `transition-all` or `transition-colors`
+
+### Filter Chips
+**Structure:**
+```tsx
+className="px-3 py-1.5 rounded-full text-xs font-medium transition-colors
+  bg-gray-100 text-gray-600 hover:bg-gray-200" // inactive
+className="bg-orange-500 text-white" // active
+```
+- Inactive: gray-100 background, gray-600 text
+- Active: orange-500 background, white text
+- Size: `px-3 py-1.5 rounded-full text-xs`
+
+### Small Badges (Type Labels)
+**Structure:**
+```tsx
+className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+```
+- Used for: source types (Teams/Interview), study labels
+- Size: `px-1.5 py-0.5 text-[10px]`
+
+### Quote Blocks
+**Structure:**
+```tsx
+className="border-l-2 border-orange-400 pl-4 py-1"
+<p className="text-sm text-gray-700 italic">&ldquo;{quote}&rdquo;</p>
+<p className="text-xs text-gray-500 mt-1">— {attribution}</p>
+```
+- Left border: `border-l-2 border-orange-400`
+- Quote text: italic with ldquo/rdquo
+- Attribution: `text-xs text-gray-500`
+
+### Stats Cards
+**Structure:**
+```tsx
+className="bg-white border border-gray-200 rounded-lg p-5"
+<div className="text-3xl font-bold text-gray-900">{value}</div>
+<div className="text-sm text-gray-500">{label}</div>
+```
+- Large number: `text-3xl font-bold`
+- Label: `text-sm text-gray-500`
+- Often in grid-cols-4 layout
+
+### Tables
+**Structure:**
+```tsx
+className="bg-white border border-gray-200 rounded-lg overflow-hidden"
+<thead className="border-b border-gray-200 bg-gray-50">
+<tbody className="border-b border-gray-100 hover:bg-gray-50">
+```
+- Header row: `bg-gray-50 border-b border-gray-200`
+- Body rows: hover with `bg-gray-50`, borders `border-gray-100`
+
+### Slideout Panels
+**Structure:**
+```tsx
+{/* Backdrop */}
+<div className="fixed inset-0 bg-black/20 z-40" onClick={close} />
+{/* Panel */}
+<div className="fixed top-0 right-0 h-full w-[420px] bg-white 
+  border-l border-gray-200 shadow-xl z-50 overflow-y-auto">
+```
+- Fixed right-side panel, 420px width
+- Backdrop overlay with `bg-black/20`
+- Panel: white bg, border-left, shadow-xl, z-50
+
+---
+
+## Spacing & Layout
+
+**Page-level spacing:**
+- Header description margin: `mb-8`
+- Section spacing: `space-y-6` or explicit `mb-10` between major sections
+- Card grid gaps: `gap-4` (tight) or `gap-6` (medium)
+
+**Grid patterns:**
+- 2-column cards: `grid-cols-1 md:grid-cols-2 gap-4`
+- 4-column stats: `grid-cols-4 gap-4`
+- Use `md:` breakpoint for 2-column layouts
+
+**Responsive considerations:**
+- Tables: wrap in container with `overflow-x-auto` for mobile
+- Complex layouts (heatmaps): ensure mobile scrolling works
+- Most pages are mobile-aware but not mobile-optimized (internal tool)
+
+---
+
+## Accessibility Conventions
+
+### Current State (established but incomplete):
+- Semantic HTML: Use `<button>` for interactive elements, not `<div>`
+- Use `<details>` and `<summary>` for collapsible content
+- Headings follow proper hierarchy (H1 → H2 → H3)
+
+### Gaps to Address (not yet conventions):
+- **Focus styles:** Most interactive elements lack visible focus indicators
+  - Recommended: `focus:ring-2 focus:ring-orange-500 focus:outline-none`
+- **ARIA attributes:** Toggle buttons lack `aria-expanded`, `aria-controls`
+- **Color contrast:** Generally good (passes WCAG AA), but not systematically tested
+- **Alt text:** No images in dashboard currently, but should be required for future additions
+
+---
+
+## Anti-Patterns (Do Not Use)
+
+❌ **Inconsistent H1 sizes:** Do not use text-3xl for page headers  
+❌ **Blue backgrounds for content:** Avoid `bg-blue-50` except for specific semantic meaning (e.g., info notices)  
+❌ **Emojis in semantic tags:** Do not put large emojis inside `<h1>` or other semantic tags  
+❌ **Mixed badge sizing:** Use px-1.5 py-0.5 for type badges, px-3 py-1.5 for filter chips — do not mix  
+❌ **Hardcoded colors:** Avoid hex codes; use Tailwind utilities consistently  
+❌ **Hover without focus:** Every hover style should have an equivalent focus style for keyboard users  
+
+---
+
+## Notes for Future Agents
+
+1. **Orange is the primary accent.** If you need a highlight color, use orange variants.
+2. **Consistency over novelty.** Match existing patterns before inventing new ones.
+3. **Check 3 similar pages** before adding a new component. If 2+ pages do it one way, follow that pattern.
+4. **Mobile is secondary but not ignored.** Ensure tables scroll, but pixel-perfect mobile layouts are not required (internal tool).
+5. **Accessibility is evolving.** Focus states are a known gap — add them when touching interactive elements.
+
+---
+
+**Last Updated:** 2025-01-07 by Niobe (First audit baseline)
+# Decision: Public GitHub Demo Content Strategy
+
+**Date:** 2026-03-05  
+**Agent:** Switch (Dashboard Developer)  
+**Status:** Implemented  
+
+## Context
+
+The Orange Research Insights dashboard was built with real interview data from Microsoft internal teams. It contained:
+- Real participant names (Elsie, Fuhui, Shengjie, Avi, Wen, Vu, Yufan, Shubham, Karthik)
+- Internal team references (GitHub Platform, DevDiv, M365 Core, Copilot)
+- Orange product branding and internal tooling references
+
+This made the dashboard unsuitable for public release on GitHub.
+
+## Decision
+
+Replace all Orange-specific content with generic demo data based on a fictional "ML Platform UX Research" study using 3 demo participants:
+- **Marcus Chen** — Senior Platform Engineer, ML Tools
+- **Priya Kapoor** — Senior Data Scientist
+- **Sofia Andersen** — Research Engineer
+
+## Rationale
+
+1. **Protects confidential research:** Real participant feedback and internal product details cannot be shared publicly.
+2. **Demonstrates value without compromising privacy:** Demo data shows what the dashboard can do without exposing real research.
+3. **Makes onboarding easier:** New users can explore the dashboard with realistic demo data before adding their own interviews.
+4. **Maintains component integrity:** Content replacement without structural changes keeps the codebase clean and maintainable.
+
+## Implementation
+
+### Files Modified
+1. **presentation-script-client.tsx** — 19 Orange slides replaced with 9 demo slides (GPU allocation, docs gaps, monitoring fragmentation)
+2. **slide-scripts/page.tsx** — Research progress slides rewritten for demo study
+3. **guides/page.tsx** — New comprehensive guides (Marvin, WorkIQ, studies organization)
+4. **layout.tsx** — Added Guides to nav
+5. **theme-quotes.ts** — Fixed one Orange reference → "platform"
+
+### Demo Participants
+Each demo participant represents a distinct persona with realistic pain points:
+- **Marcus:** Platform engineer managing GPU allocation, facing support burden and alert fatigue
+- **Priya:** Data scientist battling tool fragmentation and unpredictable GPU access
+- **Sofia:** Research engineer dealing with cognitive load, no checkpointing, documentation archaeology
+
+## Alternatives Considered
+
+1. **Remove all content and ship empty dashboard** — Would make it harder for new users to understand what the tool does.
+2. **Use Lorem ipsum placeholders** — Would look unprofessional and wouldn't demonstrate real research patterns.
+3. **Keep Orange content with redacted names** — Still too close to real research; privacy risk remains.
+
+## Impact
+
+✅ **Public release ready:** Dashboard can now be shared on GitHub without confidentiality concerns.  
+✅ **Demo data is realistic:** New users can explore a complete research workflow.  
+✅ **Guides added:** Practical instructions for Marvin, WorkIQ, and studies organization.  
+✅ **Build verified:** All TypeScript compilation and static generation passed.
+
+## Next Steps
+
+- Consider adding more demo interviews (expand to 5-6 participants) for richer heatmap visualization
+- Add a "Switch to Your Data" onboarding flow that guides users through replacing demo content
+- Document the demo participant personas in the README for contributors

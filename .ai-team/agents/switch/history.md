@@ -894,3 +894,41 @@ Remove all GPU/ML platform specifics from dashboard data files and replace with 
 - `e.stopPropagation()` on interactive elements nested inside clickable containers
 - Conditional Tailwind classes for visual state (`border-l-4` when checked)
 - Amber color family for design-specific content (distinct from orange=brand, purple=PM/UXR)
+
+---
+
+## Session: Add Sorting Controls to Design Ideas Page
+**Date:** 2025-07-14
+**Requested by:** Chip Baker
+
+### What Was Done
+Added three-way sorting controls to the design ideas page (`/design-ideas`):
+- **Default** — original ID order
+- **By Theme** — alphabetical sort by primary theme (first theme in array)
+- **By Severity** — complexity-based sort: Significant → Moderate → Lightweight
+
+### Changes Made
+**File:** `dashboard/src/app/design-ideas/page.tsx`
+1. Added `sortMode` state (`"default" | "theme" | "severity"`)
+2. Separated filter logic from sort logic — filter first, then sort the filtered results
+3. Added compact sort control row (styled like theme chips — gray inactive, orange active)
+4. Sort uses a severity order map for complexity ranking
+
+### Learnings
+- The design ideas data uses `complexity` field (not "severity") with values: "Significant", "Moderate", "Lightweight"
+- Sorting after filtering is the correct pattern — lets theme filter + sort compose cleanly
+- Using `[...array].sort()` avoids mutating the source array (important for React state)
+- The `as const` assertion on inline tuples enables TypeScript to narrow button mode types correctly
+
+### Task: Design Ideas Page — Sorting Controls
+- Replaced old severity-only sort controls with new pill-button sort bar
+- Three sort modes: Default (by ID), Complexity (toggleable 🔴→🟢 / 🟢→🔴), Group by Theme (alphabetical by primary theme)
+- Complexity sort uses numeric weights: Significant=3, Moderate=2, Lightweight=1 — clicking toggles between desc and asc
+- Sort bar uses rounded-full pills with orange active state, consistent with existing theme chip styling
+- Removed old sort controls that referenced stale "severity" type — replaced with new controls positioned between summary stats and filter status
+- Build verified: all routes pass
+
+## Learnings
+- File already had dormant sort logic from a previous session (sortMode state + sort comparator) but no UI — always scan for existing plumbing before adding new
+- Complexity direction toggle (click same button to flip) is better UX than separate asc/desc buttons — fewer controls, same power
+- Emoji indicators in sort buttons (🔴→🟢) communicate state without extra labels

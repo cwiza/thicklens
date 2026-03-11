@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 type Complexity = "Lightweight" | "Moderate" | "Significant";
+type Audience = "IC Researcher" | "Lead & Manager" | "Both";
 
 interface DesignIdea {
   id: number;
@@ -15,6 +16,7 @@ interface DesignIdea {
   };
   benefits: string;
   complexity: Complexity;
+  audience: Audience;
   source?: "Research" | "PM/UXR Priority";
 }
 
@@ -32,6 +34,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "All researchers",
     complexity: "Moderate",
+    audience: "Both",
   },
   {
     id: 2,
@@ -46,6 +49,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "New hires, researchers switching environments",
     complexity: "Lightweight",
+    audience: "IC Researcher",
   },
   {
     id: 3,
@@ -60,6 +64,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Researchers onboarding to teams, team leads",
     complexity: "Lightweight",
+    audience: "Both",
   },
   {
     id: 4,
@@ -74,6 +79,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "All researchers",
     complexity: "Significant",
+    audience: "IC Researcher",
   },
   {
     id: 5,
@@ -88,6 +94,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Team leads, researchers, platform team",
     complexity: "Moderate",
+    audience: "Both",
   },
   {
     id: 6,
@@ -102,6 +109,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Researchers troubleshooting, new users",
     complexity: "Moderate",
+    audience: "IC Researcher",
   },
   {
     id: 7,
@@ -116,6 +124,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Researchers using dev boxes",
     complexity: "Moderate",
+    audience: "IC Researcher",
   },
   {
     id: 8,
@@ -130,6 +139,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Global teams, all researchers",
     complexity: "Significant",
+    audience: "IC Researcher",
   },
   {
     id: 9,
@@ -144,6 +154,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Evaluation teams",
     complexity: "Moderate",
+    audience: "IC Researcher",
   },
   {
     id: 10,
@@ -158,6 +169,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "New hires, researchers accessing new clusters",
     complexity: "Lightweight",
+    audience: "IC Researcher",
   },
   {
     id: 11,
@@ -172,6 +184,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Researchers (their pain gets acted on), platform teams (structured evidence instead of ad-hoc complaints), research leads (research drives real change)",
     complexity: "Moderate",
+    audience: "Both",
   },
   {
     id: 12,
@@ -186,6 +199,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "New hires, hiring managers, team leads",
     complexity: "Significant",
+    audience: "Lead & Manager",
     source: "PM/UXR Priority",
   },
   {
@@ -201,6 +215,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Researchers with deadlines, team leads, platform team",
     complexity: "Significant",
+    audience: "Lead & Manager",
     source: "PM/UXR Priority",
   },
   {
@@ -216,6 +231,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Team leads, engineering managers, platform team",
     complexity: "Moderate",
+    audience: "Lead & Manager",
     source: "PM/UXR Priority",
   },
   {
@@ -231,6 +247,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "All developers, team leads",
     complexity: "Significant",
+    audience: "Both",
     source: "PM/UXR Priority",
   },
   {
@@ -246,6 +263,7 @@ const designIdeas: DesignIdea[] = [
     },
     benefits: "Teams onboarding from external platforms, data engineers",
     complexity: "Moderate",
+    audience: "Both",
     source: "PM/UXR Priority",
   },
 ];
@@ -261,8 +279,20 @@ const complexityBadge = (complexity: Complexity) => {
   }
 };
 
+const audienceBadge = (audience: Audience) => {
+  switch (audience) {
+    case "IC Researcher":
+      return { label: "👩‍💻 IC", classes: "bg-blue-100 text-blue-700" };
+    case "Lead & Manager":
+      return { label: "📊 Lead", classes: "bg-amber-100 text-amber-700" };
+    case "Both":
+      return { label: "👥 All", classes: "bg-green-100 text-green-700" };
+  }
+};
+
 export default function DesignIdeasPage() {
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
+  const [selectedAudience, setSelectedAudience] = useState<Audience | null>(null);
   const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
   const [inProgressIds, setInProgressIds] = useState<Set<number>>(new Set());
   const [sortMode, setSortMode] = useState<"default" | "complexity-desc" | "complexity-asc" | "theme">("default");
@@ -298,7 +328,7 @@ export default function DesignIdeasPage() {
     new Set(designIdeas.flatMap((idea) => idea.evidence.themes))
   );
 
-  // Filter ideas by selected theme
+  // Filter ideas by selected theme and audience
   const filteredByTheme =
     selectedTheme === null
       ? designIdeas
@@ -306,9 +336,18 @@ export default function DesignIdeasPage() {
           idea.evidence.themes.includes(selectedTheme)
         );
 
+  const filteredByThemeAndAudience =
+    selectedAudience === null
+      ? filteredByTheme
+      : filteredByTheme.filter((idea) =>
+          selectedAudience === "Both"
+            ? true
+            : idea.audience === selectedAudience || idea.audience === "Both"
+        );
+
   // Sort filtered ideas
   const complexityWeight: Record<string, number> = { "Significant": 3, "Moderate": 2, "Lightweight": 1 };
-  const filteredIdeas = [...filteredByTheme].sort((a, b) => {
+  const filteredIdeas = [...filteredByThemeAndAudience].sort((a, b) => {
     if (sortMode === "theme") {
       return (a.evidence.themes[0] || "").localeCompare(b.evidence.themes[0] || "");
     }
@@ -333,11 +372,16 @@ export default function DesignIdeasPage() {
       </p>
 
       {/* Summary Stats */}
-      <div className="mb-8 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+      <div className="mb-8 p-4 bg-orange-50 border border-orange-200 rounded-lg space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-gray-900">
-              16 ideas across {allThemes.length} themes
+              {filteredIdeas.length === 16 ? "16" : `${filteredIdeas.length} of 16`} ideas across {allThemes.length} themes
+              {selectedAudience && (
+                <span className="ml-1 text-gray-500">
+                  · filtered to {selectedAudience === "Both" ? "all audiences" : selectedAudience}
+                </span>
+              )}
               {inProgressIds.size > 0 && (
                 <span className="ml-2 text-orange-600">
                   · {inProgressIds.size} in progress
@@ -365,6 +409,26 @@ export default function DesignIdeasPage() {
               </button>
             ))}
           </div>
+        </div>
+        {/* Audience Filter */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-gray-500">Audience:</span>
+          {([null, "IC Researcher", "Lead & Manager"] as (Audience | null)[]).map((aud) => {
+            const isActive = selectedAudience === aud;
+            return (
+              <button
+                key={aud ?? "all"}
+                onClick={() => setSelectedAudience(aud)}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  isActive
+                    ? "bg-orange-600 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                {aud === null ? "All Audiences" : aud === "IC Researcher" ? "👩‍💻 IC Researcher" : "📊 Lead & Manager"}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -463,6 +527,9 @@ export default function DesignIdeasPage() {
                 )}
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
+                <span className={`px-2 py-0.5 rounded text-xs font-medium ${audienceBadge(idea.audience).classes}`}>
+                  {audienceBadge(idea.audience).label}
+                </span>
                 {idea.source === "PM/UXR Priority" && (
                   <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
                     PM/UXR
@@ -561,7 +628,7 @@ export default function DesignIdeasPage() {
 
       {filteredIdeas.length === 0 && (
         <p className="text-center text-gray-400 py-12 italic">
-          No ideas match the selected theme.
+          No ideas match the selected filters.
         </p>
       )}
     </div>

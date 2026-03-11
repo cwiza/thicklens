@@ -932,3 +932,6 @@ Added three-way sorting controls to the design ideas page (`/design-ideas`):
 - File already had dormant sort logic from a previous session (sortMode state + sort comparator) but no UI — always scan for existing plumbing before adding new
 - Complexity direction toggle (click same button to flip) is better UX than separate asc/desc buttons — fewer controls, same power
 - Emoji indicators in sort buttons (🔴→🟢) communicate state without extra labels
+- Audience filter uses inclusive matching: selecting "IC Researcher" shows ideas tagged IC Researcher OR Both, matching real-world usage where "Both" ideas still serve ICs
+- Colored badge helpers returning `{ label, classes }` objects keep rendering clean and avoid switch-case duplication in JSX
+- Filter composition order matters: theme → audience → sort keeps the pipeline readable and each step independently testable

@@ -3723,3 +3723,32 @@ Dashboard layout regressed for typical monitor widths (1280–1920px). Sidebar c
 - `dashboard/src/app/opportunities/opportunities-client.tsx`
 - `dashboard/src/app/hypotheses/hypotheses-client.tsx`
 - `dashboard/src/app/design-ideas/page.tsx`
+
+# Decision: Design Direction Field & In-Progress Tracking for Design Ideas
+
+**Date:** 2025-07-22
+**Agent:** Switch (Dashboard Developer)
+**Status:** Implemented
+
+## Context
+
+The design ideas page had 16 research-backed ideas with problem statements and evidence, but no concrete design guidance for designers to start from. Additionally, there was no way to track which ideas were actively being explored.
+
+## Decisions
+
+1. **`designDirection` field on DesignIdea interface** — Each idea now carries a detailed design direction string describing UI patterns, key screens, interactions, and real-world inspiration (e.g., "similar to Linear's triage queue", "like Datadog APM's service view"). This gives designers a concrete starting point without being prescriptive.
+
+2. **In-progress checkbox** — Client-side `useState<Set<number>>` tracks which ideas are "being worked on." Visual indicators: orange left border + "In Progress" badge. Summary stats reflect the count dynamically.
+
+3. **Amber color family for design content** — Design direction uses `bg-amber-50` / `text-amber-800` to visually separate it from the problem statement (neutral gray) and PM/UXR badges (purple). This establishes a color convention: amber = design-specific content.
+
+4. **Checkbox isolation pattern** — `e.stopPropagation()` on the checkbox prevents it from triggering card expand/collapse. This is the standard pattern for interactive elements nested inside clickable containers.
+
+## Files Changed
+
+- `dashboard/src/app/design-ideas/page.tsx`
+
+## Trade-offs
+
+- In-progress state is client-side only (resets on page refresh). This is intentional for a demo/research dashboard — no persistence layer needed. If this becomes a real workflow tool, would need backend state.
+- Design directions are static strings in the data array. If they need frequent updates, could be moved to a separate data file or CMS.

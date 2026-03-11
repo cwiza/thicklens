@@ -878,3 +878,19 @@ Remove all GPU/ML platform specifics from dashboard data files and replace with 
 - **Participant roles must be credible:** Marcus (DevOps), Priya (Full-Stack), Sofia (DevEx) are realistic developer personas
 - **Community themes add depth:** Slack channel discussions make the demo feel like real organizational pain, not just individual complaints
 - **Presentation narrative flow matters:** Slides must tell a coherent story (intro → themes → quotes → recommendations → next steps)
+
+### Task: Design Ideas Page — In-Progress Tracking & Design Directions
+- Added `designDirection: string` field to `DesignIdea` interface
+- Wrote detailed, actionable design direction descriptions for all 16 ideas (each references real-world UI patterns: Linear, Datadog, Stripe, GitHub Actions, etc.)
+- Added "Being Worked On" checkbox with `useState<Set<number>>` — same pattern as `expandedCards`
+- Checkbox uses `e.stopPropagation()` to prevent expand/collapse interference
+- In-progress cards get orange left border (`border-l-4 border-l-orange-400`) and an "In Progress" badge
+- Summary stats dynamically show "X in progress" when any cards are checked
+- Design direction renders in expanded content with amber background (`bg-amber-50`) and 🎨 icon — visually distinct from the problem statement
+- Build verified: all 27 routes pass
+
+### Patterns Used
+- `useState<Set<number>>` for multi-select tracking (checkbox + expand use identical toggle pattern)
+- `e.stopPropagation()` on interactive elements nested inside clickable containers
+- Conditional Tailwind classes for visual state (`border-l-4` when checked)
+- Amber color family for design-specific content (distinct from orange=brand, purple=PM/UXR)

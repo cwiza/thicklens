@@ -67,7 +67,7 @@ export default function HypothesesClient({
   return (
     <div>
       {/* Summary stats */}
-      <div className="grid grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div className="bg-white border border-gray-200 rounded-lg px-4 py-3">
           <p className="text-2xl font-bold text-gray-900">{hypotheses.length}</p>
           <p className="text-xs text-gray-500">Total Hypotheses</p>
@@ -93,7 +93,7 @@ export default function HypothesesClient({
       </div>
 
       {/* Filter bar */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {["all", "supported", "partially-supported", "untested", "refuted"].map(
           (s) => (
             <button

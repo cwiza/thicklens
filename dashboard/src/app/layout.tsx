@@ -43,7 +43,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900`}
       >
         <div className="flex min-h-screen">
-          <nav className="w-56 bg-gray-50 border-r border-gray-200 p-4 flex flex-col gap-1">
+          <nav className="w-56 shrink-0 bg-gray-50 border-r border-gray-200 p-4 flex flex-col gap-1">
             <div className="mb-6 px-2">
               <h1 className="text-sm font-bold text-orange-600 tracking-wide uppercase">
                 Research HQ
@@ -61,7 +61,7 @@ export default function RootLayout({
               </Link>
             ))}
           </nav>
-          <main className="flex-1 p-8">{children}</main>
+          <main className="flex-1 min-w-0 p-8">{children}</main>
         </div>
       </body>
     </html>

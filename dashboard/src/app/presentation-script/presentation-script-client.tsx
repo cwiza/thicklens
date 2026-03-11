@@ -9,314 +9,612 @@ interface SlideScript {
   script: string;
   timing: string;
   notes?: string;
+  flags?: string[];
 }
 
 // ============================================================
-// DEMO: ML Platform UX Research — First Checkpoint Presentation
-// Based on demo interviews: Marcus Chen, Priya Kapoor, Sofia Andersen
+// FLAGS — Issues to review before presenting
 // ============================================================
-
-const sections = [
+const presentationFlags = [
   {
-    name: "Introduction",
-    slides: [1, 2, 3],
+    severity: "high" as const,
+    slide: 3,
+    issue: "Participant profiles slide is dense — 3 bios on one slide",
+    suggestion:
+      "Consider splitting into individual profile cards or trimming to role + key pain point per participant to keep pacing tight.",
   },
   {
-    name: "Key Themes",
-    slides: [4, 5, 6, 7],
+    severity: "medium" as const,
+    slide: 6,
+    issue: "Documentation theme has fewer quotes than other themes",
+    suggestion:
+      "All three participants mentioned documentation issues, but the slide leans heavily on Sofia and Priya. Add a Marcus quote about onboarding new team members to balance.",
   },
   {
-    name: "Evidence & Quotes",
-    slides: [8, 9],
+    severity: "medium" as const,
+    slide: null as number | null,
+    issue: "Recommendations slide lacks prioritization signals",
+    suggestion:
+      "The audience will want to know what to do first. Consider adding a 'quick wins vs. strategic investments' framing or numbering by impact.",
   },
   {
-    name: "Recommendations & Next Steps",
-    slides: [10, 11],
+    severity: "low" as const,
+    slide: null as number | null,
+    issue: "No 'why this matters to you' framing for eng/PM audience",
+    suggestion:
+      "The opening script addresses this verbally, but consider adding a slide that frames the cost — e.g., 'researcher friction → slower model delivery → slower product iteration.'",
   },
 ];
 
+// ============================================================
+// SLIDES 1–9 — Sequential presentation order
+// ============================================================
 const slides: SlideScript[] = [
+  // --- Introduction (slides 1–3, ~3 min) ---
   {
     slideNumber: 1,
-    title: "ML Platform UX Research — Early Findings",
+    title: "ML Platform UX Research — Understanding the Problem",
     section: "Introduction",
-    slideContent: "Title slide with research study name, date, and presenter",
+    slideContent:
+      "Study overview: 3 participants, 60-min semi-structured interviews, focus on ML infrastructure pain points across the experiment lifecycle.",
     script:
-      "Thanks for having us. Over the next 15 minutes, I'll walk you through early findings from our ML platform UX research. We've been talking to platform engineers, data scientists, and research engineers about their daily experience — where the friction is, what workarounds they've built, and what opportunities we have to make the platform better.",
-    timing: "~1 min",
-    notes:
-      "Set the tone: this is constructive, evidence-based, and actionable. Not a complaint list.",
+      "Thanks everyone for making time. Over the next 15 minutes I'll walk you through findings from our ML platform UX research — a qualitative study focused on understanding the day-to-day friction that ML engineers and researchers face when training, monitoring, and deploying models on our internal platform. We conducted three deep-dive interviews, 60 minutes each, with practitioners across different teams. The goal wasn't to evaluate features — it was to understand workflows, workarounds, and where the platform falls short of what people need.",
+    timing: "~45s",
   },
   {
     slideNumber: 2,
     title: "What We Wanted to Learn",
     section: "Introduction",
     slideContent:
-      "Research questions: workflow friction, workaround patterns, support burden, GPU allocation experience",
+      "Research questions: (1) Where does the platform create friction in the experiment lifecycle? (2) How do researchers compensate for platform gaps? (3) What would a self-service, low-friction experience look like?",
     script:
-      "We designed this study around four questions. First: where do people lose time in their daily workflows? Second: what workarounds have they built, and what does that tell us about unmet needs? Third: how much of the support burden is systemic vs. incidental? And fourth: how does GPU allocation affect everything downstream? These questions came from early signals in support channels and incident reports.",
-    timing: "~1.5 min",
-    notes:
-      "The research questions ground everything that follows. Reference them when presenting evidence.",
+      "We came in with three core questions. First: where does the platform create friction across the experiment lifecycle — from setup through training to analysis? Second: how are researchers compensating today, and what does that cost them? And third: what would a genuinely self-service experience look like for these users? These questions guided our interview protocol and our analysis.",
+    timing: "~30s",
   },
   {
     slideNumber: 3,
     title: "Who We Talked To",
     section: "Introduction",
     slideContent:
-      "3 participants: Marcus Chen (Platform Engineer), Priya Kapoor (Data Scientist), Sofia Andersen (Research Engineer)",
+      "Marcus Chen — Senior ML Platform Engineer, 8 yrs experience, manages GPU clusters and supports 40+ researchers. Priya Kapoor — ML Engineer, 3 yrs on platform, runs large-scale NLP fine-tuning jobs. Sofia Andersen — Research Scientist, 5 yrs experience, runs complex multi-stage experiment pipelines.",
     script:
-      "We've interviewed three participants so far — each representing a different role in the platform ecosystem. Marcus Chen is a senior platform engineer who manages infrastructure and GPU allocation. Priya Kapoor is a senior data scientist running training experiments daily. And Sofia Andersen is a research engineer focused on large-scale training runs. Together, they give us perspectives from infrastructure, experimentation, and research workflows.",
-    timing: "~1 min",
+      "Three participants, three very different vantage points. Marcus is a senior platform engineer — he's the person researchers go to when things break. He manages GPU clusters and supports over 40 researchers daily. Priya is an ML engineer running large-scale NLP fine-tuning jobs — she's a power user who hits platform limitations constantly. And Sofia is a research scientist running complex multi-stage experiments with 40 to 50 parameters each. Together they give us visibility from infrastructure through to the research workflow itself.",
+    timing: "~45s",
+    flags: [
+      "Dense slide with 3 bios — consider splitting or trimming to keep pacing tight.",
+    ],
   },
+
+  // --- Themes Overview (slide 4, ~1 min) ---
   {
     slideNumber: 4,
-    title: "Theme: GPU Allocation & Priority Gaming",
-    section: "Key Themes",
+    title: "Themes That Emerged",
+    section: "Themes Overview",
     slideContent:
-      "GPU queue is gamed — everything marked critical. Manual rebalancing takes 4-5 hrs/week. No visibility into job importance.",
+      "Four themes: (1) GPU allocation & reliability, (2) Documentation gaps & onboarding friction, (3) Tool fragmentation & monitoring, (4) Cognitive load & manual workflows. All surfaced across every participant.",
     script:
-      "The dominant theme across all three participants is GPU allocation friction. Marcus, who manages the allocation system, told us he has 200 'critical' jobs in the queue at any time — because everyone games the priority system. He spends four to five hours a week manually rebalancing allocations. Priya described her GPU experience as 'unpredictable' — she can't plan experiment timelines because she never knows when resources will be available. Sofia said failed experiments mid-run are her biggest frustration because the checkpoint and recovery process is manual and error-prone.",
-    timing: "~2 min",
+      "From the interviews, four themes emerged with striking consistency. Every participant — regardless of role — raised these same issues independently. That tells us we're looking at structural problems, not individual complaints. The common thread: researchers spend more time managing the platform than doing research. GPU allocation dominates, but the compounding effect of fragmented tools, missing documentation, and manual workarounds is what really drags productivity down.",
+    timing: "~45s",
     notes:
-      "This is the #1 theme by frequency and impact. All 3 participants surfaced it independently.",
+      "Pause after 'managing the platform than doing research' — let it land.",
   },
+
+  // --- Theme 1: GPU (slide 5, ~2 min) ---
   {
     slideNumber: 5,
-    title: "Theme: Documentation Gaps & Onboarding Friction",
-    section: "Key Themes",
+    title: "GPU Allocation & Reliability",
+    section: "GPU Allocation",
     slideContent:
-      "60% of support requests could be self-service. No single source of truth. New users rely on tribal knowledge.",
+      "GPU scarcity is the #1 productivity blocker. Marcus: priority gaming and shadow queuing systems. Priya: unpredictable wait times force schedule-based workarounds. Sofia: GPU failures mid-training with no checkpointing support.",
     script:
-      "Documentation gaps showed up in every interview. Marcus estimated that 60% of the support requests he handles could be solved with better docs or self-service tooling — but nobody has time to build that because they're too busy answering questions. Priya told us she spent her first three weeks just figuring out how to configure experiments, mostly through Slack conversations. Sofia described documentation as 'scattered' — the getting-started guide covers basics but doesn't help with real production workflows.",
-    timing: "~2 min",
+      "GPU allocation is far and away the single largest pain point. Marcus described a culture of priority gaming — teams learning to over-request resources and exploit queue timing because the allocation system is opaque and first-come-first-served. Priya plans her entire work schedule around when GPUs might become available, sometimes waiting days for a cluster that should take hours to provision. And Sofia's experience adds another dimension: GPU reliability. Her multi-day training runs fail mid-way with no automatic checkpointing, forcing manual recovery from scratch. She estimated losing two to three days per month to GPU failures alone.",
+    timing: "~60s",
     notes:
-      "Documentation and GPU allocation are independent problems — they can be fixed in parallel.",
+      "Let the quotes on screen do the heavy lifting — you're adding narrative context.",
   },
+
+  // --- Theme 2: Documentation (slide 6, ~1.5 min) ---
   {
     slideNumber: 6,
-    title: "Theme: Monitoring Fragmentation & Alert Fatigue",
-    section: "Key Themes",
+    title: "Documentation Gaps & Onboarding",
+    section: "Documentation & Support",
     slideContent:
-      "Monitoring split across 3+ systems. 300 alerts/day. Incident correlation takes 20+ minutes.",
+      "Priya: 3-month onboarding ramp, tribal knowledge required. Sofia: outdated and conflicting guides across wiki, repo READMEs, and Slack threads. Marcus: 60% of support tickets are self-serviceable if docs existed.",
     script:
-      "Marcus described a monitoring landscape where cluster health, job status, and user metrics live in completely different systems. When something goes down, he has to cross-reference Grafana, Azure Monitor, and a custom dashboard before he can even diagnose the issue. That takes 20 minutes minimum. He gets 300 alerts a day and says maybe five actually need attention. The alert fatigue is real — he's started ignoring most of them, which he knows is dangerous.",
-    timing: "~1.5 min",
-    notes:
-      "This theme connects to GPU allocation — when GPU jobs fail silently, monitoring gaps make recovery slower.",
+      "Documentation gaps compound every other problem. Priya described a three-month onboarding period where she relied almost entirely on tribal knowledge — asking colleagues, searching old chat threads, reverse-engineering config files. Sofia found the existing documentation actively misleading: guides on the wiki contradicted repo READMEs, which contradicted advice in Slack channels. She called it 'archaeology, not documentation.' And from Marcus's platform support perspective, he estimates 60 percent of the tickets his team handles could be self-serviced if clear, current documentation existed. That's a massive support burden driven by a documentation gap.",
+    timing: "~45s",
+    flags: [
+      "Leans heavily on Sofia and Priya — consider adding a Marcus quote about onboarding new team members to balance.",
+    ],
   },
+
+  // --- Key Quotes (slide 7, ~2 min) ---
   {
     slideNumber: 7,
-    title: "Theme: Tool Fragmentation & Manual Steps",
-    section: "Key Themes",
+    title: "In Their Own Words",
+    section: "Key Quotes",
     slideContent:
-      "Researchers context-switch across 5+ tools. Experiment config is copy-paste. No unified workflow.",
+      "Marcus: \"I get 300 alerts a day. After a while you just stop reading them — and then you miss the one that matters.\" Priya: \"I have three dashboards open at all times and none of them talk to each other.\" Sofia: \"I track 40 to 50 parameters per experiment in a spreadsheet because there's no built-in way to compare runs.\"",
     script:
-      "Both Priya and Sofia described workflows that require constant context-switching between tools. Priya counts at least five different systems she touches for a single experiment. Sofia said the most frustrating part is that experiment configuration is largely manual — copy-pasting configs, hand-editing YAML files, and mentally tracking which parameters changed between runs. There's no unified workflow that connects experiment design to execution to analysis.",
-    timing: "~1.5 min",
+      "I want to let their words speak directly here. Marcus on alert fatigue: 300 alerts per day across fragmented monitoring tools — Grafana, Azure Monitor, and custom dashboards that don't integrate. He's built a mental filter, but that means real incidents get lost in the noise. Priya on tool fragmentation: three dashboards open at all times, each showing a partial picture, none connected. Basic tasks like checking whether a job is still running require switching between tools and mentally stitching the state together. And Sofia on cognitive load: 40 to 50 parameters per experiment, tracked in spreadsheets because the platform has no built-in experiment comparison. The manual overhead isn't just tedious — it introduces errors and makes reproducing results unreliable.",
+    timing: "~60s",
+    notes:
+      "These quotes are your strongest evidence. Read them slowly and let the audience absorb each one before adding context.",
   },
+
+  // --- Recommendations (slide 8, ~1.5 min) ---
   {
     slideNumber: 8,
-    title: "Key Quotes — In Their Words",
-    section: "Evidence & Quotes",
+    title: "Recommendations",
+    section: "Recommendations",
     slideContent:
-      "Verbatim quotes from participants illustrating the core friction points",
+      "Four recommendations: (1) Build a self-service portal with GPU queue transparency, (2) Consolidate monitoring into a single dashboard, (3) Invest in living documentation with automated validation, (4) Add experiment tracking and automatic checkpointing.",
     script:
-      "Let me share some direct quotes that capture the experience. Marcus said: 'My day is basically Slack whack-a-mole. Same ten questions, every single day.' On GPU allocation: 'When everything is critical, nothing is critical. But I can't just ignore them.' Priya described her experiment workflow: she never knows when resources will be available, so she can't plan. And Sofia said: 'By the time I've figured out what went wrong, I've lost hours of compute time and have to start over.' These aren't edge cases — this is the everyday experience.",
-    timing: "~2 min",
-    notes:
-      "Quotes are the most powerful evidence. Let them land. Don't rush through this slide.",
+      "Based on what we heard, four recommendations. First: GPU transparency. Researchers need to see queue state, estimated wait times, and allocation logic. Marcus specifically asked for a self-service portal where researchers can check status without filing a ticket. Second: consolidate monitoring. Three disconnected dashboards is three too many. A unified view of job status, resource usage, and alerts would eliminate the constant context-switching Priya described. Third: living documentation. Not a one-time docs sprint — a system where docs are validated against the actual platform and flagged when they drift. And fourth: experiment management. Built-in tracking, comparison, and automatic checkpointing would directly address Sofia's biggest pain points and reduce the manual overhead across all researchers.",
+    timing: "~60s",
+    flags: [
+      "Consider adding a 'quick wins vs. strategic investments' framing to help the audience prioritize.",
+    ],
   },
+
+  // --- Next Steps (slide 9, ~1 min) ---
   {
     slideNumber: 9,
-    title: "Cross-Cutting Pattern: The Support Trap",
-    section: "Evidence & Quotes",
-    slideContent:
-      "Platform engineers spend most time on reactive support. Can't invest in systemic fixes. Self-reinforcing cycle.",
-    script:
-      "There's a cross-cutting pattern we want to highlight. Marcus told us: 'I became a platform engineer to build things, not to be a human FAQ bot. But right now that's basically my job.' The support burden is self-reinforcing — the team can't build self-service tooling because they're too busy answering the same questions. That keeps the support volume high, which keeps them busy. Breaking this cycle is a multiplier — it doesn't just fix support, it frees capacity for every other improvement.",
-    timing: "~1.5 min",
-  },
-  {
-    slideNumber: 10,
-    title: "Recommendations",
-    section: "Recommendations & Next Steps",
-    slideContent:
-      "Priority 1: Self-service portal & docs. Priority 2: GPU queue transparency. Priority 3: Unified monitoring.",
-    script:
-      "Based on what we're hearing, we have three recommendations. First: invest in a self-service portal and documentation overhaul. Marcus estimated this alone would give him back half his week, and it's the fastest path to reducing onboarding friction. Second: add transparency to the GPU queue — let users see their position, estimated wait, and actual job priority. This doesn't require changing allocation algorithms, just visibility. Third: unify the monitoring stack. One dashboard, one alert policy, one correlation engine. This is a longer investment but directly impacts incident response time and engineer wellbeing.",
-    timing: "~2 min",
-    notes:
-      "Recommendations are ordered by impact-to-effort ratio, not just impact.",
-  },
-  {
-    slideNumber: 11,
     title: "Next Steps",
-    section: "Recommendations & Next Steps",
+    section: "Next Steps",
     slideContent:
-      "Continue interviews (target: 8-10). Validate themes with survey. Share detailed findings with platform team.",
+      "Next steps: (1) Share detailed findings with platform and infra teams, (2) Conduct follow-up sessions to validate recommendations, (3) Prioritize quick wins — docs audit, alert consolidation, (4) Define success metrics for each recommendation.",
     script:
-      "We're planning to interview five to seven more participants to strengthen these patterns. We'll also run a short validation survey to check whether these themes hold across a broader population. The detailed findings dashboard is available now — I'll share the link — and we'd love to walk through it with the platform team in more depth. Questions?",
-    timing: "~1 min",
+      "So where do we go from here? We'll share the detailed findings with platform and infrastructure teams this week. We want to run follow-up validation sessions with Marcus, Priya, and Sofia to pressure-test our recommendations before we commit to a roadmap. In the near term, there are quick wins: a documentation audit and alert consolidation could meaningfully reduce friction within a quarter. Longer term, the self-service portal and experiment tracking features need proper scoping and investment. We'll define success metrics for each recommendation so we can measure impact, not just output. The problems our researchers face aren't inevitable — they're solvable. And the fact that three very different users independently described the same friction points gives us high confidence we're looking in the right places. Thank you — happy to take questions.",
+    timing: "~60s",
+    notes:
+      "This is your closer. Land it with confidence. End on 'solvable' — it gives the audience forward momentum and a reason to invest.",
   },
 ];
 
 // ============================================================
-// Component
+// Sections — groups for visual organization
 // ============================================================
+const sections = [
+  { id: "introduction", label: "Introduction", slides: [1, 2, 3] },
+  { id: "themes-overview", label: "Themes Overview", slides: [4] },
+  { id: "gpu-allocation", label: "GPU Allocation", slides: [5] },
+  { id: "documentation", label: "Documentation & Support", slides: [6] },
+  { id: "key-quotes", label: "Key Quotes", slides: [7] },
+  { id: "recommendations", label: "Recommendations", slides: [8] },
+  { id: "next-steps", label: "Next Steps", slides: [9] },
+];
+
+function getSectionColor(sectionId: string): string {
+  const colors: Record<string, string> = {
+    introduction: "border-blue-400 bg-blue-50",
+    "themes-overview": "border-purple-400 bg-purple-50",
+    "gpu-allocation": "border-red-400 bg-red-50",
+    documentation: "border-orange-400 bg-orange-50",
+    "key-quotes": "border-amber-400 bg-amber-50",
+    recommendations: "border-indigo-400 bg-indigo-50",
+    "next-steps": "border-green-400 bg-green-50",
+  };
+  return colors[sectionId] || "border-gray-300 bg-gray-50";
+}
+
+function getSectionBadgeColor(sectionId: string): string {
+  const colors: Record<string, string> = {
+    introduction: "bg-blue-100 text-blue-800",
+    "themes-overview": "bg-purple-100 text-purple-800",
+    "gpu-allocation": "bg-red-100 text-red-800",
+    documentation: "bg-orange-100 text-orange-800",
+    "key-quotes": "bg-amber-100 text-amber-800",
+    recommendations: "bg-indigo-100 text-indigo-800",
+    "next-steps": "bg-green-100 text-green-800",
+  };
+  return colors[sectionId] || "bg-gray-100 text-gray-700";
+}
+
+function getFlagColor(severity: string): string {
+  if (severity === "high") return "bg-red-50 border-red-300 text-red-800";
+  if (severity === "medium")
+    return "bg-amber-50 border-amber-300 text-amber-800";
+  return "bg-blue-50 border-blue-300 text-blue-800";
+}
+
+function getFlagIcon(severity: string): string {
+  if (severity === "high") return "🔴";
+  if (severity === "medium") return "🟡";
+  return "🔵";
+}
 
 export default function PresentationScriptClient() {
-  const [activeSection, setActiveSection] = useState<string | null>(null);
   const [activeSlide, setActiveSlide] = useState<number | null>(null);
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(
+    new Set(sections.map((s) => s.id))
+  );
   const [showFullScript, setShowFullScript] = useState(false);
+  const [showFlags, setShowFlags] = useState(true);
 
-  const filteredSlides = activeSection
-    ? slides.filter((s) => s.section === activeSection)
-    : slides;
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(sectionId)) next.delete(sectionId);
+      else next.add(sectionId);
+      return next;
+    });
+  };
 
-  const totalTime = slides.reduce((acc, s) => {
-    const match = s.timing.match(/(\d+\.?\d*)/);
-    return acc + (match ? parseFloat(match[1]) : 0);
-  }, 0);
+  const expandAll = () =>
+    setExpandedSections(new Set(sections.map((s) => s.id)));
+  const collapseAll = () => setExpandedSections(new Set());
+
+  // Build full script in slide-number order
+  const orderedSlides = [...slides].sort(
+    (a, b) => a.slideNumber - b.slideNumber
+  );
+  const totalTime = "~15 min";
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Presentation Script
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Demo: ML Platform UX Research — First Checkpoint | {slides.length}{" "}
-          slides | ~{totalTime} minutes
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-2">
+          <span className="text-3xl">🎤</span>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Presentation Script
+          </h1>
+        </div>
+        <p className="text-gray-600 text-sm">
+          ML Platform UX Research — Findings Readout | Slides 1–9 |{" "}
+          <span className="font-semibold">{totalTime}</span>
+        </p>
+        <p className="text-gray-500 text-xs mt-1">
+          Audience: Eng & PMs (first exposure) · {slides.length} slides · 7
+          sections
         </p>
       </div>
 
-      {/* View toggle */}
-      <div className="flex gap-2 mb-6">
+      {/* Timing breakdown */}
+      <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+        <div className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">
+          ⏱ Timing Breakdown
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div>
+            <span className="text-gray-500">Introduction:</span>{" "}
+            <span className="font-medium">~3 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">Themes Overview:</span>{" "}
+            <span className="font-medium">~1 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">GPU Allocation:</span>{" "}
+            <span className="font-medium">~2 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">Documentation:</span>{" "}
+            <span className="font-medium">~1.5 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">Key Quotes:</span>{" "}
+            <span className="font-medium">~2 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">Recommendations:</span>{" "}
+            <span className="font-medium">~1.5 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">Next Steps:</span>{" "}
+            <span className="font-medium">~1 min</span>
+          </div>
+          <div>
+            <span className="text-gray-500">Buffer/Q&A:</span>{" "}
+            <span className="font-medium">~3 min</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Flags Section */}
+      {showFlags && (
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-sm font-semibold text-gray-800">
+              🚩 Issues to Review ({presentationFlags.length})
+            </div>
+            <button
+              onClick={() => setShowFlags(false)}
+              className="text-xs text-gray-400 hover:text-gray-600"
+            >
+              Hide
+            </button>
+          </div>
+          <div className="space-y-2">
+            {presentationFlags.map((flag, i) => (
+              <div
+                key={i}
+                className={`flex items-start gap-2 px-3 py-2 rounded-lg border text-xs ${getFlagColor(flag.severity)}`}
+              >
+                <span className="flex-shrink-0 mt-0.5">
+                  {getFlagIcon(flag.severity)}
+                </span>
+                <div>
+                  <span className="font-semibold">
+                    {flag.slide ? `Slide ${flag.slide}: ` : ""}
+                    {flag.issue}
+                  </span>
+                  <span className="text-gray-600"> — {flag.suggestion}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {!showFlags && (
+        <button
+          onClick={() => setShowFlags(true)}
+          className="text-xs text-gray-400 hover:text-gray-600 mb-6 block"
+        >
+          Show flags ({presentationFlags.length})
+        </button>
+      )}
+
+      {/* View Toggle */}
+      <div className="flex items-center gap-3 mb-6">
         <button
           onClick={() => setShowFullScript(false)}
-          className={`text-xs px-3 py-1.5 rounded-md transition-colors ${!showFullScript ? "bg-blue-100 text-blue-800 font-semibold" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+          className={`text-xs px-3 py-1.5 rounded-md transition-colors ${!showFullScript ? "bg-orange-100 text-orange-800 font-semibold" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
         >
-          📋 Slide-by-Slide
+          📋 Slide Cards
         </button>
         <button
           onClick={() => setShowFullScript(true)}
-          className={`text-xs px-3 py-1.5 rounded-md transition-colors ${showFullScript ? "bg-blue-100 text-blue-800 font-semibold" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+          className={`text-xs px-3 py-1.5 rounded-md transition-colors ${showFullScript ? "bg-orange-100 text-orange-800 font-semibold" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
         >
-          📄 Full Script
+          📖 Full Script
         </button>
-      </div>
-
-      {/* Section filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        <button
-          onClick={() => setActiveSection(null)}
-          className={`text-xs px-3 py-1.5 rounded-full transition-colors ${!activeSection ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
-        >
-          All Sections
-        </button>
-        {sections.map((s) => (
-          <button
-            key={s.name}
-            onClick={() =>
-              setActiveSection(s.name === activeSection ? null : s.name)
-            }
-            className={`text-xs px-3 py-1.5 rounded-full transition-colors ${activeSection === s.name ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
-          >
-            {s.name} ({s.slides.length})
-          </button>
-        ))}
-      </div>
-
-      {/* Full script view */}
-      {showFullScript ? (
-        <div className="space-y-6">
-          {filteredSlides.map((slide) => (
-            <div
-              key={slide.slideNumber}
-              className="border border-gray-200 rounded-lg p-6"
+        {!showFullScript && (
+          <>
+            <button
+              onClick={expandAll}
+              className="text-xs px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
             >
-              <div className="flex items-center gap-3 mb-3">
-                <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
-                  Slide {slide.slideNumber}
-                </span>
-                <span className="text-xs text-gray-400">{slide.timing}</span>
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">
-                {slide.title}
-              </h3>
-              <p className="text-sm text-gray-500 italic mb-3">
-                {slide.slideContent}
-              </p>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-line">
-                  {slide.script}
-                </p>
-              </div>
-              {slide.notes && (
-                <div className="mt-3 px-4 py-2 bg-blue-50 border border-blue-100 rounded-md">
-                  <p className="text-xs text-blue-700">
-                    <span className="font-semibold">💡 Note:</span>{" "}
-                    {slide.notes}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        /* Slide-by-slide view */
-        <div className="space-y-3">
-          {filteredSlides.map((slide) => {
-            const isActive = activeSlide === slide.slideNumber;
+              Expand All
+            </button>
+            <button
+              onClick={collapseAll}
+              className="text-xs px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+            >
+              Collapse All
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* ============ FULL SCRIPT VIEW ============ */}
+      {showFullScript && (
+        <div className="space-y-6 mb-12">
+          <p className="text-xs text-gray-500 italic">
+            Read top-to-bottom in slide order. Timing markers shown for pacing.
+          </p>
+          {orderedSlides.map((slide, idx) => {
+            const prevSlide = idx > 0 ? orderedSlides[idx - 1] : null;
+            const sectionChanged =
+              !prevSlide || prevSlide.section !== slide.section;
+            const sectionObj = sections.find((s) =>
+              s.slides.includes(slide.slideNumber)
+            );
             return (
-              <div
-                key={slide.slideNumber}
-                className={`border rounded-lg transition-all cursor-pointer ${isActive ? "border-blue-300 shadow-md" : "border-gray-200 hover:border-gray-300"}`}
-                onClick={() =>
-                  setActiveSlide(isActive ? null : slide.slideNumber)
-                }
-              >
-                <div
-                  className={`px-4 py-3 flex items-center justify-between ${isActive ? "bg-blue-50" : "bg-white"}`}
-                >
-                  <div className="flex items-center gap-3">
+              <div key={slide.slideNumber}>
+                {sectionChanged && (
+                  <div className="flex items-center gap-2 pt-4 pb-1 border-t border-gray-200 first:border-0 first:pt-0">
                     <span
-                      className={`text-xs font-mono px-2 py-1 rounded ${isActive ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600"}`}
+                      className={`text-xs px-2 py-0.5 rounded-full font-semibold ${getSectionBadgeColor(sectionObj?.id || "")}`}
                     >
-                      {slide.slideNumber}
+                      {slide.section}
                     </span>
-                    <span className="text-sm font-medium text-gray-900">
-                      {slide.title}
-                    </span>
-                  </div>
-                  <span className="text-xs text-gray-400">{slide.timing}</span>
-                </div>
-                {isActive && (
-                  <div className="px-4 pb-4 border-t border-blue-100">
-                    <p className="text-xs text-gray-500 italic mt-3 mb-3">
-                      {slide.slideContent}
-                    </p>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-line">
-                        {slide.script}
-                      </p>
-                    </div>
-                    {slide.notes && (
-                      <div className="mt-3 px-4 py-2 bg-blue-50 border border-blue-100 rounded-md">
-                        <p className="text-xs text-blue-700">
-                          <span className="font-semibold">💡 Note:</span>{" "}
-                          {slide.notes}
-                        </p>
-                      </div>
-                    )}
                   </div>
                 )}
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 w-14 text-right">
+                    <span className="text-xs font-mono text-gray-400">
+                      [{slide.slideNumber}]
+                    </span>
+                    <div className="text-[10px] text-gray-400">
+                      {slide.timing}
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-xs font-semibold text-gray-500 mb-1">
+                      {slide.title}
+                    </div>
+                    <p className="text-sm text-gray-800 leading-relaxed">
+                      {slide.script}
+                    </p>
+                    {slide.notes && (
+                      <p className="text-xs text-gray-400 italic mt-1">
+                        📌 {slide.notes}
+                      </p>
+                    )}
+                    {slide.flags &&
+                      slide.flags.map((f, fi) => (
+                        <p key={fi} className="text-xs text-amber-600 mt-1">
+                          ⚠️ {f}
+                        </p>
+                      ))}
+                  </div>
+                </div>
               </div>
             );
           })}
         </div>
       )}
+
+      {/* ============ CARD VIEW ============ */}
+      {!showFullScript && (
+        <>
+          {/* Jump Nav */}
+          <div className="flex flex-wrap gap-1.5 mb-8">
+            {sections.map((section) => (
+              <a
+                key={section.id}
+                href={`#section-${section.id}`}
+                className={`text-xs px-2.5 py-1 rounded-full transition-colors ${getSectionBadgeColor(section.id)} hover:opacity-80`}
+              >
+                {section.label}
+              </a>
+            ))}
+          </div>
+
+          {/* Sections */}
+          <div className="space-y-6">
+            {sections.map((section) => {
+              const sectionSlides = section.slides
+                .map((num) => slides.find((s) => s.slideNumber === num))
+                .filter(Boolean) as SlideScript[];
+              const isExpanded = expandedSections.has(section.id);
+
+              return (
+                <div key={section.id} id={`section-${section.id}`}>
+                  {/* Section Header */}
+                  <button
+                    onClick={() => toggleSection(section.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg border-l-4 ${getSectionColor(section.id)} hover:opacity-90 transition-opacity`}
+                  >
+                    <span className="text-sm font-mono text-gray-400">
+                      {isExpanded ? "▾" : "▸"}
+                    </span>
+                    <span className="font-semibold text-gray-900 text-sm">
+                      {section.label}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      Slides {section.slides[0]}
+                      {section.slides.length > 1 &&
+                        `–${section.slides[section.slides.length - 1]}`}
+                    </span>
+                  </button>
+
+                  {/* Slides in section */}
+                  {isExpanded && (
+                    <div className="mt-3 space-y-4 pl-4">
+                      {sectionSlides.map((slide) => {
+                        const isActive = activeSlide === slide.slideNumber;
+                        return (
+                          <div
+                            key={slide.slideNumber}
+                            className={`border rounded-lg overflow-hidden transition-all ${
+                              isActive
+                                ? "border-orange-300 shadow-md"
+                                : "border-gray-200"
+                            }`}
+                          >
+                            {/* Slide header */}
+                            <button
+                              onClick={() =>
+                                setActiveSlide(
+                                  isActive ? null : slide.slideNumber
+                                )
+                              }
+                              className={`w-full flex items-start gap-3 px-4 py-3 text-left ${
+                                isActive
+                                  ? "bg-orange-50"
+                                  : "bg-white hover:bg-gray-50"
+                              } transition-colors`}
+                            >
+                              <span
+                                className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+                                  isActive
+                                    ? "bg-orange-500 text-white"
+                                    : "bg-gray-200 text-gray-600"
+                                }`}
+                              >
+                                {slide.slideNumber}
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <div className="font-medium text-sm text-gray-900">
+                                    {slide.title}
+                                  </div>
+                                  <span className="text-[10px] text-gray-400 font-mono">
+                                    {slide.timing}
+                                  </span>
+                                </div>
+                                <div className="text-xs text-gray-500 mt-0.5 truncate">
+                                  {slide.slideContent}
+                                </div>
+                              </div>
+                            </button>
+
+                            {/* Script content */}
+                            {isActive && (
+                              <div className="px-4 pb-4 border-t border-orange-100">
+                                {/* What's on the slide */}
+                                <div className="mt-3 mb-3">
+                                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                                    On Slide
+                                  </div>
+                                  <p className="text-xs text-gray-600 bg-gray-50 rounded px-3 py-2">
+                                    {slide.slideContent}
+                                  </p>
+                                </div>
+
+                                {/* Speaker script */}
+                                <div>
+                                  <div className="text-xs font-semibold text-orange-600 uppercase tracking-wide mb-1">
+                                    🎤 Script
+                                  </div>
+                                  <p className="text-sm text-gray-800 leading-relaxed bg-orange-50/50 rounded px-3 py-3">
+                                    {slide.script}
+                                  </p>
+                                </div>
+
+                                {/* Notes */}
+                                {slide.notes && (
+                                  <div className="mt-3">
+                                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                                      📝 Notes
+                                    </div>
+                                    <p className="text-xs text-gray-500 italic bg-gray-50 rounded px-3 py-2">
+                                      {slide.notes}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Flags */}
+                                {slide.flags && slide.flags.length > 0 && (
+                                  <div className="mt-3">
+                                    {slide.flags.map((flag, fi) => (
+                                      <p
+                                        key={fi}
+                                        className="text-xs text-amber-600 bg-amber-50 rounded px-3 py-2"
+                                      >
+                                        ⚠️ {flag}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* Footer */}
+      <div className="mt-12 pt-6 border-t border-gray-200 text-center">
+        <p className="text-xs text-gray-400">
+          ML Platform UX Research — Findings Readout · Slides 1–9 · Grounded in
+          interview evidence from Marcus Chen, Priya Kapoor, and Sofia Andersen
+        </p>
+        <p className="text-xs text-gray-400 mt-1">
+          ⚠️ Scripts based on interview analysis — review with research team
+          before presenting.
+        </p>
+      </div>
     </div>
   );
 }

@@ -46,7 +46,7 @@ export default function InterviewsClient({ interviews, personaClusters }: { inte
       <p className="text-gray-600 mb-4">
         {interviews.length} source{interviews.length !== 1 ? "s" : ""} loaded.
       </p>
-      <div className="flex gap-2 mb-8">
+      <div className="flex flex-wrap gap-2 mb-8">
         <span className="bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full text-xs font-medium">
           🎙 {interviewCount} interview{interviewCount !== 1 ? "s" : ""}
         </span>
@@ -67,7 +67,7 @@ export default function InterviewsClient({ interviews, personaClusters }: { inte
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {interviews.map((interview) => (
           <Link
             key={interview.filename}

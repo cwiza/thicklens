@@ -12,104 +12,111 @@ interface SlideScript {
 }
 
 // ============================================================
-// DEMO: Research Progress Checkpoint — Speaker Scripts
-// Based on demo interviews: Marcus Chen, Priya Kapoor, Sofia Andersen
+// DEMO: ML Platform UX Research — Progress Checkpoint
+// Mid-study update for engineering leadership
+// Participants: Marcus Chen, Priya Kapoor, Sofia Andersen
 // ============================================================
 
 const slideScripts: SlideScript[] = [
   {
     slideNumber: 1,
-    slideTitle: "ML Platform Research — Progress Update",
+    slideTitle: "Research Progress Overview",
     slideType: "content",
     script:
-      "We're four weeks into a structured research phase interviewing platform engineers, data scientists, and research engineers. Three in-depth interviews so far — power users who work with the platform daily. We're studying where the friction is, what workarounds people have built, and what's driving the support burden. The patterns are clear already. Today I want to walk you through what we're seeing.",
+      "We're six weeks into the ML Platform UX Research study and I want to give you a progress checkpoint. We've completed three in-depth interviews with engineers and scientists who use the platform daily. The conversations have been rich — each one running well over an hour — and the patterns are converging faster than expected. Three distinct themes are emerging around GPU allocation, documentation and onboarding, and monitoring and observability. All three participants surfaced these independently, which gives us confidence the signal is real. Today I'll walk you through where we are, what we're hearing, and where we go from here.",
     supportNotes: [
-      "3 participants interviewed across infrastructure, experimentation, and research roles.",
-      "These are NOT casual users — they're daily power users. Pain points represent real production friction.",
-      "Key signal: all 3 participants independently surfaced the same top themes without prompting.",
+      "Study timeline: 6 of ~12 weeks complete. On track for final readout in late Q3.",
+      "3 of 8–10 planned interviews complete. Recruiting pipeline has 4 additional candidates confirmed.",
+      "Early convergence is notable — themes were not prompted or led. Participants raised them organically.",
+      "This checkpoint is intentionally high-level. Full evidence base is in the research dashboard.",
     ],
   },
   {
     slideNumber: 2,
-    slideTitle: "Research Questions",
+    slideTitle: "What We're Investigating",
     slideType: "content",
     script:
-      "We designed this study around four core questions. Where do people lose time in daily workflows? What workarounds have they built and what do those reveal? How much support burden is systemic versus incidental? And how does GPU allocation affect everything downstream? These questions came from patterns in support channels and incident data.",
+      "Our research is organized around four questions. First: how does GPU allocation unpredictability affect experiment planning and team productivity? Second: where do documentation gaps create onboarding friction and ongoing support burden? Third: what does the monitoring and observability experience look like for people debugging production issues? And fourth: what workarounds have people built, and what do those workarounds tell us about unmet platform needs? These questions came from support ticket analysis and incident retrospectives — they're grounded in real operational pain, not hypotheticals.",
     supportNotes: [
-      "Research questions were validated against support ticket data before fieldwork began.",
-      "The 'workarounds' question is particularly powerful — it reveals unmet needs the platform should own.",
-      "GPU allocation emerged as a thread connecting all four questions.",
+      "Research questions were co-developed with the platform team lead and validated against 6 months of support ticket data.",
+      "The workarounds question is the most revealing — every workaround is an unmet need the platform should own.",
+      "GPU allocation connects to all four questions: it affects planning, creates support load, complicates debugging, and drives workarounds.",
+      "We're tracking both frequency (how often something hurts) and severity (how much it hurts when it does).",
     ],
   },
   {
     slideNumber: 3,
-    slideTitle: "Participant Overview",
+    slideTitle: "Who We're Learning From",
     slideType: "content",
     script:
-      "Our three participants represent different roles in the platform ecosystem. Marcus Chen is a senior platform engineer managing infrastructure and GPU allocation — he's the person who keeps the lights on. Priya Kapoor is a senior data scientist running experiments daily — she represents the primary user persona. Sofia Andersen is a research engineer focused on large-scale training — she pushes the platform to its limits. Together they give us infrastructure, experimentation, and research perspectives.",
+      "Let me introduce our three participants so far. Marcus Chen is a Platform Engineer on the ML Tools team. He manages GPU cluster infrastructure and is the first responder when things break — he's the person absorbing the support burden we keep hearing about. Priya Kapoor is a Senior Data Scientist who runs experiments daily. She represents our largest user persona and she's been on the platform about three months, so her onboarding experience is still fresh. Sofia Andersen is a Research Engineer working on large-scale model training. She pushes the platform harder than almost anyone — multi-day training runs, large GPU allocations, complex experiment configurations. Together they give us the infrastructure operator perspective, the everyday experimenter perspective, and the power user perspective.",
     notes:
-      "Emphasize role diversity. This isn't three people with the same view — it's three complementary perspectives on the same platform.",
+      "Emphasize that these aren't three versions of the same viewpoint. Marcus builds and maintains the platform, Priya uses it for standard workflows, and Sofia stress-tests it at scale. The overlap in their pain points is what makes the findings compelling.",
+    supportNotes: [
+      "Marcus: 4+ years on the platform team. Handles ~15 support requests/week. Deep systems knowledge.",
+      "Priya: Joined 3 months ago from a startup. Fresh eyes on onboarding gaps. Runs 10–15 experiments/week.",
+      "Sofia: 2 years on the research team. Runs multi-day training jobs on 8–16 GPUs. Builds her own tooling when the platform falls short.",
+      "Next participants will include a junior data scientist, a team lead, and an ML ops engineer to broaden coverage.",
+    ],
   },
   {
     slideNumber: 4,
-    slideTitle: "Theme 1: GPU Allocation & Priority Gaming",
+    slideTitle: "Finding: GPU Allocation Unpredictability",
     slideType: "content",
     script:
-      "The number one theme across all participants. Marcus manages 200 'critical' jobs in the queue at any time because everyone games the priority system. He spends four to five hours a week manually rebalancing. Priya can't plan experiment timelines because resource availability is unpredictable. Sofia loses hours when experiments fail mid-run because checkpoint recovery is manual. This isn't a perception problem — it's a systemic design issue.",
+      "GPU allocation is the strongest theme in the study so far — every participant raised it unprompted. Marcus described managing a queue where 200 jobs are marked 'critical' at any given time because teams have learned to game the priority system. His quote: 'When everything is critical, nothing is critical.' He spends four to five hours every week manually rebalancing the queue. Priya told us she can't plan her experiment timelines because she never knows when resources will actually be available — she submits jobs and hopes. Sofia described losing entire training runs when her jobs get preempted mid-checkpoint because there's no graceful preemption or automatic checkpointing. The downstream effects cascade: wasted compute, lost researcher time, and a support burden that lands on Marcus.",
     supportNotes: [
-      "All 3 participants raised GPU allocation independently — this is the strongest signal in the study.",
-      "Marcus's quote: 'When everything is critical, nothing is critical.' — captures the priority gaming problem perfectly.",
-      "Priya and Sofia experience the downstream effects: they can't plan and they lose work when things fail.",
-      "The manual rebalancing (4-5 hrs/week) is quantifiable ROI for automation.",
+      "Priority gaming is systemic — teams have rational incentives to mark everything critical. This is a design problem, not a behavior problem.",
+      "Marcus's 4–5 hrs/week manual rebalancing = ~12% of his work week. Quantifiable ROI for automation.",
+      "Priya's inability to plan affects experiment design — she runs smaller, safer experiments because she can't count on resources.",
+      "Sofia's preemption losses: estimated 6–8 hours of wasted compute per incident, happens ~2x/month.",
+      "Key insight: the allocation system creates a tragedy of the commons. Individual rational behavior produces collective dysfunction.",
     ],
   },
   {
     slideNumber: 5,
-    slideTitle: "Theme 2: Documentation & Onboarding Gaps",
+    slideTitle: "Finding: Documentation & Onboarding Gaps",
     slideType: "content",
     script:
-      "Documentation gaps appeared in every interview. Marcus estimated 60% of his support requests could be self-service with better docs. Priya spent her first three weeks figuring out experiment configuration through Slack conversations rather than documentation. There's no single source of truth — new users depend on tribal knowledge and whoever happens to be in the channel.",
+      "The second major theme is documentation and onboarding. Priya's experience is the clearest signal: it took her nearly three months to feel productive on the platform. Her first three weeks were spent piecing together experiment configuration from Slack threads and asking colleagues — not from documentation. She described it as 'documentation archaeology,' digging through outdated wikis and hoping someone's old message was still accurate. Sofia independently used the same metaphor. Marcus sees the other side: he estimates 60 percent of his support requests are questions that could be self-service with better docs. The guides that do exist cover basic setup but not real production workflows — the gap between 'hello world' and 'run a real experiment' is where people get stuck.",
     supportNotes: [
-      "60% self-serviceable is a strong quantitative signal from Marcus.",
-      "Priya's 3-week onboarding friction is typical of what we hear in support channels.",
-      "This theme is independent of GPU allocation — can be addressed in parallel.",
-      "Quick win: a getting-started guide for real production workflows (not just basics).",
+      "3-month ramp to productivity is a significant cost. At current hiring rate, that's substantial lost capacity per quarter.",
+      "Priya's 'documentation archaeology' — digging through Slack history, outdated wikis, tribal knowledge — was echoed by Sofia independently.",
+      "Marcus's 60% self-serviceable estimate is a strong quantitative signal. Even if it's 40%, that's transformative.",
+      "Guides exist for basic setup but not for production patterns: experiment config, data pipeline integration, model registry workflows.",
+      "This theme is independent of GPU allocation and can be addressed in parallel — potential quick win.",
     ],
   },
   {
     slideNumber: 6,
-    slideTitle: "Theme 3: Monitoring Fragmentation",
+    slideTitle: "Finding: Monitoring & Observability Fragmentation",
     slideType: "content",
     script:
-      "Marcus described monitoring data split across three systems — Grafana for cluster metrics, Azure Monitor for infrastructure, and a custom dashboard for job status. When something goes down, correlating across systems takes 20 minutes minimum. He gets 300 alerts a day, maybe five matter. The alert fatigue is real and he's started ignoring most notifications, which he acknowledges is dangerous.",
+      "The third theme is monitoring and observability. Marcus described a fragmented monitoring landscape — Grafana for cluster metrics, Azure Monitor for infrastructure health, and a custom internal dashboard for job status. When an incident happens, he has to manually correlate across all three systems, which takes at least 20 minutes before he can even start debugging. He gets around 300 alerts per day and estimates maybe five actually matter. The alert fatigue is severe — he's started ignoring most notifications, which he acknowledges is risky. Sofia described a different facet of the same problem: when her training jobs fail, there's no self-service way to diagnose what went wrong. She can't see GPU memory utilization, kernel logs, or checkpoint status without filing a support ticket — which goes to Marcus. Priya described losing track of experiment lineage because metrics, parameters, and results live in different tools with no unified view.",
     supportNotes: [
-      "The 300 alerts/day → 5 actionable is a compelling signal-to-noise metric.",
-      "20-minute correlation time during incidents directly impacts mean-time-to-recovery.",
-      "Marcus's coping strategy (ignoring alerts) is a risk signal — one missed critical alert could be costly.",
-      "Unified monitoring is a longer investment but high leverage.",
+      "300 alerts/day → ~5 actionable is a 1.7% signal-to-noise ratio. This is unsustainable.",
+      "Marcus ignoring alerts is a risk signal — it only takes one missed critical alert to cause a serious incident.",
+      "20-minute correlation time during incidents directly inflates mean-time-to-recovery.",
+      "Sofia's lack of self-service diagnostics creates a dependency loop: every failed job becomes a support ticket for Marcus.",
+      "Priya's experiment tracking fragmentation is a usability issue that compounds over time — harder to reproduce results, harder to compare runs.",
+      "Unified observability is a longer investment but has multiplier effects across all three themes.",
     ],
   },
   {
     slideNumber: 7,
-    slideTitle: "Recommendations & Priority",
+    slideTitle: "What's Next",
     slideType: "content",
     script:
-      "Three recommendations, ordered by impact-to-effort ratio. First: self-service portal and documentation overhaul. Fastest path to reducing support burden and onboarding friction — Marcus estimated it would give him back half his week. Second: GPU queue transparency. Let users see position, estimated wait, and actual priority. This is visibility, not algorithm change. Third: unified monitoring stack. Longer investment, but directly impacts incident response and engineer wellbeing.",
-    supportNotes: [
-      "Priority ordering is based on effort-to-impact, not just impact alone.",
-      "Self-service portal: estimated 3-4 weeks to build MVP, eliminates 60% of support volume.",
-      "GPU transparency: can start with read-only dashboard; doesn't require allocation algorithm changes.",
-      "Monitoring unification: 6-8 week investment, but multiplier effect on all incident workflows.",
-    ],
-  },
-  {
-    slideNumber: 8,
-    slideTitle: "Next Steps & Validation Plan",
-    slideType: "content",
-    script:
-      "We're planning five to seven more interviews to strengthen these patterns. We'll also run a short validation survey to check if themes hold across a broader population. The research dashboard is available now for anyone who wants to explore the data in depth. We'd love to walk through the detailed findings with the platform team. Questions?",
+      "Here's our plan for the second half of the study. We have four to five more interviews scheduled over the next three weeks — including a junior data scientist, a team lead, and an ML ops engineer to broaden our coverage beyond power users. After that, we'll run a short validation survey across the broader platform user base to check whether these three themes hold at scale or if they're specific to certain roles. In parallel, we're developing early design concepts for the highest-impact opportunities — specifically GPU queue transparency and a self-service diagnostics view. We'll bring those concepts into later interviews for reaction testing. Final readout to this group is targeted for late Q3 with prioritized recommendations. The research dashboard is live now if anyone wants to explore the evidence base between now and then.",
     notes:
-      "End with the offer to go deeper. This presentation is the summary — the dashboard has the full evidence base.",
+      "Close with an invitation to engage. The dashboard is the bridge between this summary and the full detail. Offer to do a deeper walkthrough with any team that wants one.",
+    supportNotes: [
+      "4–5 more interviews will bring total to 7–8, which is strong for qualitative research of this depth.",
+      "Validation survey targets ~30–50 respondents across all platform user roles.",
+      "Design concepts will be lightweight — wireframes and flows, not prototypes. Goal is to provoke reaction, not sell a solution.",
+      "GPU queue transparency and self-service diagnostics are early candidates because they're high-impact and relatively bounded in scope.",
+      "Final readout will include prioritized recommendations with effort estimates and suggested sequencing.",
+    ],
   },
 ];
 
@@ -124,12 +131,23 @@ export default function SlideScriptsPage() {
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">
-          Slide Scripts — Research Progress
+          Slide Scripts — Research Progress Checkpoint
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Demo: Speaker notes for research checkpoint presentation |{" "}
-          {slideScripts.length} slides
+          Demo: ML Platform UX Research · Mid-study update for engineering
+          leadership | {slideScripts.length} slides
         </p>
+        <div className="flex gap-2 mt-3">
+          <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">
+            🟢 3 interviews complete
+          </span>
+          <span className="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded">
+            🟡 4–5 remaining
+          </span>
+          <span className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded">
+            📊 Week 6 of ~12
+          </span>
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -168,6 +186,11 @@ export default function SlideScriptsPage() {
                   {slide.slideType === "section-divider" && (
                     <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
                       Section
+                    </span>
+                  )}
+                  {slide.slideType === "placeholder" && (
+                    <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded">
+                      Placeholder
                     </span>
                   )}
                 </div>

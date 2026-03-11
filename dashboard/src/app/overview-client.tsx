@@ -112,7 +112,7 @@ export default function OverviewClient({
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4 mb-10">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
         {[
           { label: "Sources", value: filteredInterviews.length, icon: "📝", href: "/interviews" },
           { label: "Pain Points", value: filteredTotalPains, icon: "⚡", href: "/evidence" },
@@ -144,7 +144,7 @@ export default function OverviewClient({
       {/* Source List */}
       <div className="mb-10">
         <h2 className="text-lg font-semibold mb-4 text-gray-900">Sources</h2>
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50 text-gray-600">
@@ -213,7 +213,7 @@ export default function OverviewClient({
             (click for details)
           </span>
         </h2>
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           {filteredThemes.map((theme) => (
             <button
               key={theme.theme}

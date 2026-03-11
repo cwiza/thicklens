@@ -200,7 +200,7 @@ export default function DesignIdeasPage() {
               Hover over theme chips to see related ideas
             </p>
           </div>
-          <div className="flex gap-2 flex-wrap max-w-xl">
+          <div className="flex gap-2 flex-wrap">
             {allThemes.map((theme) => (
               <button
                 key={theme}

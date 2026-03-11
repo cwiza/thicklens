@@ -193,6 +193,7 @@ This makes AI-human collaboration visible and auditable—stakeholders can inspe
 - **3-4 attributions per section:** Comprehensive external analysis (9 sections, 140 citations) generates ~3-4 attributions per section—right granularity for signal without noise
 - **Confidence tied to evidence depth:** High confidence (85% of attributions) reflects comprehensive source analysis; medium for limited samples or suggestive patterns
 - **Theme coverage universality:** All 15 themes received at least one attribution—demonstrates Marvin analysis had broad coverage, not narrow focus
+- **Click-to-expand pattern for dense cards:** When cards contain 5+ data fields, start collapsed with only key identifiers (title, badges, indicator) visible. Use Set<number> to track expanded IDs, allow multiple cards open simultaneously. Smooth transition with max-height/opacity combo. Chevron SVG with rotate-90 transform provides clear affordance.
 
 ---
 
@@ -726,3 +727,154 @@ All three decisions committed to team decisions.md for long-term reference.
 - **Keep the same component structure:** Replacing content while preserving React patterns ensures the demo remains functional and maintainable
 - **Guides are essential for onboarding:** New users need practical instructions for getting data into the system and working with integrated tools (Marvin, WorkIQ)
 - **Studies organization matters:** Subfolder structure allows multi-project research tracking without mixing data
+
+
+---
+
+## 2026-03-06: Desktop Responsiveness Fixes (1280px+)
+
+### What Changed
+**Problem:** Dashboard pages had minor overflow/fit issues that could cause horizontal scrolling or clipped content on standard desktop monitors (1280px–1920px+).
+
+**Solution:** Four surgical fixes across the layout shell and three pages:
+
+1. **layout.tsx** — Added `min-w-0` to `<main>` flex child. Without this, flex children containing wide tables or grids can push the main content area beyond the viewport. This is the most important fix — it prevents overflow globally.
+
+2. **overview-client.tsx** — Changed Sources table wrapper from `overflow-hidden` to `overflow-x-auto`. The table has 7 columns (Participant, Type, Study, Date, Pain Points, Quotes, File) and the font-mono filename column can be wide. With `overflow-hidden`, wide content would be silently clipped; `overflow-x-auto` adds a horizontal scrollbar only when needed.
+
+3. **interviews/interviews-client.tsx** — Added `flex-wrap` to the filter chip row (Interview/Teams/Roles Matrix/Persona Clusters buttons). Without wrapping, chips would push horizontally if more source types were added.
+
+4. **hypotheses/hypotheses-client.tsx** — Added `flex-wrap` to the status filter bar (All/Supported/Partially Supported/Untested/Refuted buttons). Same overflow prevention.
+
+### Pages Audited (No Issues Found)
+- **themes/heatmap-client.tsx** — Already has `overflow-x-auto` on the heatmap table and `flex-wrap` on all chip/filter rows
+- **evidence/page.tsx** — Uses `<details>` elements with natural block flow, no overflow risk
+- **opportunities/opportunities-client.tsx** — Card grid with `md:grid-cols-2`, flex-wrap on chips
+- **ux-insights/page.tsx** — Natural block flow, no constrained containers
+- **presentation-script/** — Uses `max-w-5xl` (intentional for long-form content readability)
+- **slide-scripts/page.tsx** — Uses `max-w-4xl` (intentional for content readability)
+- **design-ideas/page.tsx** — Full-width grid, `flex-wrap` already on theme chips
+- **guides/page.tsx** — Uses `max-w-4xl` (intentional for docs-style content)
+- **interviews/[slug]/page.tsx** — Full-width, text-only content, no overflow risk
+
+### Key Learnings
+- **`min-w-0` on flex children is critical:** Without it, flex items with intrinsically wide content (tables, grids) will overflow their container. This is the single most impactful responsive fix for any flex-based layout.
+- **`overflow-hidden` vs `overflow-x-auto`:** Use `overflow-hidden` only when you intentionally want to clip content. For data tables, always prefer `overflow-x-auto` so users can scroll to see all columns.
+- **`flex-wrap` on button/chip rows is preventive:** Even if current content fits, adding `flex-wrap` prevents future overflow when new items are added.
+- **`max-w-4xl`/`max-w-5xl` is fine for content pages:** Presentation scripts, slide scripts, and guides are long-form content that benefits from constrained width for readability. Data-heavy dashboard pages should be full-width.
+
+---
+
+## 📌 Responsive Layout Fix for Monitor Sizes (2025-07-18)
+
+**Task:** Fix dashboard responsive layout for typical monitor sizes (1280–1920px+). Not mobile.
+
+**Changes Made (7 files):**
+
+1. **layout.tsx** — Added `shrink-0` to sidebar nav (prevents flex shrinking), added `min-w-0` to main content area (prevents content overflow from wide tables/grids)
+2. **overview-client.tsx** — Source table container: ensured `overflow-x-auto`. Stats grid: `grid-cols-2 md:grid-cols-4` (safe fallback). Top Themes grid: `grid-cols-1 lg:grid-cols-2 xl:grid-cols-3` (was single column)
+3. **interviews/interviews-client.tsx** — Interview card grid: added `lg:grid-cols-3` (was max 2 columns)
+4. **opportunities/opportunities-client.tsx** — Opportunity card grid: added `lg:grid-cols-3` (was max 2 columns)
+5. **hypotheses/hypotheses-client.tsx** — Stats grid: `grid-cols-2 md:grid-cols-4` (safe fallback)
+6. **design-ideas/page.tsx** — Removed `max-w-xl` from theme filter chip container (was truncating chips on wide screens)
+
+**Pages verified as already correct:**
+- themes/heatmap-client.tsx — already has `overflow-x-auto` on table
+- evidence/page.tsx — uses accordion layout, no grid issues
+- ux-insights/page.tsx — linear card layout, fine
+- presentation-script — `max-w-5xl` appropriate for narrative
+- slide-scripts — `max-w-4xl` appropriate for narrative
+- guides — `max-w-4xl` appropriate for narrative
+
+**Build:** All 39 pages generated successfully.
+
+### Key Learnings
+- `shrink-0` on fixed-width sidebar is essential in flex layouts to prevent the sidebar from compressing when content is wide
+- Data-heavy pages (interviews, opportunities, heatmap) benefit from 3-column grids at `lg:` breakpoint
+- Narrative pages (presentation, slides, guides) should keep `max-w-4xl`/`max-w-5xl` for readability
+- Stats rows with exactly 4 items should use `grid-cols-2 md:grid-cols-4` for safety
+
+
+---
+
+## 2026-03-06: Rewrite Dashboard Data Files for Generic Developer Themes
+
+### Task
+Remove all GPU/ML platform specifics from dashboard data files and replace with generic developer experience content. Mouse is simultaneously rewriting interview files with 8 developer experience themes.
+
+### Changes Made (4 files)
+
+1. **theme-quotes.ts** (396 → 287 lines)
+   - **Replaced all 9 theme sections** with 8 new developer experience themes:
+     - ❌ "GPU Scarcity & Allocation" → ✅ "CI/CD Pipeline Friction"
+     - ✅ "Documentation & Knowledge Gaps" (kept theme name, rewrote all quotes)
+     - ❌ "Observability Gaps" → ✅ "Developer Environment Setup"
+     - ❌ "Platform & Environment Instability" → ✅ "Observability & Debugging"
+     - ❌ "Researcher Burden & Emotional Cost" → ✅ "Developer Burden & Toil"
+     - ✅ "Onboarding Friction" (kept theme name, rewrote all quotes)
+     - ❌ "Competitive Experience Gap" → (removed)
+     - ❌ "Tools & Workflow Friction" → ✅ "Tooling Fragmentation"
+     - (new) ✅ "Cross-Team Collaboration Gaps"
+   - **Rewrote ALL 80+ quotes** to reference CI/CD, Docker, Kubernetes, tests, deployments, monitoring dashboards, etc.
+   - **Same participants:** Marcus (DevOps Engineer), Priya (Full-Stack Developer), Sofia (Staff Engineer, DevEx)
+   - Added hypothetical participants: Jordan, Riley, Casey, Morgan, Taylor, Quinn, Sam, Alex
+   - **Same TypeScript interface** (ThemeQuote with quote/participant/context)
+
+2. **themes/page.tsx** (273 lines, selective edits)
+   - **themeDefinitions** (8 entries) — Rewrote all 8 theme definitions to match new developer experience themes
+   - **communityThemes** (11 entries) — Rewrote Slack channel discussions:
+     - GitHub Actions timeouts, flaky test acceptance, Docker hangs, env parity failures, deployment pending limbo, alert fatigue, scattered docs, tribal knowledge, dependency hell, monitoring sprawl, 6-month onboarding
+     - Changed source from "Teams Channel" to "Slack Channel" 
+     - Changed channel context from "Acme Platform Community Channel" to "#engineering"
+   - **themeSeverityOverrides** — Updated all keys to match new theme names
+
+3. **presentation-script/presentation-script-client.tsx** (620 lines)
+   - **presentationFlags** (4 items) — Updated references from GPU/ML to developer experience
+   - **slides** (9 slides) — Complete rewrite of all slide scripts:
+     - Slide 1: "Developer Experience Research — Understanding Developer Pain"
+     - Slide 2: Same research questions structure, developer-focused
+     - Slide 3: Marcus (DevOps), Priya (Full-Stack), Sofia (Staff Eng, DevEx)
+     - Slide 4: Four themes (CI/CD, docs, tool fragmentation, toil)
+     - Slide 5: CI/CD Pipeline Friction (flaky tests, slow builds, deployment hangs)
+     - Slide 6: Documentation Gaps (3-week onboarding, tribal knowledge)
+     - Slide 7: Key Quotes (300 alerts/day, 5 dashboards, 2-day env setup)
+     - Slide 8: Recommendations (fix flaky tests, consolidate monitoring, living docs, env automation)
+     - Slide 9: Next Steps (same structure, developer-focused)
+   - **sections** — Renamed "GPU Allocation" section to "CI/CD Friction"
+   - **Header/footer text** — Changed "ML Platform UX Research" to "Developer Experience Research"
+
+4. **slide-scripts/page.tsx** (242 lines)
+   - **slideScripts** (7 slides) — Rewrote all mid-study checkpoint slides:
+     - Slide 1: "Developer Experience Research" progress (not ML Platform)
+     - Slide 2: Research questions (CI/CD, docs, monitoring, workarounds)
+     - Slide 3: Marcus (DevOps), Priya (Full-Stack), Sofia (Staff Eng, DevEx)
+     - Slide 4: Finding — CI/CD unpredictability (flaky tests, 4-5 hrs/week debugging)
+     - Slide 5: Finding — Documentation gaps (3-week onboarding)
+     - Slide 6: Finding — Monitoring fragmentation (300 alerts/day, 20-min correlation)
+     - Slide 7: What's Next (junior engineer, team lead, SRE interviews; validation survey)
+   - **Header text** — Changed "ML Platform UX Research" to "Developer Experience Research"
+
+### What Was Removed (Never Mention)
+- ❌ GPU, ML platform, training runs, model training, experiments, hyperparameters
+- ❌ Clusters, AML, Weights & Biases, model registry, recommendations engine
+- ❌ LLM, neural networks, inference, CUDA
+- ❌ RepoSync, CloudDev, BuildCLI, IdentitySync, MetricsHub, JobScheduler
+
+### What Was Added (Generic Developer Context)
+- ✅ CI/CD, GitHub Actions, Docker, Kubernetes, pull requests, code review
+- ✅ Microservices, APIs, databases, test suites, staging/production
+- ✅ Feature flags, incident response, on-call, Slack, Datadog, New Relic
+- ✅ Terraform, Helm charts, npm/yarn, pip, dependency management
+
+### Build Verification
+- ✅ `npx tsc --noEmit` passed after each file rewrite
+- ✅ `npm run build` passed successfully (all 27 routes generated)
+- ✅ No GPU/ML references remain in any dashboard data files
+
+### Key Learnings
+- **Theme alignment matters:** Coordinated with Mouse so dashboard themes match interview content
+- **Same structure, new content:** Preserved all TypeScript interfaces, React component structure, and data models
+- **Quote realism is critical:** Generic developer quotes must feel authentic (flaky tests, Docker hangs, alert fatigue, tribal knowledge)
+- **Participant roles must be credible:** Marcus (DevOps), Priya (Full-Stack), Sofia (DevEx) are realistic developer personas
+- **Community themes add depth:** Slack channel discussions make the demo feel like real organizational pain, not just individual complaints
+- **Presentation narrative flow matters:** Slides must tell a coherent story (intro → themes → quotes → recommendations → next steps)

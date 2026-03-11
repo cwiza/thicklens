@@ -3552,3 +3552,174 @@ Each demo participant represents a distinct persona with realistic pain points:
 - Consider adding more demo interviews (expand to 5-6 participants) for richer heatmap visualization
 - Add a "Switch to Your Data" onboarding flow that guides users through replacing demo content
 - Document the demo participant personas in the README for contributors
+# Decision: Click-to-Expand Card Pattern for Design Ideas
+
+**Date:** 2026-03-03  
+**Decider:** Switch  
+**Status:** ✅ Implemented  
+
+## Context
+
+The design ideas page showed 16 cards, each displaying title, problem description, evidence themes, participant count, benefits, and complexity — all visible at once. With dense content across all cards, the page felt overwhelming and hard to scan. Users needed to scroll extensively to compare ideas.
+
+## Decision
+
+Implemented click-to-expand interaction pattern:
+
+1. **Collapsed state (default):**
+   - Title
+   - PM/UXR badge (if applicable)
+   - Complexity emoji badge
+   - Chevron indicator (points right)
+
+2. **Expanded state (on click):**
+   - Everything from collapsed state
+   - Problem description
+   - Evidence themes with tags
+   - Participant count
+   - Benefits
+   - Complexity text label
+
+3. **Implementation details:**
+   - State: `Set<number>` tracking expanded card IDs
+   - Multiple cards can be open simultaneously
+   - Smooth CSS transition: `max-height` + `opacity` over 300ms
+   - Chevron rotates 90° on expand
+   - Entire header section is clickable
+
+## Rationale
+
+- **Scanability:** Collapsed cards show only essential info for quick comparison
+- **Progressive disclosure:** Users expand only cards they're interested in
+- **Flexibility:** Multiple cards can be open for side-by-side comparison
+- **Visual clarity:** Rotating chevron provides clear affordance for interaction
+- **Performance:** No layout thrashing — max-height animation is smooth enough for this use case
+
+## Alternatives Considered
+
+1. **Accordion (only one open at a time):** Too restrictive — users need to compare multiple ideas
+2. **Modal popup on click:** Takes user out of context, harder to compare cards
+3. **Tabs/pagination:** Requires navigating away from ideas, breaks scanning flow
+4. **Grid-template-rows animation:** More performant but harder to implement, max-height sufficient for this card count
+
+## Implementation
+
+**File Modified:** `dashboard/src/app/design-ideas/page.tsx`
+
+**Changes:**
+- Added `expandedCards` state (Set<number>)
+- Added `toggleCard()` and `isExpanded()` helpers
+- Split card into clickable header + conditional expandable section
+- Header: title, badges, chevron (cursor-pointer, onClick handler)
+- Expandable content: max-h-[1000px]/max-h-0 with opacity transition
+- Chevron SVG rotates 90° when expanded
+
+**Verification:**
+- ✅ `npm run build` passes
+- ✅ All 16 cards render collapsed by default
+- ✅ Click toggles expand/collapse smoothly
+- ✅ Multiple cards can be expanded simultaneously
+- ✅ Chevron indicator animates correctly
+- ✅ Theme filter still works with expand/collapse
+
+## Impact
+
+- **User experience:** Page feels less overwhelming, easier to scan 16 ideas
+- **Engagement:** Progressive disclosure encourages exploration
+- **Comparison:** Multiple-open pattern enables side-by-side evaluation
+- **Reusability:** This pattern can be applied to other dense list pages (hypotheses, opportunities, workflows)
+
+## Next Steps
+
+- Monitor user feedback — do they naturally click to expand, or do collapsed cards feel hidden?
+- Consider adding "Expand All" / "Collapse All" buttons if users frequently want to see everything
+- This pattern could be extracted into a reusable `<ExpandableCard>` component if other pages need it
+# Decision: Generic Developer Experience Themes for Demo Content
+
+**Date:** 2026-03-06  
+**Agent:** Switch (Data Visualizer / Dashboard Developer)  
+**Status:** Implemented
+
+## Context
+Dashboard demo content was originally written for Orange's GPU/ML platform research. For broader demo use, we needed to replace all GPU/ML specifics with generic developer experience content that's relatable to any software engineering organization.
+
+## Decision
+Rewrote all dashboard data files to use 8 generic developer experience themes instead of ML platform themes:
+
+### Theme Mapping
+| OLD (ML Platform)                      | NEW (Generic Developer)            |
+|----------------------------------------|------------------------------------|
+| GPU Scarcity & Allocation              | CI/CD Pipeline Friction            |
+| Documentation & Knowledge Gaps         | Documentation & Knowledge Gaps     |
+| Observability Gaps                     | Developer Environment Setup        |
+| Platform & Environment Instability     | Observability & Debugging          |
+| Researcher Burden & Emotional Cost     | Developer Burden & Toil            |
+| Onboarding Friction                    | Onboarding Friction                |
+| Competitive Experience Gap             | *(removed)*                        |
+| Tools & Workflow Friction              | Tooling Fragmentation              |
+| *(new)*                                | Cross-Team Collaboration Gaps      |
+
+### Participant Personas
+- **Marcus Chen** — Senior DevOps Engineer (was: ML Platform Engineer)
+- **Priya Kapoor** — Senior Full-Stack Developer (was: ML Engineer)
+- **Sofia Andersen** — Staff Engineer, Developer Experience (was: Research Scientist)
+
+### Files Changed
+1. `dashboard/src/data/theme-quotes.ts` — Rewrote all 80+ quotes
+2. `dashboard/src/app/themes/page.tsx` — Rewrote theme definitions and 11 Slack channel community themes
+3. `dashboard/src/app/presentation-script/presentation-script-client.tsx` — Rewrote 9-slide presentation script
+4. `dashboard/src/app/slide-scripts/page.tsx` — Rewrote 7-slide mid-study checkpoint
+
+## Rationale
+- **Broader appeal:** Generic developer pain points (CI/CD, Docker, flaky tests, alert fatigue) are universally relatable
+- **Demo realism:** Quotes reference real tools (GitHub Actions, Kubernetes, Datadog, Slack) that most teams use
+- **Theme alignment:** Coordinated with Mouse who rewrote interview files with matching themes
+- **Preserved structure:** Kept all TypeScript interfaces, React components, and data models intact
+
+## Alternatives Considered
+1. **Keep ML platform themes** — Rejected: too niche, limits demo audience
+2. **Create multiple theme sets** — Rejected: maintenance burden, confusing for demo viewers
+3. **Make themes configurable** — Rejected: over-engineering for demo content
+
+## Implementation Notes
+- Removed all GPU/ML references: training runs, clusters, model registry, hyperparameters
+- Added generic dev context: CI/CD, Docker, Kubernetes, microservices, APIs
+- Community themes now reference Slack #engineering channel (was: Teams channel)
+- Same severity distribution: 2 critical, 6 high themes
+
+## Success Metrics
+- ✅ All 4 files compile successfully
+- ✅ Full dashboard build passes (`npm run build`)
+- ✅ No GPU/ML references remain in data files
+- ✅ Themes align with Mouse's rewritten interview files
+
+## Related Work
+- Mouse is simultaneously rewriting 3 demo interview files with matching developer experience themes
+- Counter and Apoc will update their derived content to align with new themes
+# Decision: Responsive Layout Conventions for Monitor Sizes
+
+**Date:** 2025-07-18
+**Agent:** Switch (Dashboard Developer)
+**Status:** Implemented
+
+## Context
+
+Dashboard layout regressed for typical monitor widths (1280–1920px). Sidebar competed with content, grids underutilized screen width, and some table containers could overflow.
+
+## Decisions
+
+1. **Layout shell:** Sidebar gets `shrink-0` to prevent flex compression. Main content gets `min-w-0` to prevent overflow.
+2. **Data-heavy grids** (interviews, opportunities, themes): Use `lg:grid-cols-3` to show 3 cards on wide monitors.
+3. **Stats rows** (4 items): Use `grid-cols-2 md:grid-cols-4` — 2 columns as safe fallback, 4 at md+.
+4. **Narrative pages** (presentation, slides, guides): Keep `max-w-4xl` or `max-w-5xl` — constrained width aids readability.
+5. **Table containers**: Always use `overflow-x-auto`, never `overflow-hidden`, on data tables.
+6. **Filter chip containers**: No `max-w-*` — let chips wrap naturally with `flex-wrap`.
+
+## Files Changed
+
+- `dashboard/src/app/layout.tsx`
+- `dashboard/src/app/overview-client.tsx`
+- `dashboard/src/app/interviews/interviews-client.tsx`
+- `dashboard/src/app/opportunities/opportunities-client.tsx`
+- `dashboard/src/app/hypotheses/hypotheses-client.tsx`
+- `dashboard/src/app/design-ideas/page.tsx`

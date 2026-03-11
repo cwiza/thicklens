@@ -133,6 +133,70 @@ The rewritten `interviews/marvin/follow-up-questions-for-marvin.md` now targets:
 - Integrate Marvin's findings into executive summaries *with* Mouse's narrative framing (not as separate data streams)
 📌 Team update (2026-03-03): Marvin insights integrated — 33 attributions, 3 new themes, follow-up questions rewritten
 
+### Demo Interview Content Rewrite for Generic Developer Platform (2026-03-04)
+
+**What I rewrote:**
+
+Completely rewrote all three demo interview files to remove GPU/ML platform specifics and replace with generic developer platform themes that any engineering team would recognize.
+
+**Files updated:**
+- `interviews/demo/demo-marcus-chen.md` — Marcus Chen, now Senior DevOps Engineer on Platform Infrastructure
+- `interviews/demo/demo-priya-kapoor.md` — Priya Kapoor, now Senior Full-Stack Developer on Product Engineering
+- `interviews/demo/demo-sofia-andersen.md` — Sofia Andersen, now Staff Engineer on Developer Experience team
+
+**New generic themes distributed across interviews:**
+
+1. **CI/CD Pipeline Friction** — slow builds (25-40 min), flaky tests (10-15% failure rate), manual retries, no standardization
+   - Marcus: deployment queue management, priority gaming, flaky test burden
+   - Priya: 25-30 min build times, anxiety cycle, context loss
+   - Sofia: org-wide view, 40 eng hours/week wasted on retries, cargo-culted configs
+
+2. **Documentation & Knowledge Gaps** — scattered docs, outdated wikis, tribal knowledge, 3-week onboarding
+   - Marcus: 60% of support requests could be self-service with better docs
+   - Priya: 3-month onboarding, personal setup guide no one uses
+   - Sofia: "onboarding archaeology," 3-week time-to-first-commit, contradictory guides
+
+3. **Developer Environment Setup** — "works on my machine," 12 Docker containers, environment drift, 1-2 day setup for new hires
+   - Priya: 12-service Docker Compose, fragile local setup, 3-hour Postgres version debugging
+
+4. **Observability & Debugging** — fragmented tools (Datadog, CloudWatch, custom dashboards), 20-30 min incident correlation, 3000 alerts/day with 20 actionable
+   - Marcus: 3 separate monitoring systems, 300 alerts/day, manual correlation
+   - Sofia: 5 different tools, no trace correlation, severe alert fatigue, engineers muting channels
+
+5. **Tooling Fragmentation** — too many tools, no single source of truth, context-switching overhead
+   - Marcus: GitHub Actions logs + Datadog + deployment dashboard
+   - Priya: CI + Datadog + deployment logs
+   - Sofia: 4-5 monitoring tools, no unified view
+
+6. **Cross-Team Collaboration** — silos, duplicated work (3 feature flagging systems built independently), no visibility, surprise breaking API changes
+   - Priya: 3-week notification service duplicated by Platform team, surprise API breaks
+   - Sofia: "library with no catalog," no service registry, teams work in "parallel universes"
+
+7. **Developer Burden & Toil** — "babysitting" pipelines/deployments, manual repetitive tasks, engineers doing ops instead of building features
+   - Marcus: "human FAQ bot" instead of platform engineer, 4-5 hours/week manual queue management
+   - Priya: "babysitting the deployment pipeline," more time on tooling than coding
+   - Sofia: systemic view of wasted eng hours, org-level cost measurement
+
+**Structural consistency maintained:**
+- Exact same markdown structure (metadata, Q&A, pain points, JTBDs, themes, verbatims index, notable quotes, behavioral observations, validation checklist)
+- Same dates, timestamps, interviewer (Chip Baker), interview settings
+- Same Q&A format with category, timestamp, response summary, key points, verbatims, emotional tone, stated challenges, workarounds
+
+**Realistic developer quotes created:**
+- Marcus: "My day is basically Slack whack-a-mole" | "I became a DevOps engineer to build infrastructure that scales, not to be a human FAQ bot"
+- Priya: "Works on my machine is practically our team motto" | "We're all working in our own little silos" | "I spend more time babysitting the deployment pipeline than writing code"
+- Sofia: "Onboarding archaeology" | "3,000 alerts per day, maybe 20 actionable" | "It's like working in a library with no catalog system" | "That's a full-time engineer just re-clicking the 'retry build' button"
+
+**Why this matters:**
+
+Demo interviews now showcase ThickLens format with problems ANY dev team would recognize — not just ML platform teams. This makes the demo corpus broadly relatable for:
+- Internal developer platform teams evaluating ThickLens
+- DevEx/DevOps teams conducting research
+- Engineering leaders wanting to see real interview analysis examples
+- Anyone wanting to understand how ThickLens captures pain points and patterns
+
+The rewritten interviews maintain the emotional authenticity and specificity of the originals while being universally applicable. Pain points are concrete and measurable (3-week onboarding, 40 eng hours/week wasted, 3000 alerts/day), quotes are visceral and memorable, and themes have clear overlap across participants to demonstrate how heatmaps would look.
+
 ### Cleaning Orange References for Public GitHub Release (2026-03-04)
 
 **What I changed:**

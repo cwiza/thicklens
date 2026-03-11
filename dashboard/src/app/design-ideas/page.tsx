@@ -265,6 +265,7 @@ export default function DesignIdeasPage() {
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
   const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
   const [inProgressIds, setInProgressIds] = useState<Set<number>>(new Set());
+  const [sortMode, setSortMode] = useState<"default" | "complexity-desc" | "complexity-asc" | "theme">("default");
 
   const toggleCard = (id: number) => {
     setExpandedCards((prev) => {
@@ -298,12 +299,27 @@ export default function DesignIdeasPage() {
   );
 
   // Filter ideas by selected theme
-  const filteredIdeas =
+  const filteredByTheme =
     selectedTheme === null
       ? designIdeas
       : designIdeas.filter((idea) =>
           idea.evidence.themes.includes(selectedTheme)
         );
+
+  // Sort filtered ideas
+  const complexityWeight: Record<string, number> = { "Significant": 3, "Moderate": 2, "Lightweight": 1 };
+  const filteredIdeas = [...filteredByTheme].sort((a, b) => {
+    if (sortMode === "theme") {
+      return (a.evidence.themes[0] || "").localeCompare(b.evidence.themes[0] || "");
+    }
+    if (sortMode === "complexity-desc") {
+      return (complexityWeight[b.complexity] ?? 0) - (complexityWeight[a.complexity] ?? 0);
+    }
+    if (sortMode === "complexity-asc") {
+      return (complexityWeight[a.complexity] ?? 0) - (complexityWeight[b.complexity] ?? 0);
+    }
+    return a.id - b.id;
+  });
 
   return (
     <div>
@@ -352,7 +368,51 @@ export default function DesignIdeasPage() {
         </div>
       </div>
 
-      {/* Filter Status */}
+      {/* Sort Controls */}
+      <div className="mb-4 flex items-center gap-3">
+        <span className="text-xs font-medium text-gray-500">Sort:</span>
+        <div className="flex gap-1.5 flex-wrap">
+          <button
+            onClick={() => setSortMode("default")}
+            className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+              sortMode === "default"
+                ? "bg-orange-600 text-white"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            }`}
+          >
+            Default
+          </button>
+          <button
+            onClick={() =>
+              setSortMode(
+                sortMode === "complexity-desc" ? "complexity-asc" : "complexity-desc"
+              )
+            }
+            className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+              sortMode === "complexity-desc" || sortMode === "complexity-asc"
+                ? "bg-orange-600 text-white"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            }`}
+          >
+            Complexity{" "}
+            {sortMode === "complexity-desc"
+              ? "🔴→🟢"
+              : sortMode === "complexity-asc"
+                ? "🟢→🔴"
+                : "↕"}
+          </button>
+          <button
+            onClick={() => setSortMode("theme")}
+            className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+              sortMode === "theme"
+                ? "bg-orange-600 text-white"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            }`}
+          >
+            Group by Theme
+          </button>
+        </div>
+      </div>
       {selectedTheme && (
         <div className="mb-4 flex items-center gap-2">
           <span className="text-sm text-gray-600">

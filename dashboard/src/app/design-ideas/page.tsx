@@ -230,6 +230,21 @@ const complexityBadge = (complexity: Complexity) => {
 
 export default function DesignIdeasPage() {
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
+  const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
+
+  const toggleCard = (id: number) => {
+    setExpandedCards((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const isExpanded = (id: number) => expandedCards.has(id);
 
   // Extract all unique themes
   const allThemes = Array.from(
@@ -309,63 +324,97 @@ export default function DesignIdeasPage() {
         {filteredIdeas.map((idea) => (
           <div
             key={idea.id}
-            className="bg-white border border-gray-200 rounded-lg p-6 hover:border-orange-300 hover:shadow-sm transition-all"
+            className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:border-orange-300 hover:shadow-sm transition-all"
           >
-            <div className="flex items-start justify-between mb-3">
+            {/* Card Header - Always Visible, Clickable */}
+            <div
+              className="p-6 cursor-pointer flex items-start justify-between"
+              onClick={() => toggleCard(idea.id)}
+            >
               <h3 className="font-semibold text-base text-gray-900 flex-1 pr-2">
                 {idea.title}
               </h3>
-              {idea.source === "PM/UXR Priority" && (
-                <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium flex-shrink-0 mr-2 mt-0.5">
-                  PM/UXR
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {idea.source === "PM/UXR Priority" && (
+                  <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
+                    PM/UXR
+                  </span>
+                )}
+                <span
+                  className="text-xl"
+                  title={`Complexity: ${idea.complexity}`}
+                >
+                  {complexityBadge(idea.complexity)}
                 </span>
-              )}
-              <span
-                className="text-xl flex-shrink-0"
-                title={`Complexity: ${idea.complexity}`}
-              >
-                {complexityBadge(idea.complexity)}
-              </span>
+                <svg
+                  className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
+                    isExpanded(idea.id) ? "rotate-90" : ""
+                  }`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
             </div>
 
-            <p className="text-sm text-gray-700 leading-relaxed mb-4">
-              {idea.problem}
-            </p>
+            {/* Expandable Content */}
+            <div
+              className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                isExpanded(idea.id)
+                  ? "max-h-[1000px] opacity-100"
+                  : "max-h-0 opacity-0"
+              }`}
+            >
+              <div className="px-6 pb-6 space-y-4">
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {idea.problem}
+                </p>
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-gray-500">
-                  Evidence:
-                </span>
-                <div className="flex gap-1 flex-wrap">
-                  {idea.evidence.themes.map((theme) => (
-                    <span
-                      key={theme}
-                      className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs"
-                    >
-                      {theme}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      Evidence:
                     </span>
-                  ))}
+                    <div className="flex gap-1 flex-wrap">
+                      {idea.evidence.themes.map((theme) => (
+                        <span
+                          key={theme}
+                          className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs"
+                        >
+                          {theme}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="ml-auto text-xs font-semibold text-orange-600">
+                      {idea.evidence.participantCount} participants
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      Benefits:
+                    </span>
+                    <span className="text-xs text-gray-700">
+                      {idea.benefits}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      Complexity:
+                    </span>
+                    <span className="text-xs text-gray-700">
+                      {complexityBadge(idea.complexity)} {idea.complexity}
+                    </span>
+                  </div>
                 </div>
-                <span className="ml-auto text-xs font-semibold text-orange-600">
-                  {idea.evidence.participantCount} participants
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-gray-500">
-                  Benefits:
-                </span>
-                <span className="text-xs text-gray-700">{idea.benefits}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-gray-500">
-                  Complexity:
-                </span>
-                <span className="text-xs text-gray-700">
-                  {complexityBadge(idea.complexity)} {idea.complexity}
-                </span>
               </div>
             </div>
           </div>

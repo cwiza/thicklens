@@ -26,9 +26,9 @@ const presentationFlags = [
   {
     severity: "medium" as const,
     slide: 6,
-    issue: "Documentation theme has fewer quotes than other themes",
+    issue: "Environment Setup theme has fewer quotes than other themes",
     suggestion:
-      "All three participants mentioned documentation issues, but the slide leans heavily on Sofia and Priya. Add a Marcus quote about onboarding new team members to balance.",
+      "All three participants mentioned environment issues, but the slide leans heavily on Marcus and Priya. Add a Sofia quote about Docker or dependency conflicts to balance.",
   },
   {
     severity: "medium" as const,
@@ -42,7 +42,7 @@ const presentationFlags = [
     slide: null as number | null,
     issue: "No 'why this matters to you' framing for eng/PM audience",
     suggestion:
-      "The opening script addresses this verbally, but consider adding a slide that frames the cost — e.g., 'researcher friction → slower model delivery → slower product iteration.'",
+      "The opening script addresses this verbally, but consider adding a slide that frames the cost — e.g., 'developer friction → slower feature delivery → slower product iteration.'",
   },
 ];
 
@@ -53,12 +53,12 @@ const slides: SlideScript[] = [
   // --- Introduction (slides 1–3, ~3 min) ---
   {
     slideNumber: 1,
-    title: "ML Platform UX Research — Understanding the Problem",
+    title: "Developer Experience Research — Understanding Developer Pain",
     section: "Introduction",
     slideContent:
-      "Study overview: 3 participants, 60-min semi-structured interviews, focus on ML infrastructure pain points across the experiment lifecycle.",
+      "Study overview: 3 participants, 60-min semi-structured interviews, focus on developer experience pain points across the software development lifecycle.",
     script:
-      "Thanks everyone for making time. Over the next 15 minutes I'll walk you through findings from our ML platform UX research — a qualitative study focused on understanding the day-to-day friction that ML engineers and researchers face when training, monitoring, and deploying models on our internal platform. We conducted three deep-dive interviews, 60 minutes each, with practitioners across different teams. The goal wasn't to evaluate features — it was to understand workflows, workarounds, and where the platform falls short of what people need.",
+      "Thanks everyone for making time. Over the next 15 minutes I'll walk you through findings from our Developer Experience research — a qualitative study focused on understanding the day-to-day friction that engineers face when building, testing, and deploying software. We conducted three deep-dive interviews, 60 minutes each, with practitioners across different teams. The goal wasn't to evaluate specific tools — it was to understand workflows, workarounds, and where our systems fall short of what developers need.",
     timing: "~45s",
   },
   {
@@ -66,9 +66,9 @@ const slides: SlideScript[] = [
     title: "What We Wanted to Learn",
     section: "Introduction",
     slideContent:
-      "Research questions: (1) Where does the platform create friction in the experiment lifecycle? (2) How do researchers compensate for platform gaps? (3) What would a self-service, low-friction experience look like?",
+      "Research questions: (1) Where do our systems create friction in the development lifecycle? (2) How are developers compensating for gaps today? (3) What would a self-service, low-friction developer experience look like?",
     script:
-      "We came in with three core questions. First: where does the platform create friction across the experiment lifecycle — from setup through training to analysis? Second: how are researchers compensating today, and what does that cost them? And third: what would a genuinely self-service experience look like for these users? These questions guided our interview protocol and our analysis.",
+      "We came in with three core questions. First: where do our systems create friction across the development lifecycle — from environment setup through deployment? Second: how are developers compensating today, and what does that cost them? And third: what would a genuinely self-service experience look like for these engineers? These questions guided our interview protocol and our analysis.",
     timing: "~30s",
   },
   {
@@ -76,9 +76,9 @@ const slides: SlideScript[] = [
     title: "Who We Talked To",
     section: "Introduction",
     slideContent:
-      "Marcus Chen — Senior ML Platform Engineer, 8 yrs experience, manages GPU clusters and supports 40+ researchers. Priya Kapoor — ML Engineer, 3 yrs on platform, runs large-scale NLP fine-tuning jobs. Sofia Andersen — Research Scientist, 5 yrs experience, runs complex multi-stage experiment pipelines.",
+      "Marcus Chen — Senior DevOps Engineer, 8 yrs experience, manages CI/CD infrastructure and supports 40+ engineers. Priya Kapoor — Senior Full-Stack Developer, 3 yrs at the company, runs microservices development. Sofia Andersen — Staff Engineer, Developer Experience, 5 yrs experience, builds internal tooling and platform improvements.",
     script:
-      "Three participants, three very different vantage points. Marcus is a senior platform engineer — he's the person researchers go to when things break. He manages GPU clusters and supports over 40 researchers daily. Priya is an ML engineer running large-scale NLP fine-tuning jobs — she's a power user who hits platform limitations constantly. And Sofia is a research scientist running complex multi-stage experiments with 40 to 50 parameters each. Together they give us visibility from infrastructure through to the research workflow itself.",
+      "Three participants, three very different vantage points. Marcus is a senior DevOps engineer — he's the person developers go to when pipelines break. He manages CI/CD infrastructure and supports over 40 engineers daily. Priya is a full-stack developer building microservices — she's a power user who hits system limitations constantly. And Sofia is a staff engineer focused on developer experience — she builds internal tooling and sees where the platform falls short. Together they give us visibility from infrastructure through to the daily development workflow itself.",
     timing: "~45s",
     flags: [
       "Dense slide with 3 bios — consider splitting or trimming to keep pacing tight.",
@@ -91,23 +91,23 @@ const slides: SlideScript[] = [
     title: "Themes That Emerged",
     section: "Themes Overview",
     slideContent:
-      "Four themes: (1) GPU allocation & reliability, (2) Documentation gaps & onboarding friction, (3) Tool fragmentation & monitoring, (4) Cognitive load & manual workflows. All surfaced across every participant.",
+      "Four themes: (1) CI/CD pipeline friction & flaky tests, (2) Documentation gaps & onboarding difficulty, (3) Tool fragmentation & monitoring chaos, (4) Developer burden & manual toil. All surfaced across every participant.",
     script:
-      "From the interviews, four themes emerged with striking consistency. Every participant — regardless of role — raised these same issues independently. That tells us we're looking at structural problems, not individual complaints. The common thread: researchers spend more time managing the platform than doing research. GPU allocation dominates, but the compounding effect of fragmented tools, missing documentation, and manual workarounds is what really drags productivity down.",
+      "From the interviews, four themes emerged with striking consistency. Every participant — regardless of role — raised these same issues independently. That tells us we're looking at structural problems, not individual complaints. The common thread: developers spend more time managing tools and infrastructure than building features. CI/CD friction dominates, but the compounding effect of fragmented tools, missing documentation, and manual workflows is what really drags productivity down.",
     timing: "~45s",
     notes:
-      "Pause after 'managing the platform than doing research' — let it land.",
+      "Pause after 'managing tools than building features' — let it land.",
   },
 
-  // --- Theme 1: GPU (slide 5, ~2 min) ---
+  // --- Theme 1: CI/CD (slide 5, ~2 min) ---
   {
     slideNumber: 5,
-    title: "GPU Allocation & Reliability",
-    section: "GPU Allocation",
+    title: "CI/CD Pipeline Friction",
+    section: "CI/CD Pipeline Friction",
     slideContent:
-      "GPU scarcity is the #1 productivity blocker. Marcus: priority gaming and shadow queuing systems. Priya: unpredictable wait times force schedule-based workarounds. Sofia: GPU failures mid-training with no checkpointing support.",
+      "CI/CD friction is the #1 productivity blocker. Marcus: flaky tests normalized, constant retries. Priya: build caching unpredictable, 45-minute wait times. Sofia: deployments hang in 'pending' with no diagnostics.",
     script:
-      "GPU allocation is far and away the single largest pain point. Marcus described a culture of priority gaming — teams learning to over-request resources and exploit queue timing because the allocation system is opaque and first-come-first-served. Priya plans her entire work schedule around when GPUs might become available, sometimes waiting days for a cluster that should take hours to provision. And Sofia's experience adds another dimension: GPU reliability. Her multi-day training runs fail mid-way with no automatic checkpointing, forcing manual recovery from scratch. She estimated losing two to three days per month to GPU failures alone.",
+      "CI/CD friction is far and away the single largest pain point. Marcus described a culture where flaky tests are normalized — teams re-run CI workflows 3-5 times until they pass. The trust in automation is gone. Priya plans her work schedule around build times because they're so unpredictable — sometimes instant with cache hits, sometimes 45 minutes or more. And Sofia's experience adds another dimension: deployments hang in 'pending' state for hours with no clear error messages, forcing manual investigation and restarts. She estimated losing a full day per week to CI/CD issues alone.",
     timing: "~60s",
     notes:
       "Let the quotes on screen do the heavy lifting — you're adding narrative context.",
@@ -119,9 +119,9 @@ const slides: SlideScript[] = [
     title: "Documentation Gaps & Onboarding",
     section: "Documentation & Support",
     slideContent:
-      "Priya: 3-month onboarding ramp, tribal knowledge required. Sofia: outdated and conflicting guides across wiki, repo READMEs, and Slack threads. Marcus: 60% of support tickets are self-serviceable if docs existed.",
+      "Priya: 3-week onboarding ramp, tribal knowledge required. Sofia: outdated and conflicting guides across wiki, README, and Slack threads. Marcus: 60% of support questions are self-serviceable if docs existed.",
     script:
-      "Documentation gaps compound every other problem. Priya described a three-month onboarding period where she relied almost entirely on tribal knowledge — asking colleagues, searching old chat threads, reverse-engineering config files. Sofia found the existing documentation actively misleading: guides on the wiki contradicted repo READMEs, which contradicted advice in Slack channels. She called it 'archaeology, not documentation.' And from Marcus's platform support perspective, he estimates 60 percent of the tickets his team handles could be self-serviced if clear, current documentation existed. That's a massive support burden driven by a documentation gap.",
+      "Documentation gaps compound every other problem. Priya described a three-week onboarding period where she relied almost entirely on tribal knowledge — asking colleagues, searching old Slack threads, reverse-engineering config files. Sofia found the existing documentation actively misleading: guides in the wiki contradicted READMEs, which contradicted advice in Slack channels. She called it 'archaeology, not documentation.' And from Marcus's DevOps support perspective, he estimates 60 percent of the questions his team handles could be self-serviced if clear, current documentation existed. That's a massive support burden driven by a documentation gap.",
     timing: "~45s",
     flags: [
       "Leans heavily on Sofia and Priya — consider adding a Marcus quote about onboarding new team members to balance.",
@@ -134,9 +134,9 @@ const slides: SlideScript[] = [
     title: "In Their Own Words",
     section: "Key Quotes",
     slideContent:
-      "Marcus: \"I get 300 alerts a day. After a while you just stop reading them — and then you miss the one that matters.\" Priya: \"I have three dashboards open at all times and none of them talk to each other.\" Sofia: \"I track 40 to 50 parameters per experiment in a spreadsheet because there's no built-in way to compare runs.\"",
+      "Marcus: \"I get 300 alerts a day. After a while you just stop reading them — and then you miss the one that matters.\" Priya: \"I have five monitoring dashboards open at all times and none of them talk to each other.\" Sofia: \"It takes two full days to set up a working dev environment — and that's if you're lucky and nothing breaks.\"",
     script:
-      "I want to let their words speak directly here. Marcus on alert fatigue: 300 alerts per day across fragmented monitoring tools — Grafana, Azure Monitor, and custom dashboards that don't integrate. He's built a mental filter, but that means real incidents get lost in the noise. Priya on tool fragmentation: three dashboards open at all times, each showing a partial picture, none connected. Basic tasks like checking whether a job is still running require switching between tools and mentally stitching the state together. And Sofia on cognitive load: 40 to 50 parameters per experiment, tracked in spreadsheets because the platform has no built-in experiment comparison. The manual overhead isn't just tedious — it introduces errors and makes reproducing results unreliable.",
+      "I want to let their words speak directly here. Marcus on alert fatigue: 300 alerts per day across fragmented monitoring tools — Datadog, Grafana, PagerDuty, and custom dashboards that don't integrate. He's built a mental filter, but that means real incidents get lost in the noise. Priya on tool fragmentation: five dashboards open at all times, each showing a partial picture, none connected. Basic tasks like checking whether a deployment succeeded require switching between tools and mentally stitching the state together. And Sofia on environment setup: two full days to get a working local dev environment because of dependency conflicts, Docker issues, and outdated setup guides. The manual overhead isn't just tedious — it blocks new hires from being productive for weeks.",
     timing: "~60s",
     notes:
       "These quotes are your strongest evidence. Read them slowly and let the audience absorb each one before adding context.",
@@ -148,9 +148,9 @@ const slides: SlideScript[] = [
     title: "Recommendations",
     section: "Recommendations",
     slideContent:
-      "Four recommendations: (1) Build a self-service portal with GPU queue transparency, (2) Consolidate monitoring into a single dashboard, (3) Invest in living documentation with automated validation, (4) Add experiment tracking and automatic checkpointing.",
+      "Four recommendations: (1) Fix flaky tests and improve CI reliability, (2) Consolidate monitoring into a unified dashboard, (3) Invest in living documentation with automated validation, (4) Automate environment setup and standardize tooling.",
     script:
-      "Based on what we heard, four recommendations. First: GPU transparency. Researchers need to see queue state, estimated wait times, and allocation logic. Marcus specifically asked for a self-service portal where researchers can check status without filing a ticket. Second: consolidate monitoring. Three disconnected dashboards is three too many. A unified view of job status, resource usage, and alerts would eliminate the constant context-switching Priya described. Third: living documentation. Not a one-time docs sprint — a system where docs are validated against the actual platform and flagged when they drift. And fourth: experiment management. Built-in tracking, comparison, and automatic checkpointing would directly address Sofia's biggest pain points and reduce the manual overhead across all researchers.",
+      "Based on what we heard, four recommendations. First: CI reliability. Flaky tests and unpredictable build times erode trust in automation. We need to invest in test stability, better caching, and deployment diagnostics. Second: consolidate monitoring. Five disconnected dashboards is five too many. A unified view of deployments, resource usage, and alerts would eliminate the constant context-switching Priya described. Third: living documentation. Not a one-time docs sprint — a system where docs are validated against actual systems and flagged when they drift. And fourth: developer environment automation. Standardized setup scripts, consistent tooling, and environment parity checks would directly address Sofia's biggest pain points and reduce onboarding time from weeks to days.",
     timing: "~60s",
     flags: [
       "Consider adding a 'quick wins vs. strategic investments' framing to help the audience prioritize.",
@@ -163,9 +163,9 @@ const slides: SlideScript[] = [
     title: "Next Steps",
     section: "Next Steps",
     slideContent:
-      "Next steps: (1) Share detailed findings with platform and infra teams, (2) Conduct follow-up sessions to validate recommendations, (3) Prioritize quick wins — docs audit, alert consolidation, (4) Define success metrics for each recommendation.",
+      "Next steps: (1) Share detailed findings with platform and eng teams, (2) Conduct follow-up sessions to validate recommendations, (3) Prioritize quick wins — docs audit, alert consolidation, (4) Define success metrics for each recommendation.",
     script:
-      "So where do we go from here? We'll share the detailed findings with platform and infrastructure teams this week. We want to run follow-up validation sessions with Marcus, Priya, and Sofia to pressure-test our recommendations before we commit to a roadmap. In the near term, there are quick wins: a documentation audit and alert consolidation could meaningfully reduce friction within a quarter. Longer term, the self-service portal and experiment tracking features need proper scoping and investment. We'll define success metrics for each recommendation so we can measure impact, not just output. The problems our researchers face aren't inevitable — they're solvable. And the fact that three very different users independently described the same friction points gives us high confidence we're looking in the right places. Thank you — happy to take questions.",
+      "So where do we go from here? We'll share the detailed findings with platform and engineering teams this week. We want to run follow-up validation sessions with Marcus, Priya, and Sofia to pressure-test our recommendations before we commit to a roadmap. In the near term, there are quick wins: a documentation audit and alert consolidation could meaningfully reduce friction within a quarter. Longer term, CI reliability improvements and environment automation need proper scoping and investment. We'll define success metrics for each recommendation so we can measure impact, not just output. The problems our developers face aren't inevitable — they're solvable. And the fact that three very different users independently described the same friction points gives us high confidence we're looking in the right places. Thank you — happy to take questions.",
     timing: "~60s",
     notes:
       "This is your closer. Land it with confidence. End on 'solvable' — it gives the audience forward momentum and a reason to invest.",
@@ -178,7 +178,7 @@ const slides: SlideScript[] = [
 const sections = [
   { id: "introduction", label: "Introduction", slides: [1, 2, 3] },
   { id: "themes-overview", label: "Themes Overview", slides: [4] },
-  { id: "gpu-allocation", label: "GPU Allocation", slides: [5] },
+  { id: "cicd-friction", label: "CI/CD Friction", slides: [5] },
   { id: "documentation", label: "Documentation & Support", slides: [6] },
   { id: "key-quotes", label: "Key Quotes", slides: [7] },
   { id: "recommendations", label: "Recommendations", slides: [8] },
@@ -189,7 +189,7 @@ function getSectionColor(sectionId: string): string {
   const colors: Record<string, string> = {
     introduction: "border-blue-400 bg-blue-50",
     "themes-overview": "border-purple-400 bg-purple-50",
-    "gpu-allocation": "border-red-400 bg-red-50",
+    "cicd-friction": "border-red-400 bg-red-50",
     documentation: "border-orange-400 bg-orange-50",
     "key-quotes": "border-amber-400 bg-amber-50",
     recommendations: "border-indigo-400 bg-indigo-50",
@@ -202,7 +202,7 @@ function getSectionBadgeColor(sectionId: string): string {
   const colors: Record<string, string> = {
     introduction: "bg-blue-100 text-blue-800",
     "themes-overview": "bg-purple-100 text-purple-800",
-    "gpu-allocation": "bg-red-100 text-red-800",
+    "cicd-friction": "bg-red-100 text-red-800",
     documentation: "bg-orange-100 text-orange-800",
     "key-quotes": "bg-amber-100 text-amber-800",
     recommendations: "bg-indigo-100 text-indigo-800",
@@ -262,7 +262,7 @@ export default function PresentationScriptClient() {
           </h1>
         </div>
         <p className="text-gray-600 text-sm">
-          ML Platform UX Research — Findings Readout | Slides 1–9 |{" "}
+          Developer Experience Research — Findings Readout | Slides 1–9 |{" "}
           <span className="font-semibold">{totalTime}</span>
         </p>
         <p className="text-gray-500 text-xs mt-1">
@@ -286,7 +286,7 @@ export default function PresentationScriptClient() {
             <span className="font-medium">~1 min</span>
           </div>
           <div>
-            <span className="text-gray-500">GPU Allocation:</span>{" "}
+            <span className="text-gray-500">CI/CD Friction:</span>{" "}
             <span className="font-medium">~2 min</span>
           </div>
           <div>
@@ -607,7 +607,7 @@ export default function PresentationScriptClient() {
       {/* Footer */}
       <div className="mt-12 pt-6 border-t border-gray-200 text-center">
         <p className="text-xs text-gray-400">
-          ML Platform UX Research — Findings Readout · Slides 1–9 · Grounded in
+          Developer Experience Research — Findings Readout · Slides 1–9 · Grounded in
           interview evidence from Marcus Chen, Priya Kapoor, and Sofia Andersen
         </p>
         <p className="text-xs text-gray-400 mt-1">

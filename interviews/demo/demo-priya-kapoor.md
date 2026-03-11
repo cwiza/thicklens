@@ -1,11 +1,11 @@
-# Interview Summary: Data Scientist — the ML platform Workflow (Participant Name: Priya Kapoor)
+# Interview Summary: Full-Stack Developer — Product Engineering Workflow (Participant Name: Priya Kapoor)
 
 ## Metadata
-- **Interview ID:** Priya the platform workflow review
+- **Interview ID:** Priya product engineering workflow review
 - **Date:** 2026-02-18
 - **Interviewer:** Chip Baker
 - **Participant Name:** Priya Kapoor
-- **Participant Role:** Senior Data Scientist
+- **Participant Role:** Senior Full-Stack Developer
 - **Interview Type:** Contextual Inquiry / Exploratory
 - **Duration:** ~50 minutes
 - **Interview Setting:** Remote — Microsoft Teams
@@ -16,23 +16,23 @@
 ## Context & Constraints
 
 ### Organizational Context
-- **Team/Department:** Applied ML — Recommendations
-- **Technical Environment:** the ML platform, AML, Jupyter notebooks, Grafana, internal model registry, Weights & Biases, GPU clusters
+- **Team/Department:** Product Engineering — Core Application
+- **Technical Environment:** React, Node.js, PostgreSQL, Docker, Kubernetes, GitHub Actions, Datadog, internal service mesh, microservices
 
 ### Environmental Factors
-- **Time Constraints:** Weekly model refresh deadline; quarterly planning cycles
-- **Resource Constraints:** Shared GPU pool with training and inference workloads competing
+- **Time Constraints:** Bi-weekly sprint deadlines; quarterly OKR targets
+- **Resource Constraints:** Shared staging environment with multiple product teams; limited CI/CD runner capacity
 
 ---
 
 ## Questions & Responses
 
-### Q1: "Can you walk me through how you got started with the platform?"
+### Q1: "Can you walk me through how you got started on this team?"
 **Category:** Onboarding
 **Timestamp:** 02/18/26 14:02:15 UTC
 
 **Response Summary:**
-Priya described a frustrating onboarding that took nearly three months before she felt proficient. Documentation was scattered across wikis, repos, and Slack channels, and she had to piece together her own setup guide by asking multiple colleagues.
+Priya described a frustrating onboarding that took nearly three months before she felt proficient. Documentation was scattered across Confluence, GitHub wikis, and Slack channels, and she had to piece together her own setup guide by asking multiple colleagues.
 
 **Key Points:**
 - Onboarding took approximately three months to feel proficient.
@@ -40,9 +40,9 @@ Priya described a frustrating onboarding that took nearly three months before sh
 - Had to create her own personal onboarding notes.
 
 **Participant Verbatims:**
-> "It took me probably close to three months before I felt like I could actually do anything useful. There's bits and pieces everywhere — a wiki here, a README there, someone's Slack message from six months ago." [14:02:15]
+> "It took me probably close to three months before I felt like I could actually contribute anything meaningful. There's bits and pieces everywhere — a Confluence wiki here, a README there, someone's Slack message from six months ago that you can't find anymore." [14:02:15]
 
-> "I ended up writing my own little setup guide just so the next person wouldn't have to go through what I did. I don't think anyone's looked at it though." [14:02:15]
+> "I ended up writing my own little setup guide just so the next person wouldn't have to go through what I did. I don't think anyone's looked at it though, because it's just sitting in my personal docs folder." [14:02:15]
 
 **Emotional Tone & Emphasis:**
 - Resigned frustration; sense of wasted effort
@@ -54,91 +54,120 @@ Priya described a frustrating onboarding that took nearly three months before sh
 
 ---
 
-### Q2: "Tell me about your typical experiment workflow."
+### Q2: "Tell me about your typical development and deployment workflow."
 **Category:** Workflow / Tooling
 **Timestamp:** 02/18/26 14:15:30 UTC
 
 **Response Summary:**
-Priya runs weekly model retraining jobs that involve data extraction, feature engineering, training, and evaluation. She described significant friction around monitoring — she checks three different dashboards and often has to manually restart failed jobs because there's no automatic retry mechanism.
+Priya's typical feature development involves local coding, running tests, pushing to a PR, waiting for CI to pass, getting code review, merging, and deploying to staging. She described significant friction around the CI pipeline — it's slow, flaky tests fail frequently, and when something breaks she has to check multiple dashboards to understand what happened.
 
 **Key Points:**
-- Weekly retraining involves 4+ stages across multiple tools.
-- Monitoring requires checking Grafana, AML Studio, and an internal dashboard.
-- Failed jobs require manual intervention to restart.
+- Development cycle involves multiple stages across different tools.
+- CI pipeline is slow — typical PR takes 25-30 minutes to get green builds.
+- Flaky tests require manual re-runs 2-3 times per PR.
+- Debugging failures requires checking GitHub Actions, Datadog, and deployment logs.
 
 **Participant Verbatims:**
-> "Every Monday I'm basically babysitting the pipeline. I've got Grafana open, AML Studio open, and our internal thing open, and I'm just flipping between tabs waiting for something to break." [14:15:30]
+> "Every PR is basically an anxiety cycle. I push my code and then I'm just sitting there watching GitHub Actions. It takes 25 or 30 minutes to get through all the checks, and probably half the time some random test fails that has nothing to do with my changes." [14:15:30]
 
-> "When a job fails — and they fail a lot — I have to go figure out which stage broke, check the logs in one place, the metrics in another, and then manually resubmit. There's no retry, no automatic recovery, nothing." [14:15:30]
+> "When something actually breaks — like a real failure, not a flaky test — I have to go dig through GitHub Actions logs, check Datadog for runtime errors, and look at the deployment dashboard to see if it even made it to staging. By the time I've figured out what happened, it's been 20 minutes and my context is gone." [14:15:30]
 
-> "I spend more time monitoring and fixing the pipeline than I do on actual data science work. That's not what I signed up for." [14:15:30]
+> "I spend more time babysitting the deployment pipeline than I do actually writing code. That's not what I signed up for." [14:15:30]
 
 **Emotional Tone & Emphasis:**
 - Visible frustration; feeling of misaligned effort
-- Strong emphasis on "babysitting" and manual overhead
+- Strong emphasis on "babysitting" and waiting overhead
 
-**Stated Challenges:** Tool fragmentation; manual failure recovery; no retry mechanism
-**Workarounds:** Keeps all dashboards open simultaneously; wrote personal runbook for common failures
+**Stated Challenges:** Slow CI pipeline; flaky tests; fragmented debugging across tools; context loss
+**Workarounds:** Keeps all dashboards open simultaneously; works on other tasks while waiting for CI
 
 ---
 
-### Q3: "How do you handle GPU allocation for training?"
-**Category:** Infrastructure
+### Q3: "How do you handle local development environment setup?"
+**Category:** Developer Experience
 **Timestamp:** 02/18/26 14:32:00 UTC
 
 **Response Summary:**
-Priya described GPU allocation as unpredictable and a source of anxiety around weekly deadlines. She often has to schedule training runs at off-peak hours and has lost allocation windows multiple times.
+Priya described local environment setup as a persistent pain point. Getting the full stack running locally involves Docker Compose with 12 services, and it's fragile — environment drift is common, and the "works on my machine" problem happens frequently enough that the team jokes about it in standup.
 
 **Key Points:**
-- GPU allocation is unpredictable and causes scheduling anxiety.
-- Often schedules work during off-hours to get resources.
-- Has lost GPU windows due to lack of notification system.
+- Local dev environment requires 12 Docker containers.
+- Environment drift causes "works on my machine" issues regularly.
+- Database seeding and service dependencies are manually managed.
+- New team members take 1-2 days just to get a working local environment.
 
 **Participant Verbatims:**
-> "I've started setting my alarm for 3 AM because that's when GPUs are most likely to be available. That's not sustainable, and I know it, but the weekly deadline doesn't move." [14:32:00]
+> "Getting the full stack running locally is like a half-day project. You need 12 different services in Docker Compose, and if any one of them is out of sync with what's in staging, you're going to have a bad time. 'Works on my machine' is practically our team motto at this point." [14:32:00]
 
-> "Twice last month I got allocated GPUs and didn't know about it until the six-hour window had already passed. There's no push notification, no email — you just have to keep checking." [14:32:00]
+> "Last sprint, I spent three hours debugging why my local API calls were failing, and it turned out my Postgres version was different from everyone else's. Nobody told me we'd upgraded staging. That's three hours I'll never get back." [14:32:00]
+
+> "When a new person joins, we basically tell them 'block off your first two days for environment setup' because that's how long it takes to get all the dependencies working." [14:32:00]
 
 **Emotional Tone & Emphasis:**
-- Anxiety mixed with resignation
-- Strong emotional weight on work-life impact
+- Exasperation mixed with dark humor
+- Strong emotional weight on wasted time
 
-**Stated Challenges:** Unpredictable GPU availability; no allocation notifications; off-hours work
-**Workarounds:** 3 AM alarm; continuous manual polling
+**Stated Challenges:** Complex local setup; environment drift; manual dependency management; long setup time for new hires
+**Workarounds:** Team maintains informal setup scripts; Slack channel dedicated to environment troubleshooting
 
 ---
 
-### Q4: "What does your ideal workflow look like?"
-**Category:** Improvement / Vision
+### Q4: "How do you collaborate with other teams or find out what they're building?"
+**Category:** Cross-Team Collaboration
 **Timestamp:** 02/18/26 14:48:00 UTC
 
 **Response Summary:**
-Priya envisioned a unified dashboard where she could submit, monitor, and debug experiments from a single interface. She wants automatic retries for known failure modes and proactive notifications for GPU availability.
+Priya described cross-team collaboration as surprisingly difficult. There's no centralized place to see what other teams are working on, so teams sometimes build overlapping features or duplicate infrastructure work. She's discovered conflicts only after weeks of development.
 
 **Key Points:**
-- Wants a single unified interface for the full experiment lifecycle.
-- Automatic retries for known failure patterns.
-- Proactive push notifications for resource availability.
+- No visibility into other teams' roadmaps or work in progress.
+- Teams have accidentally duplicated features multiple times.
+- Cross-team API changes often discovered too late in the cycle.
 
 **Participant Verbatims:**
-> "In my dream world, I click one button and the whole pipeline runs. If something fails, it retries the known stuff automatically and only pages me for the weird failures. And when my GPUs are ready, it just starts the job — I shouldn't have to be awake for that." [14:48:00]
+> "Last quarter we spent three weeks building a new notification service, and then found out the Platform team had built basically the same thing two months earlier. We just didn't know about it. Nobody tells you what other teams are doing — you're supposed to somehow just know." [14:48:00]
 
-> "I just want to do science. All this infrastructure management is someone else's job, but somehow it became mine." [14:48:00]
+> "I've been broken by surprise API changes twice in the last two months. Another team changes their endpoint contract, and I don't find out until my integration tests start failing. There's no heads-up, no shared roadmap, nothing." [14:48:00]
+
+> "We're all working in our own little silos. It's like six different companies under one roof instead of one company with six teams." [14:48:00]
 
 **Emotional Tone & Emphasis:**
-- Hopeful but skeptical
-- Clear desire to focus on core competency
+- Disbelief and frustration about duplicated work
+- Desire for better organizational coordination
+
+**Stated Challenges:** No cross-team visibility; duplicated work; surprise breaking changes; siloed teams
+**Workarounds:** Informal Slack messages asking "is anyone working on X?"; occasional all-hands demos
+
+---
+
+### Q5: "What would make the biggest difference for your day-to-day work?"
+**Category:** Improvement / Vision
+**Timestamp:** 02/18/26 15:05:00 UTC
+
+**Response Summary:**
+Priya wants two things: a fast, reliable CI pipeline with automatic retries for known flaky tests, and better documentation about service architecture so she doesn't have to hunt down tribal knowledge every time she touches a new part of the codebase.
+
+**Participant Verbatims:**
+> "If the CI pipeline just worked — like actually worked, reliably, in under 10 minutes — that alone would save me probably 10 hours a week. Right now I push a PR and then go make coffee because I know it'll be a while." [15:05:00]
+
+> "And give me documentation that's actually maintained. When I need to understand how some service works, I shouldn't have to ping five people and read three-year-old design docs that might not even be accurate anymore. Just tell me how the system works." [15:05:00]
+
+**Emotional Tone & Emphasis:**
+- Hopeful but weary
+- Clear vision of what would improve daily work
 
 ---
 
 ## Pain Points
 
-- Onboarding took three months with scattered documentation
-- Monitoring requires checking three separate dashboards simultaneously
-- No automatic retry or recovery for failed jobs
-- GPU allocation is unpredictable with no notification system
-- Off-hours work required to secure GPU resources
-- More time spent on infrastructure than data science
+- Onboarding took three months with scattered documentation across multiple systems
+- CI pipeline is slow — 25-30 minutes per PR build
+- Flaky tests require manual re-runs 2-3 times per PR
+- Debugging failures requires checking multiple dashboards (GitHub Actions, Datadog, deployment logs)
+- Local environment setup requires 12 Docker containers and takes new hires 1-2 days
+- Environment drift causes "works on my machine" issues regularly
+- No visibility into other teams' work — leads to duplicated features and surprise breaking changes
+- More time spent on tooling overhead than actual feature development
 
 ---
 
@@ -146,28 +175,33 @@ Priya envisioned a unified dashboard where she could submit, monitor, and debug 
 
 | # | Job Statement | Evidence |
 |---|---------------|----------|
-| 1 | When I'm onboarding to a new platform, I want a single comprehensive guide, so I can become productive in days instead of months. | "It took me probably close to three months before I felt like I could actually do anything useful. There's bits and pieces everywhere." |
-| 2 | When I'm running weekly retraining, I want a unified monitoring view, so I don't have to context-switch across three dashboards. | "I've got Grafana open, AML Studio open, and our internal thing open, and I'm just flipping between tabs." |
-| 3 | When a pipeline job fails, I want automatic retries for known failure modes, so I can focus on novel problems instead of resubmitting jobs. | "When a job fails — and they fail a lot — I have to manually resubmit. There's no retry, no automatic recovery, nothing." |
-| 4 | When GPUs become available, I want automatic job scheduling and notifications, so I don't have to wake up at 3 AM to claim resources. | "I've started setting my alarm for 3 AM because that's when GPUs are most likely to be available." |
+| 1 | When I'm onboarding to a new team, I want a single comprehensive guide, so I can become productive in days instead of months. | "It took me probably close to three months before I felt like I could actually contribute anything meaningful. There's bits and pieces everywhere." |
+| 2 | When I'm developing features, I want a fast and reliable CI pipeline, so I don't waste hours waiting for builds or re-running flaky tests. | "Every PR is basically an anxiety cycle. It takes 25 or 30 minutes, and probably half the time some random test fails that has nothing to do with my changes." |
+| 3 | When I set up my local development environment, I want it to match staging automatically, so I don't waste time debugging environment drift issues. | "I spent three hours debugging why my local API calls were failing, and it turned out my Postgres version was different from everyone else's." |
+| 4 | When I'm planning feature work, I want to know what other teams are building, so I don't duplicate effort or get broken by surprise API changes. | "We spent three weeks building a notification service, and then found out the Platform team had built basically the same thing two months earlier." |
+| 5 | When I need to understand a service, I want current and accurate documentation, so I don't have to hunt down tribal knowledge from colleagues. | "I shouldn't have to ping five people and read three-year-old design docs that might not even be accurate anymore." |
 
 ---
 
 ## Recurring Themes
 
-### Theme: Tool Fragmentation
+### Theme: Documentation & Knowledge Gaps
 **Participant Emphasis:** High
-**Occurrences:** Q2, Q4
+**Occurrences:** Q1, Q5
 
-### Theme: GPU Scarcity & Unpredictability
+### Theme: CI/CD Pipeline Friction
 **Participant Emphasis:** High
-**Occurrences:** Q3, Q4
+**Occurrences:** Q2, Q5
 
-### Theme: Documentation Gaps
+### Theme: Developer Environment Setup
+**Participant Emphasis:** High
+**Occurrences:** Q3
+
+### Theme: Cross-Team Collaboration
 **Participant Emphasis:** Medium–High
-**Occurrences:** Q1
+**Occurrences:** Q4
 
-### Theme: Manual Repetitive Steps
+### Theme: Developer Burden & Toil
 **Participant Emphasis:** High
 **Occurrences:** Q2, Q3
 
@@ -178,28 +212,34 @@ Priya envisioned a unified dashboard where she could submit, monitor, and debug 
 | # | Verbatim | Timestamp | Topic |
 |---|----------|-----------|-------|
 | 1 | "It took me probably close to three months…" | 14:02:15 | Onboarding |
-| 2 | "Every Monday I'm basically babysitting the pipeline…" | 14:15:30 | Monitoring |
-| 3 | "When a job fails — and they fail a lot…" | 14:15:30 | Job management |
-| 4 | "I've started setting my alarm for 3 AM…" | 14:32:00 | GPU access |
-| 5 | "Twice last month I got allocated GPUs and didn't know…" | 14:32:00 | Notifications |
-| 6 | "In my dream world, I click one button…" | 14:48:00 | Vision |
+| 2 | "Every PR is basically an anxiety cycle…" | 14:15:30 | CI pipeline |
+| 3 | "I spend more time babysitting the deployment pipeline…" | 14:15:30 | Workflow overhead |
+| 4 | "Getting the full stack running locally is like a half-day project…" | 14:32:00 | Local dev setup |
+| 5 | "Works on my machine is practically our team motto…" | 14:32:00 | Environment drift |
+| 6 | "We spent three weeks building a notification service…" | 14:48:00 | Duplicated work |
+| 7 | "We're all working in our own little silos…" | 14:48:00 | Team silos |
+| 8 | "If the CI pipeline just worked…" | 15:05:00 | Vision |
 
 ---
 
 ## Notable Quotes (Top)
 
-> "I spend more time monitoring and fixing the pipeline than I do on actual data science work. That's not what I signed up for." [14:15:30]
+> "I spend more time babysitting the deployment pipeline than I do actually writing code. That's not what I signed up for." [14:15:30]
 > — Priya Kapoor, on workflow overhead
 
-> "I've started setting my alarm for 3 AM because that's when GPUs are most likely to be available." [14:32:00]
-> — Priya Kapoor, on GPU scheduling
+> "'Works on my machine' is practically our team motto at this point." [14:32:00]
+> — Priya Kapoor, on environment drift
+
+> "We're all working in our own little silos. It's like six different companies under one roof instead of one company with six teams." [14:48:00]
+> — Priya Kapoor, on cross-team collaboration
 
 ---
 
 ## Behavioral Observations
-- Participant's energy visibly dropped when describing monitoring routine.
-- Became animated and hopeful when describing ideal workflow.
-- Used the word "babysitting" three times unprompted.
+- Participant's energy visibly dropped when describing CI/CD wait times.
+- Used the word "babysitting" twice unprompted.
+- Laughed ruefully when mentioning "works on my machine" motto.
+- Became more animated when discussing team silos and duplicated work.
 
 ---
 

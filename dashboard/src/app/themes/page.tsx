@@ -5,22 +5,22 @@ import { MarvinToggle } from "@/components/marvin-toggle";
 
 // Stakeholder-readable theme definitions (from Mouse + Counter-Analyst)
 const themeDefinitions: Record<string, string> = {
-  "GPU Scarcity & Allocation":
-    "Teams compete for scarce GPUs with no transparency into scheduling — wait times range from 2 minutes to 60 days, forcing defensive hoarding, midnight monitoring, and dummy jobs to hold resources.",
+  "CI/CD Pipeline Friction":
+    "Build and test pipelines are slow, flaky, and unpredictable — wait times range from minutes to hours, tests fail randomly, and deployments hang without clear diagnostics, forcing manual retries and eroding trust in automation.",
   "Documentation & Knowledge Gaps":
-    "Critical platform knowledge is scattered across wikis, Teams chats, and tribal memory — docs are outdated or misleading, forcing researchers into months-long discovery cycles and source-code reading.",
+    "Critical developer knowledge is scattered across wikis, Slack threads, and tribal memory — docs are outdated or conflicting, forcing engineers into weeks-long discovery cycles and source-code reading just to get started.",
+  "Developer Environment Setup":
+    "Setting up local dev environments takes days, not hours — dependency conflicts, Docker issues, and 'works on my machine' problems create constant friction, with many developers abandoning local setup for remote dev boxes.",
+  "Observability & Debugging":
+    "Monitoring tools are fragmented across 5+ dashboards with no integration — alert fatigue is severe (300 alerts/day), logs are scattered and noisy, and engineers debug blind without self-service diagnostics.",
+  "Tooling Fragmentation":
+    "Teams use inconsistent tools for deployment, testing, and infrastructure — no standardization means constant context-switching, manual copy-paste between systems, and notification overload from disconnected tools.",
+  "Cross-Team Collaboration Gaps":
+    "Teams work in silos with no visibility into each other's work — leading to duplicated effort, blocked dependencies, unclear ownership during incidents, and integration failures discovered too late.",
+  "Developer Burden & Toil":
+    "Engineers spend more time on infrastructure and manual ops tasks than writing code — manual deployments, config file tweaking, and ops rotations kill productivity and cause burnout.",
   "Onboarding Friction":
-    "New researchers face a 6-month proficiency ramp: scattered docs, sequential access provisioning, and no guided path from environment setup to first successful job.",
-  "Platform & Environment Instability":
-    "Dev environments, VPN, and infrastructure break unpredictably — researchers lose work to outages, restart laptops every other day, and SSH directly to machines because UIs are too slow.",
-  "Observability Gaps":
-    "Monitoring tools are unreliable, fragmented across 5+ surfaces, and lack root-cause diagnostics — researchers debug blind and escalate everything.",
-  "Tools & Workflow Friction":
-    "Platform tools require workarounds, break without changelogs, and force multi-step manual processes — researchers spend more time fighting tooling than using it.",
-  "Researcher Burden & Emotional Cost":
-    "Scientists serve dual roles as infrastructure engineers, losing hours to debugging instead of research — creating frustration, burnout, and retention risk.",
-  "Competitive Experience Gap":
-    "Researchers with external experience describe better integrated tooling, automated debugging, and self-serve diagnostics — creating unfavorable comparisons with competitor platforms.",
+    "New engineers face a 6-month ramp to productivity: scattered docs, sequential access provisioning, and overwhelming system complexity with no clear path from setup to first deploy.",
 };
 
 // --- Community Signal: static data from Teams channel analysis ---
@@ -39,128 +39,128 @@ export interface CommunityTheme {
 
 const communityThemes: CommunityTheme[] = [
   { 
-    name: "GPU Priority Management Tool Broken", 
+    name: "GitHub Actions Timeout Epidemic", 
     volume: "HIGH", 
-    source: "Teams Channel", 
-    overlapsWith: ["GPU Scarcity & Allocation"],
-    description: "Researchers cannot reprioritize GPU jobs via CLI due to outdated BuildCLI client — jobs remain blocked.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Multiple threads report 'unknown command change-priority for BuildCLI' errors when attempting to reprioritize allocated GPU jobs. Users resort to web CloudDev workarounds instead of standard CLI. Known issue acknowledged by platform team, but no upgrade timeline communicated. GPU jobs remain stuck without ability to adjust priority, forcing researchers to cancel and resubmit.",
-    volumeContext: "Discussed in 8-12 distinct threads over the past 2 months"
+    source: "Slack Channel", 
+    overlapsWith: ["CI/CD Pipeline Friction"],
+    description: "Developers cannot rely on CI builds completing — workflows timeout randomly, forcing constant manual retries.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "Multiple threads report 'workflow timed out after 6 hours' errors when running test suites. No clear pattern — sometimes builds pass, sometimes they hang indefinitely. Developers resort to canceling and re-running workflows 3-5 times until success. Known issue with build cache, but no fix timeline communicated. Teams are padding build timeouts and increasing runner resources, but problem persists.",
+    volumeContext: "Discussed in 10-15 distinct threads over the past 2 months"
   },
   { 
-    name: "Access Propagation Delays", 
+    name: "Flaky Test Acceptance", 
     volume: "HIGH", 
-    source: "Teams Channel", 
-    overlapsWith: ["Onboarding Friction"],
-    description: "Approved access takes days to propagate through IdentitySync — researchers cannot start work despite approval.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "6-8 threads describe researchers with approved access waiting days for clusters to appear in their config files. IdentitySync delays are invisible to users — they follow official docs, access shows as approved, but clusters remain inaccessible. Some users discover they were assigned Reader role instead of User role without notification, further delaying actual access.",
-    volumeContext: "Discussed in 6-8 distinct threads over the past 2 months"
+    source: "Slack Channel", 
+    overlapsWith: ["CI/CD Pipeline Friction"],
+    description: "Test failures are expected — developers re-run CI until tests pass, normalizing unreliable automation.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "8-10 threads discuss specific flaky tests that fail 20-40% of the time. Database connection timeouts, race conditions, and timing issues dominate. Teams mark tests as 'skip on CI' or add retry logic. Engineers debate whether to fix flaky tests or just accept them as part of the process. Pattern emerging: manual re-runs are now the workflow.",
+    volumeContext: "Discussed in 8-10 distinct threads over the past 2 months"
   },
   { 
-    name: "Role Assignment Confusion", 
+    name: "Docker Compose Hangs", 
     volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["Onboarding Friction"],
-    description: "Users granted wrong roles (Reader vs User) without realizing, blocking basic operations.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Threads reveal confusion over Reader vs User roles and uncertainty about whether access-group membership is still required. Even experienced users and infra responders debate current access model. Role assignment is invisible to end users until they attempt operations and fail with cryptic errors.",
-    volumeContext: "Mentioned in 3-5 distinct threads"
+    source: "Slack Channel", 
+    overlapsWith: ["Developer Environment Setup"],
+    description: "Docker Compose randomly hangs requiring manual kill and restart — happens multiple times daily.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "5-6 threads report Docker Compose hanging on 'docker-compose up' or during normal operation. No clear trigger — happens on both Mac and Linux. Developers share workarounds: 'docker system prune', restarting Docker daemon, killing zombie processes. No root cause identified. Impacts daily dev workflow — forces context-switch and restart cycles.",
+    volumeContext: "Mentioned in 5-6 distinct threads"
   },
   { 
-    name: "Environment Path Confusion (4-way)", 
+    name: "Environment Parity Failures", 
     volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["Documentation & Knowledge Gaps", "Tools & Workflow Friction"],
-    description: "BuildCLI vs web CloudDev vs WSL vs VS Code — researchers unsure which environment is canonical.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "4-6 threads show confusion over which development environment to use. Each path has different auth, different UI, different capabilities (storage persistence, GPU access, CPU-only limitations). No official guidance on canonical workflow. Different environments behave differently for the same operations, forcing researchers to experiment or ask in channel.",
+    source: "Slack Channel", 
+    overlapsWith: ["Developer Environment Setup"],
+    description: "Code works locally but fails in staging/production — no environment consistency across dev, staging, prod.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "4-6 threads reveal 'works on my machine' production bugs. Differences in Node versions, environment variables, database configurations between environments. Teams discover production issues during deploy that were never caught locally. Manual environment config files maintained separately, increasing drift. No automated environment parity checks.",
     volumeContext: "Mentioned in 4-6 distinct threads"
   },
   { 
-    name: "CloudDev as Universal Workaround", 
+    name: "Deployment Pending Limbo", 
     volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["Researcher Burden & Emotional Cost"],
-    description: "CloudDev increasingly used as catch-all fix regardless of original issue — workaround becomes the product.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Pattern emerging where CloudDev is recommended for GPU priority issues, access problems, CLI failures, and environment questions. Originally designed for development, now functions as universal escape hatch. Researchers default to CloudDev even when not appropriate, because it bypasses broken CLI workflows.",
+    source: "Slack Channel", 
+    overlapsWith: ["CI/CD Pipeline Friction"],
+    description: "Deployments sit in 'pending' state for hours with no status visibility — eventually someone manually triggers them.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "Pattern emerging where Kubernetes deployments get stuck in 'pending' state. No clear error message. Teams wait, check logs (which show nothing), and eventually delete and recreate the deployment. Suspected issue with resource contention or scheduler, but not confirmed. Blocks releases and forces manual intervention.",
     volumeContext: "Mentioned in 4-6 distinct threads"
   },
   { 
-    name: "Documentation Actively Misleading", 
+    name: "Alert Fatigue Crisis", 
     volume: "HIGH", 
-    source: "Teams Channel", 
-    overlapsWith: ["Documentation & Knowledge Gaps"],
-    description: "Docs don't reflect fast-moving platform changes — following instructions leads to failures.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "6-8 threads follow the pattern 'followed the doc, still broken.' Getting Started guides have branching paths that confuse. Critical info (like BuildCLI version requirements, IdentitySync delays, access-group membership) discovered socially in Teams channel, not through documentation. Docs are not just incomplete — they're outdated and actively mislead users.",
+    source: "Slack Channel", 
+    overlapsWith: ["Observability & Debugging"],
+    description: "Engineers receive 200-300 alerts per day — most false positives, causing real incidents to be missed.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "6-8 threads describe PagerDuty/Datadog alert overload. Alerts fire for transient issues that self-resolve, thresholds set too aggressively, no alert tuning in years. Engineers admit to ignoring most alerts or muting channels. One incident where critical outage alert was missed in the noise. Team acknowledges alert hygiene is broken but no time allocated to fix.",
     volumeContext: "Discussed in 6-8 distinct threads over the past 2 months"
   },
   { 
-    name: "Platform Reliability & Infra Instability", 
-    volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["Platform & Environment Instability"],
-    description: "RepoSync, CloudDev creation, and cluster health fail unpredictably — blocking daily workflows.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "5-8 threads report RepoSync stuck in creation loops for hours, CloudDev creation hanging indefinitely, CrashLoopBackOffs in logging components (LogCollector), clusters reporting unhealthy nodes unexpectedly. Resource exhaustion (CPUs) even when GPUs available surprises users. Reliability is now its own standalone theme, not just a subset of GPU issues.",
-    volumeContext: "Mentioned in 5-8 distinct threads"
+    name: "Scattered Documentation Hell", 
+    volume: "HIGH", 
+    source: "Slack Channel", 
+    overlapsWith: ["Documentation & Knowledge Gaps"],
+    description: "Docs exist in Confluence, GitHub wikis, Notion, and Slack pins — no single source of truth, most outdated.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "6-8 threads follow the pattern 'where is the doc for X?' with multiple answers pointing to different sources. Setup guides in README conflict with Confluence pages. Notion pages maintained by individual teams. Critical tribal knowledge lives in pinned Slack messages. Engineers report spending hours searching for docs only to find conflicting information. Onboarding docs explicitly marked 'may be outdated.'",
+    volumeContext: "Discussed in 6-8 distinct threads over the past 2 months"
   },
   { 
-    name: "Tribal Knowledge Over Docs", 
+    name: "Tribal Knowledge Dependency", 
     volume: "HIGH", 
-    source: "Teams Channel", 
+    source: "Slack Channel", 
     overlapsWith: ["Documentation & Knowledge Gaps"],
-    description: "Critical platform knowledge exists only in Teams channel history and informal conversations.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Teams channel functions as de facto support, documentation, and knowledge base. Critical info not in official docs — BuildCLI upgrade workarounds, IdentitySync delay timelines, role assignment rules, CloudDev use cases. High cognitive load for researchers forced into infra debugging. Success depends on who you know and whether you can find the right Teams thread.",
+    description: "Critical engineering knowledge exists only in Slack history and informal conversations — new hires can't self-serve.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "#engineering channel functions as de facto knowledge base. Questions like 'how do I deploy to staging?' answered via Slack, not docs. Engineers search channel history for answers. High cognitive load for new hires — success depends on who you know and whether you can find the right thread. Pattern: documentation promised but never created.",
     volumeContext: "Cross-cutting pattern across most threads"
   },
   { 
-    name: "Unexpected Resource Exhaustion", 
-    volume: "LOW", 
-    source: "Teams Channel", 
-    overlapsWith: ["GPU Scarcity & Allocation"],
-    description: "CPUs exhausted even when GPUs available — surprises researchers planning experiments.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "A few threads report CPU exhaustion blocking job submission despite GPU quota remaining. Researchers don't expect CPU to be the bottleneck when requesting GPU resources. Lack of visibility into multi-dimensional resource limits (GPU + CPU + memory) makes capacity planning impossible.",
-    volumeContext: "Raised in 2-3 distinct threads"
+    name: "Dependency Hell", 
+    volume: "MEDIUM", 
+    source: "Slack Channel", 
+    overlapsWith: ["Developer Environment Setup"],
+    description: "Node/Python version conflicts constant — dependency upgrades break half the team's environments.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "Threads report 'npm install failed', 'python version mismatch', system library conflicts. Each engineer has slightly different local setup. Dependency upgrades avoided because they cause environment breakage. Teams maintain .nvmrc and .python-version files but they're often ignored or out of sync. No unified dependency management strategy.",
+    volumeContext: "Mentioned in 5-8 distinct threads"
   },
   { 
-    name: "RepoSync Creation Failures", 
+    name: "Monitoring Dashboard Sprawl", 
     volume: "MEDIUM", 
-    source: "Teams Channel", 
-    overlapsWith: ["Platform & Environment Instability", "Tools & Workflow Friction"],
-    description: "RepoSync repositories stuck in creation loops for hours, blocking development workflows.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Threads report RepoSync failing to complete creation, stuck in loops, or timing out. Blocks daily development — researchers cannot clone repos or sync changes. Requires manual intervention or waiting for eventual success. No clear troubleshooting path or status visibility.",
+    source: "Slack Channel", 
+    overlapsWith: ["Observability & Debugging", "Tooling Fragmentation"],
+    description: "Five monitoring tools with no integration — engineers manually correlate across Datadog, Grafana, CloudWatch, New Relic, and custom dashboards.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "3-5 threads ask 'where do I see X metric?' Different dashboards show different things. Datadog for APM, Grafana for infrastructure, CloudWatch for AWS, New Relic for legacy services, custom dashboard for business metrics. No unified view. During incidents, engineers open 5 tabs and mentally stitch together the picture. Expensive tool sprawl with fragmented coverage.",
     volumeContext: "Mentioned in 3-5 distinct threads"
   },
   { 
-    name: "Logging Infrastructure Failures", 
+    name: "Six-Month Onboarding Ramp", 
     volume: "LOW", 
-    source: "Teams Channel", 
-    overlapsWith: ["Observability Gaps"],
-    description: "LogCollector CrashLoopBackOffs and logging infrastructure issues reduce observability.",
-    channelContext: "Acme Platform Community Channel — open forum for ML researchers and platform users",
-    discussionSummary: "Threads mention LogCollector components in CrashLoopBackOff state, reducing logging coverage and observability. Researchers attempting to debug other issues discover logging infrastructure itself is failing, compounding 'flying blind' problem.",
-    volumeContext: "Raised in 1-2 distinct threads"
+    source: "Slack Channel", 
+    overlapsWith: ["Onboarding Friction"],
+    description: "New engineers take 6 months to feel productive — overwhelming complexity, no clear path to first deploy.",
+    channelContext: "#engineering — open forum for developers and platform users",
+    discussionSummary: "A few threads mention new hires struggling for months. Environment setup takes days, access provisioning is sequential and slow, microservices architecture is undocumented. First production deploy happens 2-3 months in. Teams acknowledge onboarding is broken but lack time to fix systematically.",
+    volumeContext: "Raised in 2-3 distinct threads"
   },
 ];
 
 // Severity overrides — stakeholder-curated severity per theme
 // Falls back to auto-calculated severity from participant ratio if not listed
 const themeSeverityOverrides: Record<string, string> = {
-  "GPU Scarcity & Allocation": "critical",
+  "CI/CD Pipeline Friction": "critical",
   "Documentation & Knowledge Gaps": "critical",
+  "Developer Environment Setup": "high",
+  "Observability & Debugging": "high",
+  "Tooling Fragmentation": "high",
+  "Cross-Team Collaboration Gaps": "high",
+  "Developer Burden & Toil": "high",
   "Onboarding Friction": "high",
-  "Platform & Environment Instability": "high",
-  "Observability Gaps": "high",
-  "Tools & Workflow Friction": "high",
-  "Researcher Burden & Emotional Cost": "high",
-  "Competitive Experience Gap": "moderate",
 };
 
 export default function ThemesPage() {

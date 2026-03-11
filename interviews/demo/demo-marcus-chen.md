@@ -1,11 +1,11 @@
-# Interview Summary: Platform Engineer — ML Platform Infrastructure (Participant Name: Marcus Chen)
+# Interview Summary: DevOps Engineer — Platform Infrastructure (Participant Name: Marcus Chen)
 
 ## Metadata
 - **Interview ID:** Marcus platform review
 - **Date:** 2026-02-20
 - **Interviewer:** Chip Baker
 - **Participant Name:** Marcus Chen
-- **Participant Role:** Senior Platform Engineer
+- **Participant Role:** Senior DevOps Engineer
 - **Interview Type:** Contextual Inquiry / Exploratory
 - **Duration:** ~40 minutes
 - **Interview Setting:** Remote — Microsoft Teams
@@ -16,23 +16,23 @@
 ## Context & Constraints
 
 ### Organizational Context
-- **Team/Department:** Platform Infrastructure — ML Tools
-- **Technical Environment:** ML platform, Kubernetes clusters, Terraform, Azure DevOps, Grafana, PagerDuty, internal CLI tools
+- **Team/Department:** Platform Infrastructure — Developer Tooling & CI/CD
+- **Technical Environment:** Kubernetes clusters, GitHub Actions, Terraform, Docker, Datadog, PagerDuty, internal CLI tools, microservices architecture
 
 ### Environmental Factors
-- **Time Constraints:** On-call rotation; SLA targets for cluster uptime
-- **Resource Constraints:** Budget pressure to optimize GPU utilization rates; competing priorities across teams
+- **Time Constraints:** On-call rotation; SLA targets for deployment success rate and system uptime
+- **Resource Constraints:** Budget pressure to reduce cloud costs; competing priorities across product teams
 
 ---
 
 ## Questions & Responses
 
-### Q1: "What does a typical day look like supporting platform users?"
+### Q1: "What does a typical day look like supporting engineering teams?"
 **Category:** Support / Communication
 **Timestamp:** 02/20/26 10:05:20 UTC
 
 **Response Summary:**
-Marcus described his days as heavily interrupt-driven, spending much of his time answering the same onboarding and configuration questions in support channels. He estimated that 60% of support requests could be solved with better documentation or self-service tooling.
+Marcus described his days as heavily interrupt-driven, spending much of his time answering the same environment setup and deployment troubleshooting questions in Slack channels. He estimated that 60% of support requests could be solved with better documentation or self-service tooling.
 
 **Key Points:**
 - Support is heavily interrupt-driven with repetitive questions.
@@ -40,46 +40,46 @@ Marcus described his days as heavily interrupt-driven, spending much of his time
 - No ticketing or prioritization system for support requests.
 
 **Participant Verbatims:**
-> "My day is basically Slack whack-a-mole. Someone can't get their dev box working, someone else has a dependency issue, someone's job is stuck in the queue. Same ten questions, every single day." [10:05:20]
+> "My day is basically Slack whack-a-mole. Someone can't get their local environment working, someone else has a Docker networking issue, someone's pipeline is failing for no apparent reason. Same ten questions, every single day." [10:05:20]
 
-> "I'd say maybe 60% of what I answer could be a FAQ or a self-service tool. But nobody has time to build that, because we're too busy answering the same questions." [10:05:20]
+> "I'd say maybe 60% of what I answer could be a FAQ or a self-service diagnostic tool. But nobody has time to build that, because we're too busy answering the same questions." [10:05:20]
 
-> "There's no ticket system, no priority, nothing. It's just whoever pings loudest gets helped first. That's not great for the quiet people who are stuck." [10:05:20]
+> "There's no ticket system, no priority, nothing. It's just whoever pings loudest in #devops-help gets helped first. That's not great for the quiet people who are stuck." [10:05:20]
 
 **Emotional Tone & Emphasis:**
 - Weary and somewhat cynical
 - Strong sense of systemic inefficiency
 
-**Stated Challenges:** Repetitive support requests; no prioritization system; no self-service tools
-**Workarounds:** Keeps personal FAQ doc; copy-pastes previous answers from Slack
+**Stated Challenges:** Repetitive support requests; no prioritization system; no self-service diagnostic tools
+**Workarounds:** Keeps personal runbook document; copy-pastes previous answers from Slack
 
 ---
 
-### Q2: "How do you handle GPU cluster management and allocation?"
-**Category:** Infrastructure / Job Management
+### Q2: "How do you manage the CI/CD pipeline and deployment queue?"
+**Category:** Infrastructure / Deployment Management
 **Timestamp:** 02/20/26 10:22:45 UTC
 
 **Response Summary:**
-Marcus manages the GPU allocation system and described it as a constant source of tension. The queue system doesn't account for job priority well, and teams game the priority system by marking everything as critical. He spends hours weekly manually rebalancing allocations.
+Marcus manages the CI/CD pipeline and deployment queue, which he described as a constant source of tension. The priority system doesn't work well, and teams game it by marking everything as urgent. He spends hours weekly manually reordering deployments and dealing with pipeline failures.
 
 **Key Points:**
-- Priority system is gamed — most jobs are marked critical.
-- Manual rebalancing required weekly.
-- No visibility into actual job importance vs stated priority.
+- Priority system is gamed — most deployments marked urgent.
+- Manual intervention required weekly to reorder queue.
+- No visibility into actual business impact vs stated priority.
 
 **Participant Verbatims:**
-> "Everyone marks their job as critical. I've got 200 'critical' jobs in the queue right now. When everything is critical, nothing is critical. But I can't just ignore them — someone's going to escalate." [10:22:45]
+> "Everyone marks their deploy as urgent. I've got 50 'urgent' deployments in the queue right now. When everything is urgent, nothing is urgent. But I can't just ignore them — someone's going to escalate to their VP." [10:22:45]
 
-> "I spend probably four or five hours a week just manually shuffling allocations around. I wrote a script to help, but it breaks every time someone changes the cluster config, which is like every other week." [10:22:45]
+> "I spend probably four or five hours a week just manually reordering the deployment queue and investigating why the same three flaky tests keep breaking the pipeline. I wrote a script to auto-retry known flakes, but it breaks every time someone updates the test framework, which is like every other week." [10:22:45]
 
-> "The thing that kills me is I can't tell which jobs actually matter. A P0 training run and someone's test experiment look identical in the queue." [10:22:45]
+> "The thing that kills me is I can't tell which deployments actually matter for the business. A critical security patch and someone's UI button color change look identical in the queue." [10:22:45]
 
 **Emotional Tone & Emphasis:**
 - Frustrated resignation
 - Clear desire for better tooling and governance
 
-**Stated Challenges:** Priority gaming; manual allocation management; no job importance signals
-**Workarounds:** Custom rebalancing script; informal priority negotiation with team leads
+**Stated Challenges:** Priority gaming; manual queue management; flaky tests breaking pipeline; no business impact signals
+**Workarounds:** Custom retry script; informal priority negotiation with team leads
 
 ---
 
@@ -88,24 +88,24 @@ Marcus manages the GPU allocation system and described it as a constant source o
 **Timestamp:** 02/20/26 10:40:10 UTC
 
 **Response Summary:**
-Marcus described a fragmented monitoring landscape where cluster health, job status, and user metrics live in different systems. When incidents occur, correlating data across systems is slow and manual, leading to longer resolution times.
+Marcus described a fragmented monitoring landscape where application metrics, infrastructure health, and deployment status live in different systems. When incidents occur, correlating data across systems is slow and manual, leading to longer resolution times and angry product teams.
 
 **Key Points:**
-- Monitoring data split across Grafana, Azure Monitor, and custom dashboards.
+- Monitoring data split across Datadog, CloudWatch, and custom dashboards.
 - Incident correlation requires manual cross-referencing.
 - Alert fatigue from too many low-signal notifications.
 
 **Participant Verbatims:**
-> "When something goes down, I've got to check Grafana for cluster metrics, Azure Monitor for the infrastructure layer, and our custom dashboard for job status. By the time I've correlated everything, it's been twenty minutes and people are already escalating." [10:40:10]
+> "When something goes down, I've got to check Datadog for application metrics, CloudWatch for the infrastructure layer, and our custom dashboard for deployment status. By the time I've correlated everything, it's been twenty minutes and product teams are already escalating to leadership." [10:40:10]
 
-> "I get probably 300 alerts a day. Maybe five of them actually need attention. I've started just ignoring most of them, which I know is dangerous, but what else can I do?" [10:40:10]
+> "I get probably 300 alerts a day. Maybe five of them actually need attention. I've started just ignoring most of them, which I know is dangerous, but what else can I do? If I responded to every alert, I'd never do anything else." [10:40:10]
 
 **Emotional Tone & Emphasis:**
 - Stressed and overloaded
 - Aware of risk in current coping strategies
 
-**Stated Challenges:** Fragmented monitoring; slow incident correlation; severe alert fatigue
-**Workarounds:** Ignores most alerts; mental model of "which alerts actually matter"
+**Stated Challenges:** Fragmented monitoring across tools; slow incident correlation; severe alert fatigue
+**Workarounds:** Ignores most alerts; maintains mental model of "which alerts actually matter"
 
 ---
 
@@ -114,17 +114,17 @@ Marcus described a fragmented monitoring landscape where cluster health, job sta
 **Timestamp:** 02/20/26 10:55:00 UTC
 
 **Response Summary:**
-Marcus's top priority would be a self-service portal that handles common requests automatically — dev box provisioning, GPU queue status, dependency troubleshooting. This would free him to work on systemic improvements instead of fighting fires.
+Marcus's top priority would be a self-service developer portal that handles common requests automatically — environment provisioning, deployment status, build troubleshooting. This would free him to work on systemic improvements instead of fighting fires.
 
 **Key Points:**
-- Self-service portal is top priority.
+- Self-service developer portal is top priority.
 - Wants to shift from reactive support to proactive platform engineering.
 - Believes automation could eliminate 60%+ of current support burden.
 
 **Participant Verbatims:**
-> "Give me a self-service portal where people can provision their own dev boxes, check the GPU queue, and troubleshoot the top ten issues without pinging me. That alone would give me back half my week." [10:55:00]
+> "Give me a self-service portal where developers can spin up their own environments, check deployment status, and troubleshoot the top ten build failures without pinging me. That alone would give me back half my week to actually improve the platform." [10:55:00]
 
-> "I became a platform engineer to build things, not to be a human FAQ bot. But right now that's basically my job." [10:55:00]
+> "I became a DevOps engineer to build infrastructure that scales, not to be a human FAQ bot. But right now that's basically my job." [10:55:00]
 
 **Emotional Tone & Emphasis:**
 - Passionate and clear-eyed
@@ -136,8 +136,9 @@ Marcus's top priority would be a self-service portal that handles common request
 
 - 60% of support requests are repetitive and could be self-service
 - No ticketing or priority system for support requests
-- GPU priority system is gamed — everything marked critical
-- Manual GPU rebalancing takes 4-5 hours per week
+- Deployment priority system is gamed — everything marked urgent
+- Manual deployment queue management takes 4-5 hours per week
+- Flaky tests repeatedly break the CI/CD pipeline
 - Monitoring is fragmented across three separate systems
 - Alert fatigue from 300+ daily alerts with low signal-to-noise ratio
 - Incident correlation is slow and manual
@@ -148,30 +149,30 @@ Marcus's top priority would be a self-service portal that handles common request
 
 | # | Job Statement | Evidence |
 |---|---------------|----------|
-| 1 | When users have common platform issues, I want them to self-service, so I can focus on systemic improvements instead of repetitive support. | "I'd say maybe 60% of what I answer could be a FAQ or a self-service tool. But nobody has time to build that." |
-| 2 | When managing GPU allocation, I want an intelligent queue system, so jobs are scheduled by actual importance rather than gamed priority labels. | "Everyone marks their job as critical. When everything is critical, nothing is critical." |
-| 3 | When responding to incidents, I want correlated observability across all systems, so I can diagnose issues in minutes instead of twenty. | "By the time I've correlated everything, it's been twenty minutes and people are already escalating." |
+| 1 | When developers have common platform issues, I want them to self-service, so I can focus on systemic improvements instead of repetitive support. | "I'd say maybe 60% of what I answer could be a FAQ or a self-service diagnostic tool. But nobody has time to build that." |
+| 2 | When managing deployments, I want an intelligent queue system, so deployments are prioritized by actual business impact rather than gamed urgency labels. | "Everyone marks their deploy as urgent. When everything is urgent, nothing is urgent." |
+| 3 | When responding to incidents, I want correlated observability across all systems, so I can diagnose issues in minutes instead of twenty. | "By the time I've correlated everything, it's been twenty minutes and product teams are already escalating to leadership." |
 | 4 | When monitoring the platform, I want high-signal alerts only, so I can respond to real issues instead of tuning out noise. | "I get probably 300 alerts a day. Maybe five of them actually need attention." |
 
 ---
 
 ## Recurring Themes
 
-### Theme: Support & Communication
+### Theme: Documentation & Knowledge Gaps
 **Participant Emphasis:** High
 **Occurrences:** Q1, Q4
 
-### Theme: GPU Reliability & Allocation
+### Theme: CI/CD Pipeline Friction
 **Participant Emphasis:** High
 **Occurrences:** Q2
 
-### Theme: Monitoring & Observability
+### Theme: Observability & Debugging
 **Participant Emphasis:** High
 **Occurrences:** Q3
 
-### Theme: Manual Repetitive Steps
+### Theme: Developer Burden & Toil
 **Participant Emphasis:** Medium–High
-**Occurrences:** Q1, Q2
+**Occurrences:** Q1, Q2, Q4
 
 ---
 
@@ -181,9 +182,9 @@ Marcus's top priority would be a self-service portal that handles common request
 |---|----------|-----------|-------|
 | 1 | "My day is basically Slack whack-a-mole…" | 10:05:20 | Support |
 | 2 | "I'd say maybe 60% of what I answer could be a FAQ…" | 10:05:20 | Self-service |
-| 3 | "Everyone marks their job as critical…" | 10:22:45 | GPU allocation |
+| 3 | "Everyone marks their deploy as urgent…" | 10:22:45 | Deployment queue |
 | 4 | "I spend probably four or five hours a week…" | 10:22:45 | Manual work |
-| 5 | "When something goes down, I've got to check Grafana…" | 10:40:10 | Monitoring |
+| 5 | "When something goes down, I've got to check Datadog…" | 10:40:10 | Monitoring |
 | 6 | "I get probably 300 alerts a day…" | 10:40:10 | Alert fatigue |
 
 ---
@@ -193,7 +194,7 @@ Marcus's top priority would be a self-service portal that handles common request
 > "My day is basically Slack whack-a-mole. Same ten questions, every single day." [10:05:20]
 > — Marcus Chen, on support burden
 
-> "I became a platform engineer to build things, not to be a human FAQ bot." [10:55:00]
+> "I became a DevOps engineer to build infrastructure that scales, not to be a human FAQ bot." [10:55:00]
 > — Marcus Chen, on role misalignment
 
 ---

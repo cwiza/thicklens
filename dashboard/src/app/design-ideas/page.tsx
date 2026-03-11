@@ -14,6 +14,7 @@ interface DesignIdea {
   };
   benefits: string;
   complexity: Complexity;
+  source?: "Research" | "PM/UXR Priority";
 }
 
 const designIdeas: DesignIdea[] = [
@@ -149,6 +150,71 @@ const designIdeas: DesignIdea[] = [
     benefits: "Researchers (their pain gets acted on), platform teams (structured evidence instead of ad-hoc complaints), research leads (research drives real change)",
     complexity: "Moderate",
   },
+  {
+    id: 12,
+    title: "Onboarding Time-to-Productivity Redesign",
+    problem:
+      "New developers take 2–6 weeks to become productive, navigating scattered docs, delayed access propagation, and unclear tooling paths. A redesigned first-week experience with role-based setup automation, milestone tracking, and human checkpoints could cut ramp-up time significantly.",
+    evidence: {
+      themes: ["Onboarding Friction", "Documentation & Knowledge Gaps"],
+      participantCount: "PM/UXR Priority",
+    },
+    benefits: "New hires, hiring managers, team leads",
+    complexity: "Significant",
+    source: "PM/UXR Priority",
+  },
+  {
+    id: 13,
+    title: "GPU Priority Queue & Scheduling",
+    problem:
+      "GPU allocation treats all requests equally regardless of urgency, deadline, or project impact. A priority-based scheduling system with clear escalation paths, project-level quotas, and urgency tiers would ensure critical workloads get resources faster while maintaining fairness across teams.",
+    evidence: {
+      themes: ["GPU Scarcity"],
+      participantCount: "PM/UXR Priority",
+    },
+    benefits: "Researchers with deadlines, team leads, platform team",
+    complexity: "Significant",
+    source: "PM/UXR Priority",
+  },
+  {
+    id: 14,
+    title: "Code Repository Freshness Dashboard",
+    problem:
+      "Code repositories go stale with a 90-day update cycle — 3× longer than comparable platforms (e.g., OAI targets 30 days). A dashboard tracking last-commit age per repo, flagging those approaching staleness thresholds, and sending automated nudges could drive teams toward shorter update cycles and healthier codebases. This is a key KPI for engineering health.",
+    evidence: {
+      themes: ["Tools & Workflow Friction", "Researcher Burden"],
+      participantCount: "PM Priority (KPI)",
+    },
+    benefits: "Team leads, engineering managers, platform team",
+    complexity: "Moderate",
+    source: "PM/UXR Priority",
+  },
+  {
+    id: 15,
+    title: "Unified Developer Experience Dashboard",
+    problem:
+      "Developers context-switch across 5+ disconnected tools to check builds, GPU queue position, access requests, repo health, and team activity. A single-pane view aggregating key developer metrics with personalized defaults reduces cognitive load and surfaces blockers early.",
+    evidence: {
+      themes: ["Observability Gaps", "Tools & Workflow Friction"],
+      participantCount: "PM/UXR Priority",
+    },
+    benefits: "All developers, team leads",
+    complexity: "Significant",
+    source: "PM/UXR Priority",
+  },
+  {
+    id: 16,
+    title: "Cross-Platform Data Migration Assistant",
+    problem:
+      "Teams migrating data from external platforms face manual, error-prone processes with no standard tooling or validation. A guided migration wizard with format detection, validation rules, progress tracking, and rollback support would reduce friction and data loss during platform transitions.",
+    evidence: {
+      themes: ["Tools & Workflow Friction", "Platform Instability"],
+      participantCount: "PM Priority",
+    },
+    benefits: "Teams onboarding from external platforms, data engineers",
+    complexity: "Moderate",
+    source: "PM/UXR Priority",
+  },
 ];
 
 const complexityBadge = (complexity: Complexity) => {
@@ -184,9 +250,9 @@ export default function DesignIdeasPage() {
         Design Exploration Ideas
       </h1>
       <p className="text-gray-600 mb-6">
-        11 research-backed opportunities for the design team. These are
+        16 research-backed opportunities for the design team. These are
         exploration starting points, not a roadmap — each idea is backed by
-        evidence and participant signals.
+        evidence and participant signals. Items marked <span className="inline-block px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium align-middle">PM/UXR</span> were identified as priorities in recent PM &amp; UXR alignment.
       </p>
 
       {/* Summary Stats */}
@@ -194,7 +260,7 @@ export default function DesignIdeasPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-gray-900">
-              11 ideas across {allThemes.length} themes
+              16 ideas across {allThemes.length} themes
             </p>
             <p className="text-xs text-gray-600 mt-1">
               Hover over theme chips to see related ideas
@@ -249,6 +315,11 @@ export default function DesignIdeasPage() {
               <h3 className="font-semibold text-base text-gray-900 flex-1 pr-2">
                 {idea.title}
               </h3>
+              {idea.source === "PM/UXR Priority" && (
+                <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium flex-shrink-0 mr-2 mt-0.5">
+                  PM/UXR
+                </span>
+              )}
               <span
                 className="text-xl flex-shrink-0"
                 title={`Complexity: ${idea.complexity}`}

@@ -985,3 +985,60 @@ Added a pinnable "My Tools" section to the sidebar navigation for quick access t
 - The `@/components/` import alias works in Next.js app directory without extra config
 - Pin button needs high z-index positioning (absolute right-2) to stay clickable over the link
 - localStorage reads/writes should be wrapped in try-catch — corrupt data shouldn't crash the UI
+
+---
+
+## Session: Add Foundry-style Sidebar Variant
+**Date:** 2025-01-14
+**Requested by:** Chip Baker
+
+### What Was Done
+Created a new Foundry-style sidebar component (`SidebarFoundry.tsx`) inspired by Microsoft Foundry UI patterns, featuring collapsible sections, item counts, subtitles, and integration-style items.
+
+### Changes Made
+**New File:** `dashboard/src/components/SidebarFoundry.tsx`
+- Created client component with collapsible section architecture
+- Grouped 11 nav items into 4 logical sections: Research (4), Analysis (3), Presentation (2), Design (1)
+- Each nav item has icon, label, and descriptive subtitle (11px gray text)
+- Collapsible sections with chevron indicators (rotate on expand/collapse)
+- Section headers show item counts: "Research (4)"
+- Integration-style items (Guides) below sections with colored dot indicators
+- Preserved "My Tools" pinned section with localStorage persistence
+- Section expand/collapse state persists via localStorage (all expanded by default)
+- White background with clean hierarchy (vs gray-50 in original Sidebar)
+- Items indented within sections, hover states with gray-100
+- Footer with ThickLens branding
+
+**Updated File:** `dashboard/src/app/layout.tsx`
+- Swapped import from `Sidebar` to `SidebarFoundry`
+- Original Sidebar.tsx remains untouched for easy rollback
+
+### Technical Details
+- Two localStorage keys: `pinnedNavItems` (existing) and `expandedSections` (new)
+- Chevron rotation uses `transition-transform duration-200` for smooth animation
+- Subtitle text uses `text-[11px]` with `truncate` to prevent overflow
+- Integration items use small colored dot (`w-2 h-2 rounded-full`) before icon
+- Section toggle button spans full width for larger click target
+- All sections default to expanded on first load (better discoverability)
+- Nav items within sections have `ml-2` indentation (pinned items have `ml-0`)
+- Sidebar width increased to `w-64` (from `w-56`) to accommodate subtitles
+
+### Build Verification
+✅ `npm run build` passed successfully (all 27 routes generated)
+✅ TypeScript compilation clean
+✅ No layout or hydration issues
+
+## Learnings
+- Collapsible sections improve navigation at scale — grouping 11 items into 4 sections reduces visual overwhelm
+- Item subtitles (even tiny 11px text) significantly boost discoverability — users can skim what each page does without clicking
+- Chevron rotation (`rotate-90`) with transition is better UX than swapping between ▼ and ▶ glyphs
+- Storing section state in localStorage prevents annoying re-collapses on navigation
+- Colored dots before integration items create visual separation from nav items (mimics Foundry's service/plugin pattern)
+- `text-[11px]` custom Tailwind size needed for proper subtitle hierarchy (text-xs was too large)
+- Width increase to w-64 necessary to fit two-line items (icon+label + subtitle) without cramping
+- Preserving pin functionality across sidebar variants maintains user customization investment
+- Section count badges use lighter gray and smaller font (text-[10px]) to avoid competing with section label
+
+---
+
+📌 **Team Update (2026-03-12):** Foundry-style sidebar decision merged into team decisions.md from Scribe inbox. All 6 sidebar features from prior session confirmed shipped. — Scribe

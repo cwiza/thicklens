@@ -3811,3 +3811,43 @@ Add a "My Tools" pinned section to the sidebar where users can pin their favorit
 
 ## Outcome
 Users can now pin 3-5 favorite pages at the top of the sidebar. Pins persist across sessions via localStorage. The full nav list remains intact below for discoverability.
+# Decision: Foundry-style Sidebar Variant
+
+**Date:** 2025-01-14  
+**Agent:** Switch  
+**Status:** Implemented  
+
+## Context
+The original sidebar was a flat list of 11 navigation items with pinning functionality. As the dashboard grows, discoverability becomes challenging — users need to know what each page does before clicking.
+
+## Decision
+Created a new sidebar variant (`SidebarFoundry.tsx`) inspired by Microsoft Foundry/Agent Builder UI patterns:
+
+1. **Collapsible sections with counts** — Group nav into Research (4), Analysis (3), Presentation (2), Design (1)
+2. **Item subtitles** — Each nav item has a descriptive subtitle (e.g., "Customer quote search")
+3. **Integration-style items** — Guides styled as integration with colored dot indicator
+4. **Preserved pinning** — "My Tools" section still works with localStorage
+5. **Persistent state** — Section expand/collapse state saved to localStorage
+
+## Rationale
+- **Scalability** — Sections reduce visual complexity as more pages are added
+- **Discoverability** — Subtitles help users understand page purpose without trial-and-error clicking
+- **Familiarity** — Foundry patterns are recognizable to Microsoft users
+- **Flexibility** — Original Sidebar.tsx untouched, easy to switch back or A/B test
+
+## Implementation Notes
+- Sidebar width increased from `w-56` to `w-64` to accommodate subtitles
+- All sections default to expanded on first load (maximizes discoverability)
+- Chevron rotation animation (`rotate-90`) provides smooth visual feedback
+- Two localStorage keys: `pinnedNavItems` (shared with old sidebar) and `expandedSections` (new)
+
+## Trade-offs
+- **Pro:** Better information architecture, easier onboarding
+- **Pro:** Sections scale well (can add more nav items without overwhelming)
+- **Con:** Takes more vertical space when all sections expanded
+- **Con:** Slightly more complex component (more state management)
+
+## Next Steps
+- Monitor user feedback on section groupings (are categories intuitive?)
+- Consider adding section icons for faster visual scanning
+- Could add section descriptions (similar to item subtitles) if hierarchy needs more clarity

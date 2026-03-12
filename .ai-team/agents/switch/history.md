@@ -935,3 +935,53 @@ Added three-way sorting controls to the design ideas page (`/design-ideas`):
 - Audience filter uses inclusive matching: selecting "IC Researcher" shows ideas tagged IC Researcher OR Both, matching real-world usage where "Both" ideas still serve ICs
 - Colored badge helpers returning `{ label, classes }` objects keep rendering clean and avoid switch-case duplication in JSX
 - Filter composition order matters: theme → audience → sort keeps the pipeline readable and each step independently testable
+
+---
+
+## Session: Add "My Tools" Pinned Section to Sidebar
+**Date:** 2025-01-14
+**Requested by:** Chip Baker
+
+### What Was Done
+Added a pinnable "My Tools" section to the sidebar navigation for quick access to frequently-used pages.
+
+### Changes Made
+**New File:** `dashboard/src/components/Sidebar.tsx`
+- Created client component with `"use client"` directive
+- Extracted navItems array from layout.tsx
+- Added `pinnedItems` state backed by localStorage (persists across sessions)
+- Implemented hover-based pin button (📌 emoji) on each nav item
+- Rendered "My Tools" section at top with pinned items
+- Added "Pin your favorites here" hint when no items are pinned
+- Thin gray separator between "My Tools" and full nav list
+- Pinned items appear in both sections (My Tools + full list)
+- Active route highlighting with orange background
+- Pinned items shown in bold with visible pin icon
+
+**Updated File:** `dashboard/src/app/layout.tsx`
+- Removed navItems array and sidebar JSX
+- Imported and used new Sidebar component
+- Kept layout clean and focused on server-side concerns
+
+### Technical Details
+- Used `useState<Set<string>>` for efficient O(1) pin/unpin operations
+- Used `isClient` state flag to prevent hydration mismatches with localStorage
+- Pin button uses `e.preventDefault()` and `e.stopPropagation()` to prevent navigation when clicking
+- Pin button has conditional opacity (visible on hover or when pinned)
+- Active pathname detection uses `usePathname()` hook
+- Pinned items rendered with semibold font and orange pin emoji
+- Smooth transitions on all interactive elements
+
+### Build Verification
+✅ `npm run build` passed successfully (all 27 routes generated)
+✅ TypeScript compilation clean
+✅ No hydration warnings
+
+## Learnings
+- Client components can't read localStorage during SSR — use `isClient` flag set in useEffect to prevent hydration mismatch
+- Pin icon should appear on hover AND stay visible when item is pinned (for discoverability + state indication)
+- Using `Set<string>` for pinned items is cleaner than `string[]` — no duplicate logic, simpler toggle
+- Active route styling should apply to both pinned and full-list instances of the same item
+- The `@/components/` import alias works in Next.js app directory without extra config
+- Pin button needs high z-index positioning (absolute right-2) to stay clickable over the link
+- localStorage reads/writes should be wrapped in try-catch — corrupt data shouldn't crash the UI

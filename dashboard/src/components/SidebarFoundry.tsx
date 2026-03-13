@@ -12,8 +12,6 @@ const navItems = [
   { href: "/hypotheses", label: "Hypotheses", icon: "🧪", section: "analysis", subtitle: "Research hypotheses tracker" },
   { href: "/opportunities", label: "Opportunities", icon: "🎯", section: "analysis", subtitle: "Product opportunities" },
   { href: "/ux-insights", label: "UX Insights", icon: "💡", section: "analysis", subtitle: "User experience findings" },
-  { href: "/presentation-script", label: "Presentation", icon: "🎤", section: "presentation", subtitle: "Executive presentation" },
-  { href: "/slide-scripts", label: "Slide Scripts", icon: "📝", section: "presentation", subtitle: "Slide-by-slide scripts" },
   { href: "/design-ideas", label: "Design Ideas", icon: "🎨", section: "design", subtitle: "Design concepts catalog" },
 ];
 
@@ -24,7 +22,6 @@ const integrationItems = [
 const sections = [
   { id: "research", label: "Research", count: 4 },
   { id: "analysis", label: "Analysis", count: 3 },
-  { id: "presentation", label: "Presentation", count: 2 },
   { id: "design", label: "Design", count: 1 },
 ];
 
@@ -192,7 +189,7 @@ export default function SidebarFoundry() {
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <h1 className="text-sm font-bold text-orange-600 tracking-wide uppercase">
-          Research HQ
+          Demo
         </h1>
         <p className="text-xs text-gray-500 mt-1">ThickLens</p>
       </div>

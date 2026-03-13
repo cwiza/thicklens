@@ -12,8 +12,6 @@ const navItems = [
   { href: "/hypotheses", label: "Hypotheses", icon: "🧪" },
   { href: "/opportunities", label: "Opportunities", icon: "🎯" },
   { href: "/ux-insights", label: "UX Insights", icon: "💡" },
-  { href: "/presentation-script", label: "Presentation", icon: "🎤" },
-  { href: "/slide-scripts", label: "Slide Scripts", icon: "📝" },
   { href: "/design-ideas", label: "Design Ideas", icon: "🎨" },
   { href: "/guides", label: "Guides", icon: "📖" },
 ];
@@ -108,7 +106,7 @@ export default function Sidebar() {
     <nav className="w-56 shrink-0 bg-gray-50 border-r border-gray-200 p-4 flex flex-col gap-1">
       <div className="mb-6 px-2">
         <h1 className="text-sm font-bold text-orange-600 tracking-wide uppercase">
-          Research HQ
+          Demo
         </h1>
         <p className="text-xs text-gray-500 mt-1">ThickLens</p>
       </div>

@@ -20,19 +20,20 @@ interface DesignIdea {
   source?: "Research" | "PM/UXR Priority";
 }
 
+
 const designIdeas: DesignIdea[] = [
   {
     id: 1,
-    title: "GPU Allocation Transparency Dashboard",
+    title: "Self-Service Developer Portal",
     problem:
-      "Teams request GPUs blindly with no queue visibility or wait-time predictions. Forces defensive overrequest and dummy jobs to hold resources. A transparent queue view lets researchers make confident resource decisions.",
+      "DevOps engineers spend 60% of their time answering the same setup and troubleshooting questions in Slack with no ticketing or prioritization. Support is whoever pings loudest. A self-service portal with automated diagnostics and FAQ would eliminate repetitive requests and free platform engineers to work on systemic improvements.",
     designDirection:
-      "A real-time queue visualization as the centerpiece — think airport departure board meets Vercel's deployment list. Top section shows a live animated queue with each request as a horizontal bar (color-coded by team), estimated wait time counting down, and position number. Below that, historical allocation charts using area/line graphs showing wait times over the past 7/30/90 days with team-level breakdowns via toggleable series. A sidebar panel shows per-team usage gauges (used/quota) similar to AWS billing dashboards. Key interaction: clicking any queue item expands to show request details, priority tier, and a 'notify me when ready' toggle.",
+      "A developer home page inspired by Backstage and Vercel's dashboard. Top section: a search bar with AI-assisted query understanding — type 'Docker networking issue' and get matched to known solutions, runbooks, and relevant Slack threads. Below: a categorized grid of self-service actions as large clickable cards — 'Spin Up Environment', 'Check Build Status', 'Troubleshoot Pipeline Failure', 'Request Access'. Each card opens a guided flow (not a docs page). A 'Top 10 This Week' sidebar shows the most-asked questions with one-click answers. For DevOps: an admin dashboard showing request volume, resolution time, and which questions keep recurring — the data to justify building automation. The experience should feel like having a senior engineer on call 24/7.",
     evidence: {
-      themes: ["GPU Scarcity"],
-      participantCount: "8/8",
+      themes: ["Developer Burden & Toil", "Documentation & Knowledge Gaps"],
+      participantCount: "3/3",
     },
-    benefits: "All researchers",
+    benefits: "All developers, DevOps engineers",
     complexity: "Moderate",
     audience: "Both",
   },
@@ -40,231 +41,166 @@ const designIdeas: DesignIdea[] = [
     id: 2,
     title: "Guided Onboarding Pathfinder",
     problem:
-      "Docs branch into 4+ paths (BuildCLI vs CloudDev vs WSL vs VS Code) with no guidance. New researchers waste 2-6 weeks finding the right path. A guided wizard asks about use case and recommends a single sequential path.",
+      "New engineers take 3 weeks to 3 months to become productive, navigating contradictory setup guides from 2024, cloning colleagues' dotfiles they don't understand, and piecing together tribal knowledge from Slack. There's no single onboarding path — every team has different instructions.",
     designDirection:
-      "A choose-your-own-adventure wizard with a vertical progress rail on the left (similar to Stripe's onboarding or TurboTax's step indicator). Each step asks one clear question ('What's your primary workflow?' → 'Which IDE do you use?') with large clickable option cards, not dropdowns. A persistent 'you are here' mini-map in the corner shows the full decision tree with only the user's path highlighted, grayed-out branches visible but de-emphasized. Final screen outputs a personalized setup checklist with copy-paste commands. Branching logic means the wizard is 4–6 steps, never 12. Include a 'start over' escape hatch and a 'this doesn't match my situation' feedback button on every step.",
+      "A choose-your-own-adventure wizard with a vertical progress rail on the left (similar to Stripe's onboarding or TurboTax's step indicator). Each step asks one clear question ('What team are you joining?' → 'What's your primary stack?') with large clickable option cards. Role-based branching: selecting 'DevOps' vs 'Full-Stack' vs 'Staff/Platform' produces a different setup checklist. A persistent 'you are here' mini-map shows the decision tree with only the user's path highlighted. Final screen outputs a personalized setup checklist with copy-paste commands and verification checks ('✅ Docker running', '✅ DB seeded'). A 'time to first commit' tracker gamifies onboarding. Include a 'this doesn't match my situation' feedback button on every step so the guide improves over time.",
     evidence: {
-      themes: ["Documentation & Knowledge Gaps", "Onboarding Friction"],
-      participantCount: "5/8",
+      themes: ["Documentation & Knowledge Gaps", "Developer Environment Setup"],
+      participantCount: "3/3",
     },
-    benefits: "New hires, researchers switching environments",
+    benefits: "New hires, team leads tracking onboarding health",
     complexity: "Lightweight",
-    audience: "IC Researcher",
+    audience: "Both",
   },
   {
     id: 3,
-    title: "Tribal Knowledge Capture Tool",
+    title: "CI/CD Pipeline Standardization Hub",
     problem:
-      "Critical workflows are learned from teammates (2-month discovery cycle), not docs. A searchable internal knowledge base lets teams post solutions once and reuse them.",
+      "Every team maintains custom 800-line pipeline YAML configs cargo-culted from other teams. Nobody understands them. When they break, one DevOps engineer debugs 15 different custom setups. There's no standardized pipeline — builds take 30-40 minutes and the org wastes 40+ engineering hours per week on flaky test retries.",
     designDirection:
-      "A Stack Overflow-style Q&A interface scoped to internal knowledge. Main view is a searchable feed of questions sorted by recent activity or votes. Each question card shows title, tags (by team/tool/workflow), vote count, answer count, and a 'verified answer' badge (green checkmark, set by team leads). Posting flow: rich markdown editor with code block support, auto-suggested tags based on content. Answers support upvoting and a single 'accepted answer' pinned to the top. Side panel shows trending topics, unanswered questions, and top contributors. Tag taxonomy is flat but filterable: team tags (ML Infra, NLP), tool tags (Docker, K8s), workflow tags (training, eval). Similar to Stack Overflow for Teams or Notion Q&A databases.",
+      "A pipeline template marketplace inspired by GitHub Actions' starter workflows and Vercel's framework presets. Main view: a catalog of vetted pipeline templates organized by stack (React + Node, Python ML, Go microservice). Each template card shows: estimated build time, flake rate from orgs using it, and a one-click 'adopt' button. Adopting a template generates a PR replacing the team's custom YAML with the standardized version, showing a diff of what changes. A migration dashboard for platform leads shows adoption progress across teams — a horizontal bar chart per team showing 'custom' vs 'standardized' pipeline percentage. A 'pipeline health' leaderboard shows build times and flake rates per team, creating healthy competition. The design principle: make the right thing the easy thing.",
     evidence: {
-      themes: ["Documentation & Knowledge Gaps"],
-      participantCount: "5/8",
+      themes: ["CI/CD Pipeline Friction", "Tooling Fragmentation"],
+      participantCount: "3/3",
     },
-    benefits: "Researchers onboarding to teams, team leads",
-    complexity: "Lightweight",
+    benefits: "All engineering teams, DevOps engineers",
+    complexity: "Significant",
     audience: "Both",
   },
   {
     id: 4,
-    title: "Monitoring Integration Button (Embedded Observability)",
+    title: "Flaky Test Dashboard & Auto-Retry",
     problem:
-      "Researchers hunt through 5+ tools to debug failed jobs. When monitoring tools are down, they're \"flying blind.\" An integrated observability surface aggregates logs, metrics, and errors in one place.",
+      "Flaky tests cost ~40 engineering hours per week in manual retries across the org. Engineers push a PR, wait 25-30 minutes for CI, then discover a random unrelated test failed and have to re-run. One DevOps engineer wrote a retry script that breaks every time the test framework updates. There's no visibility into which tests are flaky or how much time they waste.",
     designDirection:
-      "A unified log/metric/trace panel that embeds directly in the development workflow — not a separate tool, but a collapsible drawer or split-pane that appears contextually when a job fails or a build errors out. Similar to Datadog's trace waterfall or Grafana's Explore view, but scoped automatically to the user's active job/deployment. Three tabs: Logs (streaming, filterable, with search highlighting), Metrics (CPU/memory/GPU utilization sparklines for the job's timeframe), and Traces (waterfall diagram for distributed calls). A 'one-click correlate' button links a log error to the relevant metric spike and trace span. The key design principle: zero navigation to get from 'my job failed' to 'here's what went wrong.'",
+      "A test health dashboard with three views. Overview: a 'flake heatmap' — a grid where rows are test suites and columns are days, cells colored by flake frequency (green=stable, yellow=occasional, red=chronic). Clicking a cell drills into specific test runs. Detail view: per-test flake history showing a sparkline of pass/fail over the last 30 days, average retry count, and estimated engineering hours wasted (calculated from build time × retry count). Action panel: toggle auto-retry per test with configurable limits, quarantine chronically flaky tests (they run but don't block merges), and a 'fix bounty' system where flaky tests can be claimed by engineers. A weekly digest email shows the org's top 10 flakiest tests and their cost. Inspired by Buildkite's test analytics and Datadog's CI visibility.",
     evidence: {
-      themes: ["Observability Gaps"],
-      participantCount: "4/8",
+      themes: ["CI/CD Pipeline Friction", "Developer Burden & Toil"],
+      participantCount: "3/3",
     },
-    benefits: "All researchers",
-    complexity: "Significant",
-    audience: "IC Researcher",
-  },
-  {
-    id: 5,
-    title: "GPU Allocation SLA Tracker",
-    problem:
-      "Wait times range from 2 minutes to 60 days with zero predictability. No SLA visibility. A dashboard showing historical allocation times and failure patterns sets expectations and surfaces systemic issues.",
-    designDirection:
-      "A status-page-inspired SLA dashboard (think Atlassian Statuspage or GitHub Status). Top hero section shows current SLA performance as a large percentage with a color-coded ring (green >95%, yellow 90-95%, red <90%). Below, a 90-day uptime-style grid (one square per day, colored by SLA adherence) — immediately recognizable pattern. Expandable sections per team show their specific allocation history as line charts with trend lines indicating improvement or regression over time. A 'worst offenders' callout box highlights the longest wait times in the past 30 days. Footer section shows SLA targets vs. actuals in a simple table. The visual language should feel like an honest accountability tool, not a vanity dashboard.",
-    evidence: {
-      themes: ["GPU Scarcity", "Platform Instability"],
-      participantCount: "8/8",
-    },
-    benefits: "Team leads, researchers, platform team",
+    benefits: "All developers, DevOps engineers, engineering managers",
     complexity: "Moderate",
     audience: "Both",
   },
   {
-    id: 6,
-    title: "Dependency Error Suggester",
+    id: 5,
+    title: "Unified Observability Console",
     problem:
-      "When setup breaks (undocumented dependency changes), researchers resort to trial-and-error or reading source code. A tool that analyzes errors and suggests fixes based on similar issues and changelogs.",
+      "When something breaks, engineers check Datadog, CloudWatch, custom dashboards, GitHub Actions logs, and the service mesh UI — tab-switching across 4-5 tools trying to correlate timestamps. Diagnosing what's broken takes 20-30 minutes before anyone can start fixing it. Distributed tracing exists in theory but nobody uses it because the setup is painful and the UI is terrible.",
     designDirection:
-      "Inline error annotations that appear directly in the terminal output or IDE, similar to GitHub Copilot's code suggestions but for environment and dependency errors. When an error is detected, a highlighted callout box appears below the error line showing: the likely cause (pulled from a 'known issues' database), a suggested fix with a copy-paste command, and a confidence score. Multiple suggestions are ranked by relevance. A 'this fixed it' / 'this didn't help' feedback button trains the system over time. The known issues database has a separate admin view — a simple table with error patterns, solutions, and hit counts, similar to Sentry's issue grouping. The experience should feel like having a senior engineer looking over your shoulder saying 'oh, I've seen this before — try this.'",
+      "A single-pane observability view that embeds contextually when a build fails, a deploy errors, or an alert fires — not a separate tool, but a drawer that appears in the developer's workflow. Similar to Datadog's trace waterfall meets Grafana's Explore, but scoped automatically to the relevant service and timeframe. Three tabs: Logs (streaming, filterable, with search highlighting and auto-linked request IDs), Metrics (CPU/memory/latency sparklines correlated to the incident timeframe), and Traces (waterfall diagram across microservices with automatic request ID correlation). A 'one-click correlate' button links a log error to the relevant metric spike and trace span. Key design principle: zero navigation from 'something broke' to 'here's what went wrong.'",
     evidence: {
-      themes: ["Documentation & Knowledge Gaps", "Tools Friction"],
-      participantCount: "5/8",
+      themes: ["Observability & Debugging", "Tooling Fragmentation"],
+      participantCount: "2/3",
     },
-    benefits: "Researchers troubleshooting, new users",
-    complexity: "Moderate",
-    audience: "IC Researcher",
-  },
-  {
-    id: 7,
-    title: "Environment Parity Debugger",
-    problem:
-      "Dev and prod environments diverge silently. Researchers lose hours to \"works on my machine\" bugs and restart laptops every other day for VPN issues. A tool comparing environment state highlights mismatches before jobs run.",
-    designDirection:
-      "A side-by-side diff view comparing local vs. remote environment state — visually identical to a git diff, but for environments instead of code. Left column: local state. Right column: remote/production state. Rows for each dimension: Python version, package versions, env vars, system configs, CUDA version, etc. Matching rows are collapsed/gray; mismatches are highlighted in red/green diff coloring with an explanation of why it matters. A 'sync' button per row offers to fix the mismatch. Top-level summary: '3 critical mismatches, 7 minor differences, 42 matched.' Runs as a pre-flight check before job submission — similar to how Terraform shows a plan before apply. Could also integrate as a VS Code extension panel.",
-    evidence: {
-      themes: ["Platform Instability", "Researcher Burden"],
-      participantCount: "4/8",
-    },
-    benefits: "Researchers using dev boxes",
-    complexity: "Moderate",
-    audience: "IC Researcher",
-  },
-  {
-    id: 8,
-    title: "Workflow State Preservation on GPU Release",
-    problem:
-      "When GPUs deallocate (no warning, during sleep), researchers lose work and restart from scratch. Checkpoint/restore lets researchers resume from saved state.",
-    designDirection:
-      "A checkpoint timeline visualization similar to VS Code's Local History or macOS Time Machine. A vertical timeline on the right edge of the workspace shows save points as dots — auto-saves are small gray dots, manual checkpoints are larger blue dots with user-provided labels. Hovering a dot shows a preview tooltip (timestamp, file changes, memory footprint). One-click restore button on each checkpoint. An auto-save indicator in the status bar pulses subtly every N minutes ('Last checkpoint: 3 min ago'). When a GPU deallocation is detected, a modal appears: 'GPU released — your last checkpoint was 4 minutes ago. Restore now?' with a single button. The key emotion: 'I never have to worry about losing work.'",
-    evidence: {
-      themes: ["GPU Scarcity", "Researcher Burden"],
-      participantCount: "8/8",
-    },
-    benefits: "Global teams, all researchers",
+    benefits: "All developers, on-call engineers, platform team",
     complexity: "Significant",
     audience: "IC Researcher",
   },
   {
-    id: 9,
-    title: "OSB Performance & Metadata Upgrade",
+    id: 6,
+    title: "Intelligent Alert Management",
     problem:
-      "OSB evaluation tool is slow and lacks multimodal support. Researchers build custom workarounds. Performance upgrade + metadata support enables full evaluation pipeline.",
+      "Engineers receive 300-3,000 alerts per day across Slack channels, but only 5-20 are actually actionable. Alert fatigue is so severe that engineers mute channels entirely — which is dangerous but rational given the noise. There's no signal-to-noise filtering, no deduplication, and no way to distinguish a critical production outage from a transient blip.",
     designDirection:
-      "A performance-first dashboard with three panels. Left panel: a real-time latency chart showing request duration over time (p50/p95/p99 lines), similar to Datadog APM's service view. Center panel: a metadata tagging UI where evaluation runs can be tagged with custom key-value pairs, filterable via a faceted search sidebar (like Elasticsearch/Kibana's discover view). Right panel: a bulk evaluation management table with sortable columns, batch select, and bulk actions (re-run, tag, export). The metadata UI should support both structured tags (model-version: v2.3) and free-text notes. Performance improvements should be visualized as before/after comparisons during rollout. Design should feel like a purpose-built internal tool — dense but not cluttered, optimized for power users who run hundreds of evaluations.",
+      "An alert intelligence layer inspired by PagerDuty's intelligent grouping and Sentry's issue deduplication. Main view: a priority inbox showing only actionable alerts, with ML-based scoring that learns from which alerts engineers actually respond to. Alerts are grouped by incident (not individual event), with a severity badge (Critical/Warning/Info) and an 'affected services' tag. A noise dashboard shows suppressed alerts in a collapsible section — visible but not demanding attention. Configuration: per-channel threshold sliders ('alert me only if >3 occurrences in 5 minutes'), and a 'this alert is useless' feedback button that trains the filter. Weekly report: signal-to-noise ratio trend, most-ignored alerts, and suggested suppressions. For platform leads: an alert health score showing the ratio of actionable to total alerts. The goal: make alert channels trustworthy again.",
     evidence: {
-      themes: ["Tools & Workflow Friction"],
-      participantCount: "2/8 (deep pain)",
+      themes: ["Observability & Debugging", "Developer Burden & Toil"],
+      participantCount: "2/3",
     },
-    benefits: "Evaluation teams",
+    benefits: "On-call engineers, DevOps engineers, engineering managers",
     complexity: "Moderate",
-    audience: "IC Researcher",
+    audience: "Both",
+  },
+  {
+    id: 7,
+    title: "Deployment Queue Intelligence",
+    problem:
+      "Everyone marks their deployment as urgent — 50 'urgent' deployments in the queue with no way to distinguish a critical security patch from a UI button color change. DevOps spends 4-5 hours per week manually reordering the queue. There are no business impact signals, no automated prioritization, and no governance.",
+    designDirection:
+      "A smart deployment queue inspired by Linear's priority board and airport departure boards. Main view: a real-time queue with each deployment as a horizontal card showing: team, requester, change description, stated priority, and a computed 'impact score' (based on files changed, services affected, and deployment history). Cards are color-coded: security patches in red, feature deploys in blue, config changes in gray. An AI-assisted priority suggestion reorders the queue by computed impact — DevOps can accept or override with one click. A 'priority abuse' indicator flags teams that mark >80% of deploys as urgent. Side panel: deployment analytics showing average wait time, throughput by team, and a 'fairness score' ensuring no team monopolizes the queue. The vibe: a transparent, data-driven queue that makes gaming pointless.",
+    evidence: {
+      themes: ["CI/CD Pipeline Friction", "Developer Burden & Toil"],
+      participantCount: "1/3 (deep pain)",
+    },
+    benefits: "DevOps engineers, team leads, platform team",
+    complexity: "Moderate",
+    audience: "Lead & Manager",
+  },
+  {
+    id: 8,
+    title: "Service Catalog & API Registry",
+    problem:
+      "There's no catalog of what services exist, what they do, or who owns them. Teams regularly duplicate features — three teams built independent feature flagging systems, another duplicated a notification service after three weeks of work. API contracts change without notification, and consuming teams discover breakages only when production errors spike. It's like working in a library with no catalog system.",
+    designDirection:
+      "A searchable service catalog inspired by Backstage and Spotify's service directory. Main view: a card grid of all services, each showing: name, owning team, health status (green/yellow/red dot), API endpoint count, last deploy date, and a brief description. Full-text search with faceted filters by team, technology, and capability domain. Clicking a service opens its profile page: API specs (OpenAPI/Swagger rendered inline), SLOs, dependency graph (which services call it and what it calls), ownership and on-call info, and recent changes. API contract testing integration: a 'breaking change' badge appears when an endpoint contract changes, with automatic notification to all consuming services. A 'duplicate detection' feature suggests existing services when teams create new ones matching similar capability keywords.",
+    evidence: {
+      themes: ["Cross-Team Collaboration", "Documentation & Knowledge Gaps"],
+      participantCount: "2/3",
+    },
+    benefits: "All developers, team leads, platform architects",
+    complexity: "Significant",
+    audience: "Both",
+  },
+  {
+    id: 9,
+    title: "Cross-Team Visibility Board",
+    problem:
+      "Teams work in silos with no visibility into each other's roadmaps or work in progress. Developers discover conflicts only after weeks of development — surprise API changes break integrations, and there's no shared roadmap or coordination mechanism. It feels like six different companies under one roof.",
+    designDirection:
+      "A lightweight cross-team activity feed inspired by Linear's project views and GitHub's organization activity. Main view: a filterable timeline of team-level activity — new features in development, upcoming API changes, recent deploys, and announced deprecations. Each entry is a card showing: team, title, status (planned/in-progress/shipped), affected services, and a 'subscribe' button for updates. A 'dependency radar' view shows a network graph of service dependencies with planned changes highlighted — if Team A is changing an API that Team B depends on, both teams see a visual connection with a warning badge. A weekly digest summarizes cross-team activity relevant to each team based on their service dependencies. For leads: a Gantt-style roadmap overlay showing how team timelines intersect. The principle: make silos transparent without adding process overhead.",
+    evidence: {
+      themes: ["Cross-Team Collaboration", "Tooling Fragmentation"],
+      participantCount: "2/3",
+    },
+    benefits: "All developers, PMs, engineering leads",
+    complexity: "Moderate",
+    audience: "Lead & Manager",
   },
   {
     id: 10,
-    title: "Access Propagation Status Tracker",
+    title: "Environment Parity Manager",
     problem:
-      "Approved access takes days to propagate through IdentitySync invisibly. Researchers wait blindly or post in Teams. A status tracker showing \"approved → syncing → active\" eliminates guessing.",
+      "Local development requires 12 Docker containers and takes new hires 1-2 days to set up. Environment drift causes regular 'works on my machine' failures — one developer lost three hours because their local Postgres version silently differed from staging. There are no guardrails, no version checks, and no sync tooling.",
     designDirection:
-      "A pipeline-style progress visualization showing each stage as a connected horizontal bar: Requested → Approved → Syncing → Active. Similar to CI/CD pipeline views in GitHub Actions or GitLab — each stage is a rounded pill, color-coded (gray=pending, blue=in-progress, green=complete, red=failed). The active stage pulses gently. Below the pipeline, a detail card shows: current stage description, estimated time to completion (based on historical averages), and when it entered this stage. A notification preferences section lets users choose: email, Slack, or in-app notification when propagation completes. If stuck, a 'flag for review' button escalates to the identity team. History tab shows past access requests with their total propagation time. The design should communicate 'we know this takes time and we're being transparent about it.'",
+      "A side-by-side diff view comparing local vs. staging environment state — visually identical to a git diff, but for environments. Left column: local state. Right column: staging/production state. Rows for each dimension: Node version, Postgres version, Docker image tags, env vars, service versions. Matching rows are collapsed/gray; mismatches highlighted in red/green diff coloring with an explanation of impact. A 'sync' button per row offers to fix the mismatch. Top-level summary: '3 critical mismatches, 7 minor differences, 42 matched.' Runs as a pre-flight check: a dev-check command before starting local development. A VS Code extension panel shows environment health as an ambient status bar icon (green/yellow/red). The feeling: confidence that your local environment matches what matters.",
     evidence: {
-      themes: ["Onboarding Friction", "Platform Instability"],
-      participantCount: "Community HIGH volume",
+      themes: ["Developer Environment Setup", "Developer Burden & Toil"],
+      participantCount: "1/3 (deep pain)",
     },
-    benefits: "New hires, researchers accessing new clusters",
-    complexity: "Lightweight",
+    benefits: "All developers, especially new hires",
+    complexity: "Moderate",
     audience: "IC Researcher",
   },
   {
     id: 11,
-    title: "Community Fix Agent / Contribution Pipeline",
+    title: "Tribal Knowledge Capture Tool",
     problem:
-      "Research findings reveal platform pain (GPU scheduling, broken docs, tool friction) but there's no structured way to turn those findings into contributions back to the platform teams. Researchers suffer in silence or post one-off Teams messages. A contribution pipeline — an agent or tool that takes research evidence and generates well-formatted bug reports, feature requests, and doc PRs routed to the right platform team — would close the loop between research discovery and platform improvement.",
+      "Critical platform knowledge lives in personal runbooks, copy-pasted Slack answers, and individual docs folders that nobody else can find. One developer wrote her own setup guide but it sits in her personal docs folder unseen. When engineers need to understand how a service works, they ping five people and read three-year-old design docs that may not be accurate.",
     designDirection:
-      "A triage interface where research findings are presented as cards in a Kanban-style board: Identified → Draft → Routed → In Progress → Resolved. Each card auto-generates from research evidence — the system pre-fills a draft bug report or feature request using the finding's quotes, participant count, and theme tags. The card editor allows human refinement before routing. Drag-and-drop routing lets a research lead assign cards to the appropriate platform team (GPU Infra, DevEx, Docs, Identity). Each card shows an impact score (computed from participant count × severity × frequency). A leaderboard sidebar shows which teams are most responsive to research-driven fixes. Inspired by Linear's triage queue and GitHub's issue templates — structured enough to be actionable, flexible enough to capture nuance.",
+      "A Stack Overflow-style Q&A interface scoped to internal knowledge. Main view: a searchable feed of questions sorted by recent activity or votes. Each question card shows title, tags (by team/service/workflow), vote count, answer count, and a 'verified answer' badge (green checkmark, set by team leads). Posting flow: rich markdown editor with code block support, auto-suggested tags based on content, and a 'convert Slack thread' button that imports an answer directly from a Slack URL. Answers support upvoting and a single 'accepted answer' pinned to the top. Freshness indicators: each answer shows last-verified date, and answers older than 6 months get a yellow 'may be outdated' badge with a 'still accurate' confirmation button. Side panel: trending topics, unanswered questions, and top contributors. The goal: no more Slack archaeology.",
     evidence: {
-      themes: ["Tools & Workflow Friction", "Documentation & Knowledge Gaps", "GPU Scarcity", "Platform Instability"],
-      participantCount: "7/8",
+      themes: ["Documentation & Knowledge Gaps"],
+      participantCount: "3/3",
     },
-    benefits: "Researchers (their pain gets acted on), platform teams (structured evidence instead of ad-hoc complaints), research leads (research drives real change)",
-    complexity: "Moderate",
+    benefits: "All developers, especially new hires and on-call engineers",
+    complexity: "Lightweight",
     audience: "Both",
   },
   {
     id: 12,
-    title: "Onboarding Time-to-Productivity Redesign",
+    title: "Support Request Triage & Routing",
     problem:
-      "New developers take 2–6 weeks to become productive, navigating scattered docs, delayed access propagation, and unclear tooling paths. A redesigned first-week experience with role-based setup automation, milestone tracking, and human checkpoints could cut ramp-up time significantly.",
+      "There's no ticket system, no priority, nothing for developer support. It's whoever pings loudest in #devops-help gets helped first — which means quiet developers who are stuck get overlooked. DevOps engineers play 'Slack whack-a-mole' answering the same ten questions every day with no way to track, deduplicate, or route requests.",
     designDirection:
-      "An interactive day-by-day checklist with progress rings — similar to Notion's onboarding or Linear's project tracker. The main view is a vertical timeline divided into Day 1, Week 1, Week 2, Month 1 milestones, each with a completion ring showing percentage done. Tasks within each milestone are checkboxes with contextual links (not just 'set up Docker' but 'set up Docker → click here for your team's Dockerfile'). Role-based branching paths: a dropdown at the top selects role (ML Engineer, DevOps, Full-Stack) and the checklist reshuffles to show role-specific tasks. A mentor matching interface pairs new hires with a buddy and shows the buddy's availability. The crown jewel metric: a 'time to first commit' tracker prominently displayed, gamifying the onboarding with a gentle countdown. Inspired by Stripe's developer onboarding and Notion's getting-started flow.",
+      "A lightweight triage interface inspired by Linear's inbox and GitHub Issues' label-based routing. Main view: incoming requests as cards in a Kanban board — New → Triaged → In Progress → Resolved. Each card auto-captures from Slack (via bot integration): requester, timestamp, question text, and auto-suggested category tag (environment, pipeline, access, deployment). Auto-responses: when a request matches a known FAQ (fuzzy match against the knowledge base), the bot replies with the answer and marks the card as 'auto-resolved' — the requester can re-open if needed. Priority signals: requests from engineers blocked on shipping get a yellow 'blocking' badge. For DevOps leads: a weekly report showing request volume by category, average resolution time, and the top 10 questions — data to justify self-service investments. The vibe: structured support that doesn't feel like bureaucracy.",
     evidence: {
-      themes: ["Onboarding Friction", "Documentation & Knowledge Gaps"],
-      participantCount: "PM/UXR Priority",
+      themes: ["Developer Burden & Toil", "Documentation & Knowledge Gaps"],
+      participantCount: "1/3 (deep pain)",
     },
-    benefits: "New hires, hiring managers, team leads",
-    complexity: "Significant",
-    audience: "Lead & Manager",
-    source: "PM/UXR Priority",
-  },
-  {
-    id: 13,
-    title: "GPU Priority Queue & Scheduling",
-    problem:
-      "GPU allocation treats all requests equally regardless of urgency, deadline, or project impact. A priority-based scheduling system with clear escalation paths, project-level quotas, and urgency tiers would ensure critical workloads get resources faster while maintaining fairness across teams.",
-    designDirection:
-      "A Kanban-style priority board similar to Linear's issue board, but for GPU requests. Three or four swim lanes by urgency tier: Critical (red), High (orange), Normal (blue), Background (gray). Each request is a card showing: requester, team, estimated GPU-hours, deadline, and a drag handle for reprioritization within a lane. A capacity gauge per team runs along the top — horizontal bar charts showing allocated vs. quota, so you can see at a glance who's oversubscribed. Escalation flow: clicking 'escalate' on a card bumps it up a tier and notifies the relevant team lead for approval. A fairness score indicator (similar to a credit score visualization) shows each team's allocation balance over time. Admin view shows the full scheduling algorithm's output as a Gantt-style timeline. The experience should feel like a resource-aware project management tool, not a FIFO queue.",
-    evidence: {
-      themes: ["GPU Scarcity"],
-      participantCount: "PM/UXR Priority",
-    },
-    benefits: "Researchers with deadlines, team leads, platform team",
-    complexity: "Significant",
-    audience: "Lead & Manager",
-    source: "PM/UXR Priority",
-  },
-  {
-    id: 14,
-    title: "Code Repository Freshness Dashboard",
-    problem:
-      "Code repositories go stale with a 90-day update cycle — 3× longer than comparable platforms (e.g., OAI targets 30 days). A dashboard tracking last-commit age per repo, flagging those approaching staleness thresholds, and sending automated nudges could drive teams toward shorter update cycles and healthier codebases. This is a key KPI for engineering health.",
-    designDirection:
-      "A grid of repo cards — each card represents one repository and is color-coded by freshness: green (updated within 30 days), yellow (30–60 days), orange (60–90 days), red (90+ days). Each card shows: repo name, last commit date, days since update, owner team, and a tiny sparkline showing commit frequency over the past 6 months. The grid is sortable by any dimension (freshest first, stalest first, by team). Clicking a card expands to show commit history, recent contributors, and a 'nudge' button that sends an automated reminder to the owning team. A summary bar at the top shows distribution: '42% green, 28% yellow, 18% orange, 12% red.' Automated nudge configuration lives in a settings panel — set thresholds and message templates per team. Inspired by GitHub's dependency graph and Snyk's project dashboard. The vibe: a health dashboard that makes staleness visible and socially awkward to ignore.",
-    evidence: {
-      themes: ["Tools & Workflow Friction", "Researcher Burden"],
-      participantCount: "PM Priority (KPI)",
-    },
-    benefits: "Team leads, engineering managers, platform team",
-    complexity: "Moderate",
-    audience: "Lead & Manager",
-    source: "PM/UXR Priority",
-  },
-  {
-    id: 15,
-    title: "Unified Developer Experience Dashboard",
-    problem:
-      "Developers context-switch across 5+ disconnected tools to check builds, GPU queue position, access requests, repo health, and team activity. A single-pane view aggregating key developer metrics with personalized defaults reduces cognitive load and surfaces blockers early.",
-    designDirection:
-      "A customizable widget-based homepage similar to Notion's dashboard or Jira's project overview — but for developer infrastructure. Default layout: a 2×3 grid of widgets including Build Status (green/red indicators for recent CI runs), GPU Queue Position (your current spot with ETA), Access Requests (pending/approved pipeline), Repo Health (freshness sparklines for your team's repos), Recent Activity (timeline of your actions), and Alerts (filtered to your services). Each widget is draggable, resizable, and dismissible. A widget marketplace lets users add/remove widgets from a catalog. Quick-action buttons float in the top-right: 'New GPU Request', 'File a Bug', 'Check Build.' Personalized alerts appear as a notification bell with unread count. The first-time experience offers preset layouts by role (ML Engineer, DevOps, Manager). Inspired by Grafana's dashboard builder, Datadog's homepage, and macOS Dashboard widgets.",
-    evidence: {
-      themes: ["Observability Gaps", "Tools & Workflow Friction"],
-      participantCount: "PM/UXR Priority",
-    },
-    benefits: "All developers, team leads",
-    complexity: "Significant",
+    benefits: "DevOps engineers, blocked developers, engineering managers",
+    complexity: "Lightweight",
     audience: "Both",
-    source: "PM/UXR Priority",
-  },
-  {
-    id: 16,
-    title: "Cross-Platform Data Migration Assistant",
-    problem:
-      "Teams migrating data from external platforms face manual, error-prone processes with no standard tooling or validation. A guided migration wizard with format detection, validation rules, progress tracking, and rollback support would reduce friction and data loss during platform transitions.",
-    designDirection:
-      "A multi-step wizard (4–5 steps) with a horizontal step indicator at the top — similar to Stripe's payment setup or AWS Migration Hub. Step 1: Source Selection — connect to external platform or upload files, with format auto-detection that displays the detected schema in a code-style preview. Step 2: Mapping — a side-by-side column mapper (source fields on left, target fields on right) with drag-to-connect lines, auto-mapping suggestions highlighted in blue. Step 3: Validation — a report card showing pass/fail/warning counts with expandable details per rule (like ESLint output). Step 4: Preview — a before/after diff view of a data sample showing exactly how records will transform. Step 5: Execute — a progress bar with live record count, estimated time remaining, and a prominent red 'Rollback' button that stays available for 24 hours post-migration. Error rows are captured in a downloadable exception report. The design should feel safe and reversible — migration anxiety is real, and the UI should communicate 'we've got your back.'",
-    evidence: {
-      themes: ["Tools & Workflow Friction", "Platform Instability"],
-      participantCount: "PM Priority",
-    },
-    benefits: "Teams onboarding from external platforms, data engineers",
-    complexity: "Moderate",
-    audience: "Both",
-    source: "PM/UXR Priority",
   },
 ];
 
@@ -366,7 +302,7 @@ export default function DesignIdeasPage() {
         Design Exploration Ideas
       </h1>
       <p className="text-gray-600 mb-6">
-        16 research-backed opportunities for the design team. These are
+        12 research-backed opportunities for the design team. These are
         exploration starting points, not a roadmap — each idea is backed by
         evidence and participant signals. Items marked <span className="inline-block px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium align-middle">PM/UXR</span> were identified as priorities in recent PM &amp; UXR alignment.
       </p>
@@ -376,7 +312,7 @@ export default function DesignIdeasPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-gray-900">
-              {filteredIdeas.length === 16 ? "16" : `${filteredIdeas.length} of 16`} ideas across {allThemes.length} themes
+              {filteredIdeas.length === 12 ? "12" : `${filteredIdeas.length} of 12`} ideas across {allThemes.length} themes
               {selectedAudience && (
                 <span className="ml-1 text-gray-500">
                   · filtered to {selectedAudience === "Both" ? "all audiences" : selectedAudience}

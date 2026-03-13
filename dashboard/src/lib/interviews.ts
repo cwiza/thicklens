@@ -397,7 +397,7 @@ export function loadInterviews(): Interview[] {
   interviews.push(...loadMarkdownFiles(INTERVIEWS_DIR, "interview", "default"));
 
   // Auto-discover subfolders (shallow, 1 level only)
-  const SKIP_FOLDERS = new Set(['Prompts', 'prompts', 'demo', 'marvin', 'executive-summaries']);
+  const SKIP_FOLDERS = new Set(['Prompts', 'prompts', 'marvin', 'executive-summaries']);
   const entries = fs.readdirSync(INTERVIEWS_DIR, { withFileTypes: true });
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;

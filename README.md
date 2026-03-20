@@ -1,4 +1,4 @@
-# ThickLens — UX Research Command Center
+# UXRteam — UX Research Command Center
 
 An AI-powered research platform that turns customer interview summaries into actionable UX insights. Drop markdown files into a folder, get a live dashboard with themes, evidence, and ranked opportunities. No database required.
 
